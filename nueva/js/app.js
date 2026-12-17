@@ -8,6 +8,7 @@ import * as tutorial from "./ui/tutorial.js";
 import * as intro from "./ui/intro.js";
 import * as vender from "./ui/vender.js";
 import * as salidas from "./ui/salidas.js";
+import * as micontrol from "./ui/micontrol.js";
 
 export const state = { ses: null, COM: null, P: null, CRO: [], HOT: [], ventas: [], ciclos: [], queue: null };
 
@@ -50,6 +51,7 @@ export function salir() {
 state.salir = salir;
 registerView("venta", vender.view);
 registerView("salidas", salidas.view);
+registerView("micontrol", micontrol.view);
 
 function expulsar(err) {
   sv("sw7_sesion", null);
@@ -197,7 +199,7 @@ export function start(ses) {
     state.CRO = ld("sw7_crof", []);
     state.ventas = ld(K + "ventas", []);
     state.ciclos = ld(K + "ciclos", []);
-    state.queue = createQueue({ K, getSession: () => state.ses, onExpel: expulsar, onChange: () => { lastErr = false; dot(); }, onReply, onServerError: () => { lastErr = true; dot(); } });
+    state.queue = createQueue({ K, getSession: () => state.ses, onExpel: expulsar, onChange: () => { lastErr = false; dot(); if (cur === "micontrol") refresh(); }, onReply, onServerError: () => { lastErr = true; dot(); } });
   }
   build();
   if (ses && state.queue) { state.queue.flush(); sincronizar(); }

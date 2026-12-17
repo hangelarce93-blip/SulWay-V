@@ -36,6 +36,9 @@ export const AYUDA = {
   atrasada: "Usala si el pasajero compró otro día y recién ahora lo cargás. La venta queda con la fecha de hoy en tu lista y anotada como atrasada, con el día real en que se vendió.",
   salidas_modo: "Mis pasajeros muestra solo a la gente que vendiste vos. Salida completa suma a todos los coordinadores: sirve para ver cuántos van en total a cada excursión. A los pasajeros de otros coordinadores los ves, pero no los podés editar.",
   salidas_min: "El mínimo es la cantidad de pasajeros que hacen falta para que la excursión salga. La barra suma a todos los coordinadores: verde si ya llega, ámbar si todavía falta gente. Si la excursión no tiene mínimo cargado, ves solo la cantidad de pasajeros.",
+  rendir: "Es lo que tus pasajeros todavía no pagaron. Se descuenta de tu comisión cuando cerrás el ciclo, así que si ya lo cobraste, marcá la venta como pagada.",
+  comision: "La comisión neta es lo que te toca por tus ventas menos lo que está sin cobrar. Si da negativo, quedás debiendo esa diferencia a la oficina.",
+  cerrar_ciclo: "Cerrar el ciclo junta todas tus ventas abiertas, calcula lo que te toca (o lo que debés) y las deja cerradas. Después el saldo vuelve a cero y esas ventas ya no se pueden cambiar.",
   pasada: "Si la excursión ya salió pero el pasajero se sumó a último momento o paga después, podés cargarla igual confirmando el día en que salió. Queda marcada como cargada después de salir.",
 };
 export const info = key => '<button type="button" class="ii" data-info="' + esc(key) + '" aria-label="Ayuda">ⓘ</button>';

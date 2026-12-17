@@ -45,7 +45,7 @@ export function sDe(v) { return +v.S || 0; }
 export function paxDe(x) { return (aDe(x) + nDe(x) + sDe(x)) || 1; }
 const unid = v => paxDe(v) * (v.items || []).length;
 
-function comCiclo(c) { return c && c.tipo ? { tipo: c.tipo, valor: c.valor } : { tipo: "pct", valor: c && c.pct != null ? c.pct : 10 }; }
+export function comCiclo(c) { return c && c.tipo ? { tipo: c.tipo, valor: c.valor } : { tipo: "pct", valor: c && c.pct != null ? c.pct : 10 }; }
 export function comVenta(v, ciclos, COM) {
   if (v.cicloId) { const c = (ciclos || []).find(z => z.id === v.cicloId); if (c) return comCiclo(c); }
   return COM;
