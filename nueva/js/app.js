@@ -222,3 +222,15 @@ async function boot() {
   start(s && s.codigo ? s : null);
 }
 boot();
+
+if ("serviceWorker" in navigator) {
+  // Recarga una sola vez cuando una versión nueva toma el control; no en la primera instalación.
+  const yaControlada = !!navigator.serviceWorker.controller;
+  let recargada = false;
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!yaControlada || recargada) return;
+    recargada = true;
+    location.reload();
+  });
+  navigator.serviceWorker.register("sw.js").catch(() => { /* sin SW la app sigue funcionando con red */ });
+}

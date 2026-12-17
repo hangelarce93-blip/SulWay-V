@@ -50,14 +50,16 @@ export function loadFixture(name) {
   return resolveDates(JSON.parse(fs.readFileSync(path.join(FIX, name + '.json'), 'utf8')));
 }
 
-// opts: {fixtures:{accion: obj|fn(body)}, viewport, storage, offline, reducedMotion, path}
+// opts: {sw, netFail, fixtures:{accion: obj|fn(body)}, viewport, storage, offline, reducedMotion, path}
 export async function openApp(opts = {}) {
   const server = await startServer();
   const browser = await chromium.launch();
   const context = await browser.newContext({
     viewport: opts.viewport || {width: 390, height: 844},
     reducedMotion: opts.reducedMotion ? 'reduce' : 'no-preference',
-    deviceScaleFactor: opts.deviceScaleFactor || 1
+    deviceScaleFactor: opts.deviceScaleFactor || 1,
+    // El service worker queda bloqueado salvo que el test pida opts.sw (así el caché no interfiere con los demás)
+    serviceWorkers: opts.sw ? 'allow' : 'block'
   });
   const calls = [];
   const fixtures = opts.fixtures || {};
@@ -66,6 +68,7 @@ export async function openApp(opts = {}) {
     let body = {};
     try { body = JSON.parse(req.postData() || '{}'); } catch (e) { /* cuerpo inválido */ }
     calls.push(body);
+    if (opts.netFail) { await route.abort('failed'); return; }
     const fx = fixtures[body.accion];
     let out = {ok: false, error: 'x'};
     if (fx !== undefined) out = typeof fx === 'function' ? await fx(body) : fx;
