@@ -25,3 +25,24 @@
 .ii{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-left:6px;padding:0;border-radius:50%;border:1px solid var(--line2);background:transparent;color:var(--tx2);font-size:13px;line-height:1;cursor:pointer;vertical-align:middle}
 .empty{color:var(--tx2);text-align:center;padding:var(--s6) var(--s4)}
 .muted{color:var(--tx2)}
+/* entrada, ingreso, tutorial */
+#intro{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:var(--base);pointer-events:none;animation:introOut .9s ease-in forwards}
+#intro img{width:112px;height:112px;border-radius:26px;animation:introLogo .6s cubic-bezier(.2,.8,.2,1) both}
+#intro .ring{position:absolute;width:160px;height:160px;border-radius:50%;border:2px solid var(--g3);box-shadow:0 0 40px var(--g2);opacity:0;animation:introRing .8s ease-out .1s both}
+@keyframes introLogo{from{opacity:0;transform:scale(.92)}to{opacity:1;transform:none}}
+@keyframes introRing{0%{opacity:.8;transform:scale(.7)}100%{opacity:0;transform:scale(1.6)}}
+@keyframes introOut{0%,70%{opacity:1}100%{opacity:0}}
+.login{max-width:420px;margin:var(--s6) auto 0;display:flex;flex-direction:column;gap:var(--s3);text-align:center;align-items:stretch}
+.login .lgx{width:72px;height:72px;border-radius:18px;margin:0 auto}
+.login h1{margin:0}.login p{margin:0}
+.login input{min-height:52px;padding:0 var(--s4);border-radius:14px;border:1px solid var(--line2);background:rgba(0,0,0,.28);font-size:18px;text-align:center;letter-spacing:.12em}
+.login input:focus{outline:2px solid var(--g3);outline-offset:1px}
+.login .note{font-size:12px;color:var(--tx3)}
+.tuto{position:fixed;inset:0;z-index:70;background:rgba(0,0,0,.6);display:flex;align-items:center;justify-content:center;padding:var(--s4)}
+.tcard{width:100%;max-width:380px;display:flex;flex-direction:column;gap:var(--s3);padding:var(--s5)}
+.tcard>*{animation:rise .3s ease-out both;animation-delay:var(--d,0ms)}
+.tcard .tn{font-size:12px;font-weight:700;color:var(--g3)}
+.tcard h2{font-size:22px;margin:0}.tcard p{color:var(--tx2);font-size:16px;margin:0}
+.dots{display:flex;gap:8px;justify-content:center;margin:var(--s2) 0}
+.dots i{width:8px;height:8px;border-radius:50%;background:var(--line2)}.dots i.on{background:var(--g3);width:22px;border-radius:4px}
+.tbtn{display:flex;gap:var(--s3)}.tbtn .btn{flex:1}

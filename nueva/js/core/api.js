@@ -12,7 +12,7 @@ export function post(body, fetchImpl = globalThis.fetch) {
     .then(r => r.json());
 }
 
-export function createQueue({ K, getSession, fetchImpl, onExpel, onChange, onReply, storage } = {}) {
+export function createQueue({ K, getSession, fetchImpl, onExpel, onChange, onReply, onServerError, storage } = {}) {
   const st = storage || globalThis.localStorage;
   const key = K + "q";
   let q = ld(key, [], st);
@@ -48,11 +48,11 @@ export function createQueue({ K, getSession, fetchImpl, onExpel, onChange, onRep
           if (it.auth) body.auth = it.auth;
           let r;
           try { r = await post(body, fetchImpl); } catch (e) { return; } // red: cola intacta
-          if (!r || typeof r !== "object") return; // respuesta vacía: como error de red
+          if (!r || typeof r !== "object") { if (onServerError) onServerError("vacio"); return; } // respuesta vacía
           if (!r.ok) {
             const err = r.error;
             if (err === "codigo" || err === "vencido") { if (onExpel) onExpel(err); return; }
-            if (RECHAZOS.indexOf(err) < 0) return; // transitorio/desconocido: reintentar luego
+            if (RECHAZOS.indexOf(err) < 0) { if (onServerError) onServerError(err); return; } // transitorio/desconocido: reintentar luego
             if (q.includes(it)) { it.err = err; it.errTs = Date.now(); save(); }
             continue;
           }

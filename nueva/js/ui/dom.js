@@ -28,7 +28,9 @@ export function sheet(html, { onClose } = {}) {
   return { el: ov.firstChild, close };
 }
 
-export const AYUDA = {};
+export const AYUDA = {
+  codigo: "Es el código personal que te da la oficina: tu fecha de nacimiento sin barras, por ejemplo 31072002. Si no te funciona o ya venció, pedile a la gerencia que lo revise.",
+};
 export const info = key => '<button type="button" class="ii" data-info="' + esc(key) + '" aria-label="Ayuda">ⓘ</button>';
 
 document.addEventListener("click", e => {

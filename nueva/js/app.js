@@ -1,6 +1,11 @@
-import { $, esc, toast, sheet } from "./ui/dom.js";
+import { $, esc, toast } from "./ui/dom.js";
 import { ld, sv, userKey } from "./core/store.js";
-import { createQueue, DEMO } from "./core/api.js";
+import { createQueue, post, DEMO } from "./core/api.js";
+import { normP, normCro, mkCom, comTxt } from "./core/negocio.js";
+import { nrm } from "./core/fmt.js";
+import * as login from "./ui/login.js";
+import * as tutorial from "./ui/tutorial.js";
+import * as intro from "./ui/intro.js";
 
 export const state = { ses: null, COM: null, P: null, CRO: [], HOT: [], ventas: [], ciclos: [], queue: null };
 
@@ -91,37 +96,89 @@ function build() {
     if (g) { go(g.dataset.go); return; }
     if (e.target.closest("#salir")) salir();
   };
-  if (!ses) {
-    $("view").innerHTML = '<section class="glass"><h1>SulWay</h1><p class="muted">Acá va a ir el ingreso con tu código.</p><button class="btn pri" type="button" id="demo">Probar</button></section>';
-    $("demo").onclick = () => sheet("<h2>Modo demostración</h2><p>Esta pantalla es provisoria.</p>");
-    return;
-  }
+  if (!ses) { login.render($("view"), s => start(s, { fresh: true })); return; }
   dot();
   go((NAV[ses.rol] || NAV.coord)[0][0]);
 }
 
-export function start(ses) {
+/* port de sincronizar() de v8.3 */
+function sincronizar() {
+  const ses = state.ses;
+  if (DEMO || !ses || ses.rol !== "coord") return;
+  const K = userKey(ses.nombre);
+  post({ accion: "sync", codigo: ses.codigo }).then(r => {
+    if (state.ses !== ses) return;
+    if (!r.ok) { if (r.error === "codigo" || r.error === "vencido") expulsar(r.error); return; }
+    const com = mkCom(r.com);
+    if (com) {
+      const cambio = JSON.stringify(com) !== JSON.stringify(state.COM);
+      state.COM = com; ses.com = com; sv("sw7_sesion", ses);
+      if (cambio && state.COMvisto) toast(com.tipo === "tabla" ? "Se actualizaron tus comisiones por atractivo" : "Tu comisión ahora es " + comTxt(com));
+    }
+    state.COMvisto = true;
+    if (r.msg && ses.msg !== r.msg) { ses.msg = r.msg; sv("sw7_sesion", ses); }
+    if (r.precios && r.precios.length) { normP(r.precios); sv("sw7_precios", r.precios); state.P = r.precios; }
+    if (r.cronograma && (r.cronograma.length || r.grupo != null)) {
+      state.CRO = normCro(r.cronograma, false); sv("sw7_crof", state.CRO);
+      if (r.grupo != null) {
+        if (ses.grupo != null && ses.grupo !== r.grupo) toast("Tu cronograma ahora es el del grupo " + r.grupo);
+        ses.grupo = r.grupo; sv("sw7_sesion", ses);
+      }
+    }
+    if (r.hoteles && r.hoteles.length) {
+      const H = r.hoteles.slice();
+      state.HOT.forEach(h => { if (!H.some(x => nrm(x) === nrm(h))) H.push(h); });
+      state.HOT = H; sv("sw7_hot", H);
+    }
+    if (r.ventas) {
+      const pend = {}; state.queue.items().forEach(x => { pend[x.id] = 1; });
+      r.ventas.forEach(rv => { const i = state.ventas.findIndex(v => v.id === rv.id); if (i < 0) state.ventas.push(rv); else if (!pend[rv.id]) state.ventas[i] = rv; });
+      state.ventas.sort((a, b) => b.ts - a.ts); sv(K + "ventas", state.ventas);
+    }
+    if (r.ciclos) {
+      r.ciclos.forEach(rc => {
+        const lc = state.ciclos.find(c => c.id === rc.id);
+        if (!lc) state.ciclos.push(rc);
+        else if (rc.tipo) ["tipo", "valor", "n", "exc", "vendido", "cobrado", "pend", "com", "neta"].forEach(k => { if (rc[k] != null) lc[k] = rc[k]; });
+      });
+      state.ciclos.sort((a, b) => b.fin - a.fin); sv(K + "ciclos", state.ciclos);
+    }
+    refresh();
+  }).catch(() => { /* sin red: sigue con lo guardado */ });
+}
+
+let started = false;
+function once() {
+  if (started) return;
+  started = true;
+  addEventListener("online", () => { dot(); if (state.queue) state.queue.flush(); sincronizar(); });
+  addEventListener("offline", dot);
+  setInterval(() => { if (state.queue) state.queue.flush(); }, 15000);
+}
+
+export function start(ses, { fresh } = {}) {
+  once();
   state.ses = ses;
   if (ses) {
     const K = userKey(ses.nombre);
     state.COM = ses.com || { tipo: "pct", valor: 10 };
+    state.COMvisto = false;
     state.P = ld("sw7_precios", null);
     state.HOT = ld("sw7_hot", []);
     state.CRO = ld("sw7_crof", []);
     state.ventas = ld(K + "ventas", []);
     state.ciclos = ld(K + "ciclos", []);
-    state.queue = createQueue({ K, getSession: () => state.ses, onExpel: expulsar, onChange: () => { lastErr = false; dot(); } });
+    state.queue = createQueue({ K, getSession: () => state.ses, onExpel: expulsar, onChange: () => { lastErr = false; dot(); }, onServerError: () => { lastErr = true; dot(); } });
   }
   build();
-  if (ses && state.queue) state.queue.flush();
+  if (ses && state.queue) { state.queue.flush(); sincronizar(); }
+  if (ses && fresh) tutorial.show(ses);
 }
 
-addEventListener("online", () => { dot(); if (state.queue) state.queue.flush(); });
-addEventListener("offline", dot);
-setInterval(() => { if (state.queue) state.queue.flush(); }, 15000);
-
 async function boot() {
+  const intro_ = intro.play();
   try { await Promise.race([Promise.all([document.fonts.load("400 16px Inter"), document.fonts.load("600 16px Inter")]), new Promise(r => setTimeout(r, 1500))]); } catch (e) { /* sigue con la fuente de respaldo */ }
+  await intro_;
   const s = ld("sw7_sesion", null);
   start(s && s.codigo ? s : null);
 }
