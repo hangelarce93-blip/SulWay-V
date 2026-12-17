@@ -59,10 +59,10 @@ function visibles() {
 /* ---------- KPIs ---------- */
 function pintarKpis() {
   const L = visibles().filter(v => !v.anulada), s = stats(L, state.ciclos, state.COM);
-  const k = x => '<b' + (fmt(x).length > 10 ? ' class="long"' : "") + ">" + fmt(x) + "</b>";
+  const k = x => { const n = fmt(x).length; return "<b" + (n > 12 ? ' class="xl"' : n > 10 ? ' class="long"' : "") + ">" + fmt(x) + "</b>"; };
   page.querySelector("#mc-kpi").innerHTML =
-    '<div class="tile mc-k"><small>Vendido (' + s.n + ')</small><b>' + fmt(s.vend) + "</b></div>" +
-    '<div class="tile mc-k"><small>Cobrado</small><b>' + fmt(s.cobr) + "</b></div>" +
+    '<div class="tile mc-k"><small>Vendido (' + s.n + ')</small>' + k(s.vend) + "</div>" +
+    '<div class="tile mc-k"><small>Cobrado</small>' + k(s.cobr) + "</div>" +
     '<div class="tile mc-k' + (s.pend > 0 ? " warn" : "") + '"><small>Sin cobrar' + info("rendir") + "</small>" + k(s.pend) + "</div>" +
     '<div class="tile mc-k' + (s.neta < 0 ? " neg" : "") + '"><small>Comisión neta · ' + esc(comCorto(state.COM)) + info("comision") + "</small>" + k(s.neta) + "</div>";
 }

@@ -179,3 +179,13 @@ test("subir la cola no mueve la lista", async () => {
     assert.equal(i1, i0); assert.ok(Math.abs(t1 - t0) <= 2, "la tarjeta no se movió: " + y0 + " " + y1);
   } finally { await close(); }
 });
+
+test("números grandes no desbordan los cuadros a 360 px", async () => {
+  const {page, close} = await abrir({ventas: [vta("v1", "María Pérez", {total: 123456.78, pagado: 123456.78, cobrado: true})], viewport: {width: 360, height: 740}});
+  try {
+    assert.match(await kpi(page, "Vendido (1)"), /R\$ 123\.456,78/);
+    const r = await page.evaluate(() => [...document.querySelectorAll(".mc-k b")].map(b => [b.scrollWidth, b.clientWidth, b.parentElement.clientWidth]));
+    assert.equal(r.length, 4);
+    r.forEach(([sw, cw]) => assert.ok(sw <= cw, "valor desbordado: " + sw + " > " + cw));
+  } finally { await close(); }
+});
