@@ -1,6 +1,8 @@
 /* Service worker de SulWay v9: app instalable y sin internet. */
+// Si cambia cualquier archivo de nueva/, corré: node scripts/sw-stamp.mjs (actualiza BUILD)
 const VERSION = "v9.0.0";
-const CACHE = "sulway-" + VERSION;
+const BUILD = "a0d2e6b3f0";
+const CACHE = "sulway-" + VERSION + "-" + BUILD;
 const PRECACHE = [
   "./",
   "css/base.css",
@@ -51,7 +53,7 @@ const PRECACHE = [
 ];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => c.addAll(PRECACHE)).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(PRECACHE.map(u => c.add(new Request(u, { cache: "reload" }))))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", e => {
