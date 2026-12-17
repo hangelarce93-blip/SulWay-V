@@ -9,6 +9,8 @@ import * as intro from "./ui/intro.js";
 import * as vender from "./ui/vender.js";
 import * as salidas from "./ui/salidas.js";
 import * as micontrol from "./ui/micontrol.js";
+import * as tablero from "./ui/tablero.js";
+import * as historial from "./ui/historial.js";
 
 export const state = { ses: null, COM: null, P: null, CRO: [], HOT: [], ventas: [], ciclos: [], queue: null };
 
@@ -53,6 +55,8 @@ state.salir = salir;
 registerView("venta", vender.view);
 registerView("salidas", salidas.view);
 registerView("micontrol", micontrol.view);
+registerView("tablero", tablero.view);
+registerView("historial", historial.view);
 
 function expulsar(err) {
   sv("sw7_sesion", null);
@@ -101,6 +105,7 @@ export function go(name, params) {
   cur = name; curParams = params;
   const el = $("view");
   if (!el) return;
+  el.dataset.view = name; el.dataset.params = JSON.stringify(params || {});
   document.querySelectorAll("[data-go]").forEach(b => b.classList.toggle("on", b.dataset.go === name));
   const draw = () => paint(el, name, params);
   if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(draw);
