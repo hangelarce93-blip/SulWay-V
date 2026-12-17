@@ -1,0 +1,17 @@
+@font-face{font-family:Inter;font-weight:400;font-style:normal;font-display:swap;src:url(../fonts/inter-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:600;font-style:normal;font-display:swap;src:url(../fonts/inter-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Inter;font-weight:700;font-style:normal;font-display:swap;src:url(../fonts/inter-latin-700-normal.woff2) format("woff2")}
+@font-face{font-family:Montserrat;font-weight:600;font-style:normal;font-display:swap;src:url(../fonts/montserrat-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Montserrat;font-weight:800;font-style:normal;font-display:swap;src:url(../fonts/montserrat-latin-800-normal.woff2) format("woff2")}
+:root{
+ color-scheme:dark;
+ --base:#070d0a;--g1:#0a5a2a;--g2:#2e9e55;--g3:#4cc57c;--or:#f87808;--am:#fbb816;--red:#ff7a66;
+ --tx:#eef5f0;--tx2:#a9bbb0;--tx3:#7b8f83;
+ --glass:rgba(18,32,24,.55);--glass-solid:rgba(18,32,24,.92);--surf:rgba(22,38,29,.92);--surf2:rgba(255,255,255,.06);
+ --line:rgba(255,255,255,.08);--line2:rgba(255,255,255,.16);
+ --r:20px;--r-sm:12px;--r-pill:999px;
+ --s1:4px;--s2:8px;--s3:12px;--s4:16px;--s5:24px;--s6:32px;
+ --f-txt:Inter,system-ui,-apple-system,"Segoe UI",Roboto,sans-serif;--f-head:Montserrat,Inter,system-ui,sans-serif;
+ --hdr:60px;--nav:76px;
+ --safe-b:env(safe-area-inset-bottom,0px);--safe-t:env(safe-area-inset-top,0px)
+}
