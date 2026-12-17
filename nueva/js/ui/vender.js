@@ -105,7 +105,7 @@ function step1() {
     '<div class="vd-lbl2 vd-sp"><label class="vd-lbl" for="vd-tel">Teléfono</label>' + pend("tel", F.telP) + "</div>" +
     '<input id="vd-tel" data-f="tel" type="tel" class="' + (B("tel") + (F.telP ? " vd-pnd" : "")).trim() + '" value="' + esc(F.tel) + '" autocomplete="off" placeholder="Ej. 47 99980338">' +
     '<div class="hint ' + h.c + '" id="vd-telh">' + esc(h.t) + "</div></div>" +
-    '<div class="card vd-fl"><div class="vd-lbl">Personas</div><div id="vd-pax" class="' + (hasLock() ? "dis" : "") + '">' +
+    '<div class="card vd-fl"><div class="vd-lbl">Personas</div><div id="vd-pax" class="' + (hasLock() ? "vd-dis" : "") + '">' +
     ctr("A", "Adultos", F.A) + ctr("N", "Niños", F.N) + ctr("S", "Mayores de 60", F.S) + "</div></div>";
 }
 
@@ -132,7 +132,7 @@ function fechasEdit() {
       if (F.fechas[k] == null) F.fechas[k] = fechaAct(ac);
       const dd = fISO(F.fechas[k]), warn = c && c.f && F.fechas[k] && F.fechas[k] !== c.f;
       h += '<div class="row"><span class="grow"><b>' + esc(ac) + "</b>" + (a.length > 1 ? "<small class=\"muted\">" + esc(x.n) + "</small>" : "") +
-        '<small class="' + (warn ? "wrn" : "muted") + '">' + (dd ? DIAS[dd.getDay()] : "Elegí la fecha") + (warn ? " · el cronograma dice " + fcorta(c.f) : "") + "</small></span>" +
+        '<small class="' + (warn ? "vd-wrn" : "muted") + '">' + (dd ? DIAS[dd.getDay()] : "Elegí la fecha") + (warn ? " · el cronograma dice " + fcorta(c.f) : "") + "</small></span>" +
         '<input type="date" data-vd="fecha" data-k="' + esc(k) + '" value="' + esc(F.fechas[k]) + '"' + (F.lock[i] !== undefined ? " disabled" : "") + ' aria-label="Fecha de ' + esc(ac) + '"></div>';
     });
   });

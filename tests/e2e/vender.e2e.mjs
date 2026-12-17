@@ -255,7 +255,6 @@ test("un sync no repinta Vender: texto, foco y Más opciones quedan", async () =
     assert.equal(await page.inputValue("#vd-nombre"), "Pedro");
     assert.equal(await page.evaluate(() => document.activeElement.id), "vd-nombre");
     await page.fill("#vd-tel", "47 99980338");
-    await siguiente(page).catch(() => {});
     await page.click('[data-vd="pend"][data-k="hab"]');
     await page.click('[data-vd="hot"][data-h="Sagres"]');
     await siguiente(page);
@@ -297,5 +296,30 @@ test("agregarA carga los datos del pasajero y guarda con suma como v8.3", async 
     assert.equal(s.venta.A, 2); assert.equal(s.venta.N, 1);
     // abre el mensaje "Actividad nueva"
     assert.match(await page.inputValue(".sheet #mt"), /^¡Genial, Ana! Ya te sumé Mariscal para el /);
+  } finally { await close(); }
+});
+
+test("clases restauradas: pax atenuado con ya realizadas, aviso de fecha ámbar y ¿quién cobró? en rojo", async () => {
+  const venta = {id: "vlock1", ts: Date.now(), anulada: false, motivo: "", cicloId: null, nombre: "Eva", hotel: "Sagres", hab: "1", tel: "554799980338", A: 1, N: 0, S: 0,
+    items: [{n: "Interpraias", p: 100, done: true, sal: [{a: "Interpraias", f: isoOffset(5)}]}], total: 100, metodo: "Pix", cobrado: false, pagado: 0};
+  const {page, close} = await openApp({storage: Object.assign({[K + "ventas"]: JSON.stringify([venta])}, COORD), fixtures: {sync: loadFixture("sync"), autorizar: {ok: true, nombre: "Bianca"}}, reducedMotion: true});
+  try {
+    await page.waitForSelector("#vd-nombre");
+    const p = page.evaluate(async () => { const m = await import("./js/ui/vender.js"); return m.editar("vlock1"); });
+    await page.fill("#acod", "01011990"); await page.fill("#amot", "prueba");
+    await page.click("#ovy");
+    await p.catch(() => {});
+    await page.waitForSelector(".note:has-text('Editando')");
+    assert.equal(await page.$eval("#vd-pax", e => getComputedStyle(e).opacity), "0.55");
+    await siguiente(page);
+    await page.waitForSelector(".vd-wrn");
+    assert.equal(await page.$eval(".vd-wrn", e => getComputedStyle(e).color), "rgb(251, 184, 22)");
+    await siguiente(page);
+    await page.click('[data-vd="pst"][data-v="cob"]');
+    await page.click("details.vd-more summary");
+    await page.click('[data-vd="atr"]');
+    await page.click('[data-vd="next"]');
+    await page.waitForSelector("#vd-atrQ.bad");
+    assert.equal(await page.$eval("#vd-atrQ", e => getComputedStyle(e).outlineColor), "rgb(255, 122, 102)");
   } finally { await close(); }
 });
