@@ -76,6 +76,28 @@ test("sync escribe cronograma y hoteles; sesión v8.3 ve el tutorial una vez", a
   } finally { await close(); }
 });
 
+test("login y primer sync con la misma comisión: sin toast de comisión; Escape tras expulsión no marca tutorial", async () => {
+  const lg = loadFixture("login-coord"); lg.com = {tipo: "tabla", valor: 0, tabla: {reglas: {"Interpraias": 5}, precios: {}}};
+  const sy = loadFixture("sync"); sy.com = lg.com;
+  let sync = sy;
+  const {page, calls, close} = await openApp({fixtures: {login: lg, sync: () => sync}});
+  try {
+    await entrar(page);
+    await page.waitForSelector(".tuto");
+    await page.waitForFunction(() => localStorage.getItem("sw7_sesion"));
+    await page.waitForTimeout(600);
+    assert.ok(calls.some(c => c.accion === "sync"));
+    assert.ok(!/comisi/i.test(await page.evaluate(() => (document.getElementById("ts") || {}).textContent || "")));
+    sync = {ok: false, error: "codigo"};
+    await page.evaluate(() => import("./js/app.js").then(m => m.state.queue.flush()));
+    await page.evaluate(() => dispatchEvent(new Event("online")));
+    await page.waitForSelector("#codigo");
+    assert.equal(await page.locator(".tuto").count(), 0);
+    await page.keyboard.press("Escape");
+    assert.equal(await page.evaluate(() => localStorage.getItem("sw9_tuto_lucas")), null);
+  } finally { await close(); }
+});
+
 test(".stagger: hijos con animation-delay creciente (60 ms)", async () => {
   const {page, close} = await openApp();
   try {

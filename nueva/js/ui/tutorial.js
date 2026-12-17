@@ -27,7 +27,7 @@ export function show(ses, { force } = {}) {
   ov.className = "tuto";
   document.body.appendChild(ov);
   const fin = () => { sv(k, 1); document.removeEventListener("keydown", onKey); ov.remove(); };
-  const onKey = e => { if (e.key === "Escape") fin(); };
+  const onKey = e => { if (!ov.isConnected) { document.removeEventListener("keydown", onKey); return; } if (e.key === "Escape") fin(); };
   document.addEventListener("keydown", onKey);
   function paint() {
     const ult = i === L.length - 1;

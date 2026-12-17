@@ -1,6 +1,7 @@
 /* Ingreso con código (port de `entrar` de v8.3). */
 import { $, toast, info, stagger } from "./dom.js";
 import { post, DEMO } from "../core/api.js";
+import { mkCom } from "../core/negocio.js";
 import { sv } from "../core/store.js";
 
 export function render(el, onLogin) {
@@ -20,7 +21,7 @@ export function render(el, onLogin) {
     try {
       const r = await post({ accion: "login", codigo: cd });
       if (!r || !r.ok) { toast(r && r.error === "vencido" ? "Ese código ya venció" : "Código incorrecto"); return; }
-      const s = { codigo: cd, nombre: r.nombre, msg: r.msg, rol: r.rol, com: r.com, grupo: r.grupo || "" };
+      const s = { codigo: cd, nombre: r.nombre, msg: r.msg, rol: r.rol, com: mkCom(r.com), grupo: r.grupo || "" };
       sv("sw7_sesion", s);
       onLogin(s);
     } catch (e) {
