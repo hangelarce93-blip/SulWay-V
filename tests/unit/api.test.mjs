@@ -64,9 +64,8 @@ test("editar y volver a subir reemplaza, limpia err y conserva auth", async () =
   const q = mk(() => res(reply));
   await q.push({ tipo: "venta", id: "v4", venta: { n: 1 }, auth: { codigo: "9", motivo: "m" } });
   assert.equal(q.failed().length, 1);
-  const bodies = [];
-  const q2 = q; reply = { ok: false, error: "datos" };
-  await q2.push({ tipo: "venta", id: "v4", venta: { n: 2 } });
+  reply = { ok: false, error: "datos" };
+  await q.push({ tipo: "venta", id: "v4", venta: { n: 2 } });
   assert.equal(q.items().length, 1);
   assert.equal(q.items()[0].venta.n, 2);
   assert.deepEqual(q.items()[0].auth, { codigo: "9", motivo: "m" });
@@ -109,4 +108,33 @@ test("sin sesión no encola", async () => {
   const q = mk(okFetch([]), { getSession: () => null });
   await q.push({ tipo: "venta", id: "x", venta: {} });
   assert.equal(q.items().length, 0);
+});
+test("respuesta no ok desconocida o vacía se trata como red", async () => {
+  for (const reply of [{ ok: false, error: "boom" }, { ok: false }, null]) {
+    const q = mk(() => res(reply));
+    await q.push({ tipo: "venta", id: "t1", venta: {} });
+    await q.push({ tipo: "venta", id: "t2", venta: {} });
+    assert.equal(q.items().length, 2);
+    assert.ok(q.items().every(x => !("err" in x)));
+  }
+  const q = mk(() => Promise.resolve({ json: () => Promise.reject(new SyntaxError("x")) }));
+  await q.push({ tipo: "venta", id: "t3", venta: {} });
+  assert.equal(q.items().length, 1); assert.equal("err" in q.items()[0], false);
+});
+test("lo pushed durante un flush en curso se envía en el mismo flush", async () => {
+  const sent = [];
+  let q; let first = true;
+  q = mk(async (u, o) => {
+    sent.push(JSON.parse(o.body).venta.id);
+    if (first) { first = false; q.push({ tipo: "venta", id: "late", venta: { id: "late" } }); }
+    return { json: async () => ({ ok: true }) };
+  });
+  await q.push({ tipo: "venta", id: "early", venta: { id: "early" } });
+  assert.deepEqual(sent, ["early", "late"]); assert.equal(q.items().length, 0);
+});
+test("onReply recibe (item, reply) y si tira igual se quita el item", async () => {
+  const got = [];
+  const q = mk(replyFetch({ ok: true, com: 5 }), { onReply: (it, r) => { got.push([it.id, r.com]); throw new Error("hook"); } });
+  await q.push({ tipo: "venta", id: "r1", venta: {} });
+  assert.deepEqual(got, [["r1", 5]]); assert.equal(q.items().length, 0);
 });
