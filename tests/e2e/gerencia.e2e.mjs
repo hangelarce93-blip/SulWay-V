@@ -2,14 +2,16 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
+import os from 'node:os';
 import {openApp, URL_SCRIPT} from './helpers.mjs';
 
 const FIX = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../fixtures');
 const rd = n => JSON.parse(fs.readFileSync(path.join(FIX, n), 'utf8'));
-const PANEL = rd('panel.json'), SEMANA = rd('semana.json');
+const PANEL = rd('panel.json'), SEMANA = rd('semana.json'), GESTION = rd('gestion.json');
 const GER = {sw7_sesion: JSON.stringify({codigo: "G1", nombre: "Bianca", rol: "gerencia", com: null, grupo: ""})};
-const fixtures = () => ({panel: b => PANEL[b.grupo || "*"] || PANEL["*"], semana: SEMANA});
-const SHOTS = '/tmp/claude-0/s/310590393847/scratchpad/';
+const fixtures = () => ({panel: b => PANEL[b.grupo || "*"] || PANEL["*"], semana: SEMANA, gestion: GESTION});
+const SHOTS = (process.env.SHOT || os.tmpdir()) + '/';
+const shot = (page, n) => process.env.SHOT ? page.screenshot({path: SHOTS + n}) : null;
 
 async function abrir(opts = {}) {
   const app = await openApp(Object.assign({storage: GER, reducedMotion: true, fixtures: fixtures()}, opts));
@@ -30,7 +32,7 @@ test("tablero bento en PC sin pagos pendientes", async () => {
     assert.ok(t1.w / t2.w > 1.7 && t1.w / t2.w < 2.3, "8 / 4 columnas");
     assert.ok(t3.y >= t1.y + t1.h - 2 && t4.x > t3.x && Math.abs(t3.y - t4.y) < 2, "tickets y WhatsApp bajo grupos");
     assert.ok(t2.h > t3.h, "salidas ocupa dos filas");
-    await page.screenshot({path: SHOTS + 't10-pc.png'});
+    await shot(page, 't10-pc.png');
   } finally { await close(); }
 });
 
@@ -53,8 +55,10 @@ test("tickets separan grupales de individuales según el cronograma del grupo", 
     const gru = lucas.locator('.gr-tkb', {hasText: 'Grupales'}), ind = lucas.locator('.gr-tkb', {hasText: 'Individuales'});
     assert.match(await gru.textContent(), /Cristo Luz\s*12 pax/);
     assert.match(await gru.textContent(), /sale todo el grupo/);
-    assert.match(await ind.textContent(), /Oceanic Aquarium\s*3/);
-    assert.doesNotMatch(await ind.textContent(), /Cristo Luz/);
+    assert.match(await gru.textContent(), /Oceanic Aquarium\s*3 pax/, "salió el lunes: ya no está en semana.lista pero sí en el cronograma completo");
+    assert.match(await ind.textContent(), /ninguno/);
+    const cam = page.locator('.gr-tk', {hasText: 'Camila Duarte'});
+    assert.match(await cam.locator('.gr-tkb', {hasText: 'Individuales'}).textContent(), /Oceanic Aquarium\s*4/);
     const camila = page.locator('.gr-tk', {hasText: 'Camila Duarte'});
     assert.match(await camila.locator('.gr-tkb', {hasText: 'Grupales'}).textContent(), /Teleférico Unipraias\s*9 pax/);
   } finally { await close(); }
@@ -91,10 +95,10 @@ test("en celular se apilan en el mismo orden", async () => {
     assert.ok(bs.every(b => b.x === bs[0].x && Math.abs(b.w - bs[0].w) < 1));
     for (let i = 1; i < 4; i++) assert.ok(bs[i].y > bs[i - 1].y, 'orden ' + i);
     assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), true, 'sin scroll horizontal');
-    await page.screenshot({path: SHOTS + 't10-cel.png'});
+    await shot(page, 't10-cel.png');
     await page.evaluate(() => scrollTo(0, 1100));
     await page.waitForTimeout(150);
-    await page.screenshot({path: SHOTS + 't10-cel-2.png'});
+    await shot(page, 't10-cel-2.png');
   } finally { await close(); }
 });
 
@@ -134,6 +138,53 @@ test("historial en celular", async () => {
     await page.click('[data-go="historial"]');
     await page.waitForSelector('.gr-hist .gr-hk');
     await page.waitForTimeout(500);
-    await page.screenshot({path: SHOTS + 't10-hist.png'});
+    await shot(page, 't10-hist.png');
+  } finally { await close(); }
+});
+
+test("si falla gestion el cronograma sale de la lista de la semana", async () => {
+  const fx = Object.assign(fixtures(), {gestion: {ok: false, error: "x"}});
+  const {page, close} = await abrir({fixtures: fx});
+  try {
+    const lucas = page.locator('.gr-tk', {hasText: 'Lucas Ferreyra'});
+    assert.match(await lucas.locator('.gr-tkb', {hasText: 'Grupales'}).textContent(), /Cristo Luz\s*12 pax/);
+    assert.match(await lucas.locator('.gr-tkb', {hasText: 'Individuales'}).textContent(), /Oceanic Aquarium\s*3/);
+  } finally { await close(); }
+});
+
+test("si falla el panel de un grupo, el resto se ve y esa fila dice sin datos", async () => {
+  const fx = Object.assign(fixtures(), {panel: b => b.grupo === "Patagonia Tours" ? {ok: false, error: "x"} : (PANEL[b.grupo || "*"] || PANEL["*"])});
+  const {page, close} = await abrir({fixtures: fx});
+  try {
+    assert.equal(await page.locator('.gr-g').count(), 3);
+    assert.match(await page.locator('.gr-g', {hasText: 'Patagonia Tours'}).textContent(), /Sin datos/);
+    assert.match(await page.locator('.gr-g', {hasText: 'Mundo Andino'}).textContent(), /R\$ 9\.960/);
+  } finally { await close(); }
+});
+
+test("kpi de salidas en riesgo y resumen de WhatsApp plegable", async () => {
+  const {page, close} = await abrir({viewport: {width: 1440, height: 900}});
+  try {
+    const rk = page.locator('.gr-rk');
+    assert.match(await rk.textContent(), /1\s*Salidas en riesgo/);
+    assert.equal(await rk.evaluate(e => e.classList.contains('warn')), true);
+    const h0 = (await page.locator('#gr-pre').boundingBox()).height;
+    await page.click('#gr-more');
+    assert.ok((await page.locator('#gr-pre').boundingBox()).height > h0);
+    assert.equal(await page.locator('#gr-more').getAttribute('aria-expanded'), 'true');
+  } finally { await close(); }
+});
+
+test("en PC la navegación va en el encabezado y no tapa tarjetas", async () => {
+  const {page, close} = await abrir({viewport: {width: 1440, height: 900}});
+  try {
+    const hd = await page.locator('header.top').boundingBox(), nv = await page.locator('.nav').boundingBox();
+    assert.ok(nv.y >= hd.y - 1 && nv.y + nv.height <= hd.y + hd.height + 1, 'nav dentro del header');
+    for (const t of await page.locator('.tile').all()) {
+      const b = await t.boundingBox();
+      assert.ok(b.y >= nv.y + nv.height - 1 || b.y + b.height <= nv.y, 'sin solape');
+    }
+    await page.evaluate(() => scrollTo(0, 99999));
+    assert.ok((await page.locator('.nav').boundingBox()).y < 10);
   } finally { await close(); }
 });

@@ -51,6 +51,13 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
  .nav{left:50%;right:auto;transform:translateX(-50%);width:min(560px,92vw);bottom:var(--s4);border-radius:var(--r);border:1px solid var(--line)}
  .toast{bottom:calc(var(--nav) + var(--s5))}
 }
+@media(min-width:1024px){
+ #view{padding-bottom:var(--s5)}
+ .nav{top:0;bottom:auto;left:50%;right:auto;transform:translateX(-50%);width:auto;height:var(--hdr);border:0;background:transparent;border-radius:0;padding:var(--s2) 0;gap:var(--s2);align-items:center;z-index:21}
+ .nav button{flex:none;flex-direction:row;gap:8px;min-height:44px;padding:0 var(--s4);border-radius:12px}
+ .nav button svg{width:20px;height:20px}
+ .toast{bottom:var(--s5)}
+}
 @media(prefers-reduced-motion:reduce){
  body::before,#view.enter,.sheet{animation:none}
  *,*::before,*::after{transition:none!important;animation:none!important}

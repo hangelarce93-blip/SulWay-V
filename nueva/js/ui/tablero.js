@@ -9,27 +9,32 @@ import { IC, pedir, cache, pl, num } from "./gerencia.js";
 
 const CK = "sw9_tablero";
 const GEN = "General";
-let page = null, tok = 0, data = null, offline = false, cargando = false;
+let verTodo = false, page = null, tok = 0, data = null, offline = false, cargando = false;
 const abiertos = new Set();
 const viva = () => page && document.body.contains(page);
 
 /* ---------- datos ---------- */
 async function pedirTodo() {
-  const [all, sem] = await Promise.all([pedir({ accion: "panel", dias: -1, grupo: "*" }), pedir({ accion: "semana" })]);
+  const prev = cache.get(CK, null);
+  const [all, sem, ges] = await Promise.all([pedir({ accion: "panel", dias: -1, grupo: "*" }), pedir({ accion: "semana" }), pedir({ accion: "gestion" })]);
   if (all.offline || sem.offline) return { offline: true };
   if (!all.r || !sem.r) return { error: true };
+  /* cronograma completo de cada grupo (gestion); si falla se usa el último guardado y, si no hay, la lista de semana */
+  const cro = ges.r ? { cronos: ges.r.cronos || {}, cronograma: ges.r.cronograma || [] } : (prev && prev.cro) || null;
   const names = (all.r.grupos || []).length > 1 ? all.r.grupos : null;
   const groups = {}, order = [];
   if (names) {
     const rs = await Promise.all(names.map(g => pedir({ accion: "panel", dias: -1, grupo: g })));
-    if (rs.some(x => x.offline)) return { offline: true };
-    if (rs.some(x => !x.r)) return { error: true };
-    names.forEach((g, i) => { groups[g] = rs[i].r; order.push(g); });
+    if (rs.every(x => x.offline)) return { offline: true };
+    names.forEach((g, i) => {
+      groups[g] = rs[i].r || (prev && prev.groups && prev.groups[g]) || { sinDatos: true, coord: [], kpis: null };
+      order.push(g);
+    });
   } else {
     const g = (all.r.grupos && all.r.grupos[0]) || GEN;
     groups[g] = all.r; order.push(g);
   }
-  return { d: { t: Date.now(), order, groups, semana: sem.r } };
+  return { d: { t: Date.now(), order, groups, semana: sem.r, cro } };
 }
 
 async function cargar() {
@@ -47,7 +52,11 @@ async function cargar() {
 /* ---------- derivados ---------- */
 const lista = () => (data.semana.lista || []).slice().sort((a, b) => a.f < b.f ? -1 : a.f > b.f ? 1 : (a.h || "99") < (b.h || "99") ? -1 : (a.h || "99") > (b.h || "99") ? 1 : 0);
 const gDe = x => x.g || GEN;
-const croDeGrupo = g => (data.semana.lista || []).filter(x => gDe(x) === g).map(x => ({ a: x.a, f: x.f, h: x.h }));
+const croDeGrupo = g => {
+  const c = data.cro, full = c && ((c.cronos && c.cronos[g]) || (g === GEN ? c.cronograma : null));
+  if (full && full.length) return full.map(x => ({ a: x.a, f: x.f, h: x.h }));
+  return (data.semana.lista || []).filter(x => gDe(x) === g).map(x => ({ a: x.a, f: x.f, h: x.h }));
+};
 const tkDe = r => (r.coord || []).reduce((s, x) => s + (+x.tkN || 0), 0);
 const bajo = x => x.min > 0 && x.pax < x.min;
 
@@ -59,10 +68,11 @@ const sk = n => '<div class="gr-sk" aria-hidden="true">' + Array.from({ length: 
 
 function tile1() {
   const gs = data.order.map(g => [g, data.groups[g]]);
+  const riesgoT = lista().filter(bajo).length;
   const tv = gs.reduce((s, [, r]) => s + (r.kpis ? +r.kpis.vendido || 0 : 0), 0), tp = gs.reduce((s, [, r]) => s + (r.kpis && r.kpis.pax != null ? +r.kpis.pax : 0), 0), tt = gs.reduce((s, [, r]) => s + tkDe(r), 0);
   const L = lista();
   let h = head(IC.users, "Grupos en curso", "gr_grupos", pl(gs.length, "grupo", "grupos") + " en destino");
-  h += '<div class="gr-fig"><div><b>' + fmt(tv) + "</b><small>Vendido esta semana</small></div><div><b>" + num(tp) + "</b><small>Pasajeros</small></div><div><b>" + num(tt) + "</b><small>Tickets</small></div></div>";
+  h += '<div class="gr-fig"><div><b>' + fmt(tv) + "</b><small>Vendido esta semana</small></div><div><b>" + num(tp) + "</b><small>Pasajeros</small></div><div><b>" + num(tt) + "</b><small>Tickets</small></div><div class=\"gr-rk" + (riesgoT ? " warn" : "") + "\"><b>" + riesgoT + "</b><small>Salidas en riesgo</small></div></div>";
   if (!gs.length) return h + vacio("Todavía no hay grupos con ventas.");
   h += '<div class="gr-gh" aria-hidden="true"><span>Grupo</span><span>Coordinadores</span><span>Vendido</span><span>Pax</span><span>Tickets</span></div><div class="gr-gl">';
   gs.forEach(([g, r], i) => {
@@ -73,7 +83,7 @@ function tile1() {
       '<span class="gr-gn"><b>' + esc(g) + "</b><small>" + (first ? "Primera salida " + esc(fcorta(first.f)) + " · " + pl(mine.length, "salida", "salidas") : "Sin salidas esta semana") + "</small>" +
       (riesgo ? '<span class="pill warn">' + pl(riesgo, "salida en riesgo", "salidas en riesgo") + "</span>" : "") + "</span>" +
       '<span class="gr-gc">' + (names.length ? esc(names.join(", ")) : "—") + "</span>" +
-      '<span class="gr-c gr-money"><b>' + fmt(r.kpis ? r.kpis.vendido : 0) + "</b><small>Vendido</small></span>" +
+      '<span class="gr-c gr-money"><b>' + (r.sinDatos ? '<em class="gr-nd">Sin datos</em>' : fmt(r.kpis ? r.kpis.vendido : 0)) + "</b><small>Vendido</small></span>" +
       '<span class="gr-c gr-cp"><b>' + num(r.kpis && r.kpis.pax) + "</b><small>Pax</small></span>" +
       '<span class="gr-c gr-ct"><b>' + num(tkDe(r)) + "</b><small>Tickets</small></span>" +
       '<span class="gr-chev">' + IC.chev + "</span></button>" +
@@ -147,7 +157,9 @@ function avisoTxt(a) {
 function tile4() {
   const s = data.semana, a = s.aviso || {};
   let h = head(IC.wa, "Resumen por WhatsApp", "gr_wa", "Para mandar a la oficina");
-  h += '<pre class="gr-pre" tabindex="0">' + esc(s.texto || "Todavía no hay resumen de la semana.") + "</pre>";
+  const tx = s.texto || "Todavía no hay resumen de la semana.", largo = tx.split("\n").length > 4;
+  h += '<pre class="gr-pre' + (largo && !verTodo ? " corto" : "") + '" id="gr-pre" tabindex="0">' + esc(tx) + "</pre>";
+  if (largo) h += '<button type="button" class="btn sm gr-more" id="gr-more" aria-expanded="' + verTodo + '">' + (verTodo ? "Ver menos" : "Ver completo") + "</button>";
   h += '<a class="btn pri gr-wa" id="gr-wa" target="_blank" rel="noopener" href="https://wa.me/?text=' + encodeURIComponent(s.texto || "") + '">' + IC.wa + " Enviar por WhatsApp</a>";
   h += '<p class="gr-aviso' + (a.ult && !a.ult.ok ? " bad" : "") + '">' + esc(avisoTxt(a)) + " · Gestión → Avisos</p>";
   return h;
@@ -197,6 +209,7 @@ function render(el) {
       box.querySelector(".gr-gd").hidden = !open;
       return;
     }
+    if (e.target.closest("#gr-more")) { verTodo = !verTodo; const t4 = page.querySelector("#gr-t4"); if (t4) t4.innerHTML = tile4(); return; }
     if (e.target.closest("#gr-ref,[data-retry]")) cargar();
   };
   if (data) { pintar(); pintarTop(); }

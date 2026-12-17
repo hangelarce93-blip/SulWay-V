@@ -1,0 +1,83 @@
+{
+ "ok": true,
+ "cronos": {
+  "Mundo Andino": [
+   {
+    "a": "Mariscal",
+    "f": "+1",
+    "h": "08:00",
+    "min": 20
+   },
+   {
+    "a": "Cristo Luz",
+    "f": "+1",
+    "h": "19:00",
+    "min": ""
+   },
+   {
+    "a": "Bombinhas en barco",
+    "f": "+2",
+    "h": "07:15",
+    "min": 20
+   },
+   {
+    "a": "Oceanic Aquarium",
+    "f": "-2",
+    "h": "10:00",
+    "min": ""
+   },
+   {
+    "a": "Interpraias",
+    "f": "-1",
+    "h": "10:00",
+    "min": 12
+   }
+  ],
+  "Sol Brasil Viajes": [
+   {
+    "a": "Interpraias",
+    "f": "+3",
+    "h": "10:00",
+    "min": 12
+   },
+   {
+    "a": "Teleférico Unipraias",
+    "f": "+4",
+    "h": "14:00",
+    "min": ""
+   },
+   {
+    "a": "Beto Carrero",
+    "f": "+5",
+    "h": "08:00",
+    "min": 10
+   }
+  ],
+  "Patagonia Tours": [
+   {
+    "a": "Outlet",
+    "f": "+5",
+    "h": "09:30",
+    "min": 6
+   },
+   {
+    "a": "Mariscal",
+    "f": "+6",
+    "h": "08:00",
+    "min": 10
+   }
+  ]
+ },
+ "cronograma": [],
+ "grupos": [
+  {
+   "g": "Mundo Andino"
+  },
+  {
+   "g": "Sol Brasil Viajes"
+  },
+  {
+   "g": "Patagonia Tours"
+  }
+ ]
+}
