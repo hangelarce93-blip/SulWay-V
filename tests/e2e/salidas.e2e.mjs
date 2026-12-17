@@ -9,8 +9,9 @@ const vta = (id, nombre, exc, off, extra = {}) => Object.assign({
   items: [{n: exc, p: 280, sal: [{a: exc, f: isoOffset(off)}]}]}, extra);
 const VENTAS = () => [vta("v1", "María Pérez", "Barco Pirata Laranjeiras", 0), vta("v2", "João Lima", "Mariscal", 1, {tel: ""}), vta("v3", "Ana Díaz", "Bombinhas en barco", 5)];
 
-async function abrir({ventas = VENTAS(), viewport, storage = {}} = {}) {
+async function abrir({ventas = VENTAS(), viewport, storage = {}, extra} = {}) {
   const fx = loadFixture("salidas");
+  if (extra) extra(fx);
   const app = await openApp({storage: Object.assign({[K + "ventas"]: JSON.stringify(ventas)}, COORD, storage), viewport, reducedMotion: true,
     fixtures: {sync: fx.sync, salidas: fx.salidas, guardar: {ok: true}}});
   await app.page.waitForSelector('[data-go="salidas"]');
@@ -94,5 +95,58 @@ test("no hay scroll horizontal a 360 px", async () => {
   const {page, close} = await abrir({viewport: {width: 360, height: 740}});
   try {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+  } finally { await close(); }
+});
+
+test("salida completa: los pasajeros de otros se ven de solo lectura", async () => {
+  const {page, close} = await abrir({extra: fx => fx.salidas.lista.push({id: "c9", vend: "Carla", nombre: "Ajeno Sin Datos", hotel: "Sagres", hab: "", tel: "", A: 1, N: 0, S: 0, a: "Mariscal", f: isoOffset(1), n: "Mariscal"})});
+  try {
+    await page.waitForFunction(() => /Faltan 6/.test(document.body.textContent));
+    await page.click('[data-s="todos"]');
+    const m = tile(page, "Mariscal");
+    assert.match(await m.locator(".sl-miss").textContent(), /2 sin teléfono · 1 sin habitación/);
+    await m.locator(".sl-miss").click();
+    assert.match(await page.textContent(".sheet"), /Lo completa Carla/);
+    assert.equal(await page.locator('.sheet [data-f="tel"]').count(), 1, "solo el pasajero propio es editable");
+    await page.click(".sheet [data-x]");
+  } finally { await close(); }
+});
+
+test("ya salieron: colapsado y lo más reciente primero", async () => {
+  const cro = [{a: "Pasada A", f: "+0", h: "00:00", min: ""}, {a: "Pasada B", f: "+0", h: "00:01", min: ""}, {a: "Mariscal", f: "+1", h: "08:00", min: ""}];
+  const {page, close} = await abrir({
+    ventas: [vta("p1", "Uno", "Pasada A", 0), vta("p2", "Dos", "Pasada B", 0), vta("v2", "João", "Mariscal", 1)],
+    extra: fx => { fx.sync.cronograma = cro; fx.salidas.cronograma = cro; fx.salidas.lista = []; }});
+  try {
+    assert.equal(await page.locator(".sl-tile").count(), 1, "colapsado: solo Mariscal");
+    assert.match(await page.textContent("#sl-past"), /Ya salieron \(2\)/);
+    await page.click("#sl-past");
+    assert.deepEqual(await page.locator(".sl-tile.past .sl-name").allTextContents(), ["Pasada B", "Pasada A"]);
+  } finally { await close(); }
+});
+
+test("guardar solo la habitación sube hab y conserva el teléfono", async () => {
+  const {page, calls, close} = await abrir({ventas: [vta("v2", "João Lima", "Mariscal", 1, {hab: ""})]});
+  try {
+    await tile(page, "Mariscal").locator(".sl-miss").click();
+    assert.equal(await page.locator('.sheet [data-f="tel"]').count(), 0);
+    await page.fill('.sheet [data-f="hab"]', "12B");
+    await page.click(".sheet [data-ok]");
+    await page.waitForFunction(() => !document.querySelector(".sheet"));
+    await page.waitForTimeout(150);
+    const g = calls.filter(c => c.accion === "guardar");
+    assert.equal(g.length, 1);
+    assert.equal(g[0].venta.hab, "12B");
+    assert.equal(g[0].venta.tel, "554799980338");
+  } finally { await close(); }
+});
+
+test("detalle: presentes y mínimo en filas separadas", async () => {
+  const {page, close} = await abrir();
+  try {
+    await page.waitForFunction(() => /Faltan 6/.test(document.body.textContent));
+    await tile(page, "Barco Pirata Laranjeiras").locator(".sl-head").click();
+    assert.match(await page.textContent("#sl-fal"), /Presentes 0 de 2/);
+    assert.match(await page.textContent(".sl-minrow"), /14 \/ 20 · faltan 6/);
   } finally { await close(); }
 });

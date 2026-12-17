@@ -116,7 +116,7 @@ function tile(g, quien, pasada) {
 
 function seccion(titulo, L, quien) {
   if (!L.length) return "";
-  return '<section class="sl-sec"><h2 class="sl-h">' + titulo + '</h2><div class="sl-grid">' + L.map(g => tile(g, quien)).join("") + "</div></section>";
+  return '<h2 class="sl-h">' + titulo + "</h2>" + L.map(g => tile(g, quien)).join("");
 }
 
 function pintarLista(G) {
@@ -132,13 +132,14 @@ function pintarLista(G) {
   if (sOff && mode === "todos") h += '<div class="note am"><span class="grow">Sin conexión: ' + (SALC ? "los pasajeros de los otros coordinadores son de las " + hora(SALC.ts) + "." : "solo ves tus pasajeros.") + "</span></div>";
   else if (sOff) h += '<div class="note am"><span class="grow">Sin conexión: los totales pueden estar desactualizados.</span></div>';
   if (futuras.some(g => g.min)) h += '<p class="sl-leg muted">Mínimo de pasajeros por excursión' + info("salidas_min") + "</p>";
-  if (!futuras.length) h += '<div class="card empty">No hay salidas próximas.<br>Cuando vendas una excursión, aparece acá con su fecha.</div>';
+  h += '<div class="sl-grid">';
+  if (!futuras.length) h += '<div class="card empty sl-full">No hay salidas próximas.<br>Cuando vendas una excursión, aparece acá con su fecha.</div>';
   h += seccion("Hoy", b.hoy, "hoy") + seccion("Mañana", b.manana, "man") + seccion("Próximos días", b.prox, "prox");
   if (pasadas.length) {
-    h += '<section class="sl-sec"><button type="button" class="sl-pastbtn" id="sl-past" aria-expanded="' + pastOpen + '">Ya salieron (' + pasadas.length + ")" + IC.down + "</button>" +
-      (pastOpen ? '<div class="sl-grid">' + pasadas.map(g => tile(g, "", true)).join("") + "</div>" : "") + "</section>";
+    h += '<button type="button" class="sl-pastbtn" id="sl-past" aria-expanded="' + pastOpen + '">Ya salieron (' + pasadas.length + ")" + IC.down + "</button>" +
+      (pastOpen ? pasadas.map(g => tile(g, "", true)).join("") : "");
   }
-  return h;
+  return h + "</div>";
 }
 
 /* ---------- detalle ---------- */
@@ -154,7 +155,7 @@ function textoLista(g) {
   return t;
 }
 
-function pintarDetalle(g) {
+function pintarDetalle(g, warn) {
   const L = g.V, c = cuenta({ L }, pres), falta = c.t - c.ok, f = faltantes({ L });
   const H = {};
   L.forEach(x => { const hk = x.hotel || "Sin hotel"; H[hk] = H[hk] || {}; H[hk][x.vend] = (H[hk][x.vend] || 0) + paxDe(x); });
@@ -165,18 +166,16 @@ function pintarDetalle(g) {
   let h = '<button type="button" class="btn ghost sm sl-back" id="sl-back">' + IC.back + "Salidas</button>";
   h += '<div class="glass sl-hoja"><div class="sl-ht"><b>' + esc(g.a) + "</b><span>" + esc(cap(flarga(g.f))) + (g.h ? " · " + esc(g.h) : "") + "</span></div>" +
     (L.length ? '<table><thead><tr><th>Hotel</th><th>Coordinador</th><th class="n">Pax</th></tr></thead><tbody>' + rows + '</tbody><tfoot><tr><td colspan="2">Total' + (mode === "mios" ? " (tus pasajeros)" : "") + '</td><td class="n">' + c.t + "</td></tr></tfoot></table>" : '<p class="muted">Todavía no hay pasajeros en esta salida.</p>') + "</div>";
-  if (g.min) {
-    const tot = total(g), ok = tot >= g.min;
-    h += '<div class="sl-min ' + (ok ? "ok" : "warn") + ' sl-minrow">' + (ok ? IC.check + "Llega al mínimo" : "Faltan " + (g.min - tot) + " para el mínimo") + " · " + tot + " / " + g.min + " pax en total</div>";
-  }
-  h += '<div class="glass sl-cnt' + (falta ? "" : " ok") + '"><div class="sl-cnt-r"><b id="sl-fal">' + (L.length ? (falta ? "Faltan " + falta + " de " + c.t : "Están todos (" + c.t + ")") : "Sin pasajeros") + '</b>' +
+  const tot = total(g), ok = tot >= g.min;
+  h += '<div class="glass sl-cnt' + (falta || !L.length ? "" : " ok") + '"><div class="sl-cnt-r"><span class="sl-cnt-t"><b id="sl-fal">' + (L.length ? "Presentes " + c.ok + " de " + c.t : "Sin pasajeros") + "</b><small>" + (mode === "mios" ? "tus pasajeros" : "todos los coordinadores") + "</small></span>" +
     '<label class="sl-hr">Sale <input type="time" id="sl-hr" value="' + esc(g.h) + '" aria-label="Horario de salida"></label></div>' +
-    '<div class="bar"><i style="width:' + (c.t ? Math.round(c.ok * 100 / c.t) : 0) + '%"></i></div><p class="hint">Tocá el cuadrito de cada pasajero cuando está en el grupo.</p></div>';
+    '<div class="bar"><i style="width:' + (c.t ? Math.round(c.ok * 100 / c.t) : 0) + '%"></i></div><p class="hint">Tocá el cuadrito de cada pasajero cuando está en el grupo.</p>' +
+    (g.min ? '<div class="sl-minrow ' + (ok ? "ok" : "warn") + '"><span>Mínimo para salir</span><b>' + (ok ? IC.check + "Cumplido · " + tot + " / " + g.min : tot + " / " + g.min + " · faltan " + (g.min - tot)) + "</b></div>" : "") + "</div>";
   if (f.tel || f.hab) {
     const partes = [];
     if (f.tel) partes.push(f.tel + " sin teléfono");
     if (f.hab) partes.push(f.hab + " sin habitación");
-    h += '<button type="button" class="sl-miss warn" data-m="' + esc(g.k) + '">' + IC.alert + "<span>" + partes.join(" · ") + "</span>" + IC.chev + "</button>";
+    h += '<button type="button" class="sl-miss ' + (warn ? "warn" : "mut") + '" data-m="' + esc(g.k) + '">' + IC.alert + "<span>" + partes.join(" · ") + "</span>" + IC.chev + "</button>";
   }
   h += '<div class="sl-acts"><button type="button" class="btn pri" id="sl-all"' + (con ? "" : " disabled") + ">" + IC.wa + "Mensaje a todos (" + con + ')</button><button type="button" class="btn" id="sl-share">' + IC.share + "Compartir lista</button></div>";
   const by = {};
@@ -185,7 +184,7 @@ function pintarDetalle(g) {
     const P = by[ht].slice().sort((a, b) => a.vend.localeCompare(b.vend) || a.nombre.localeCompare(b.nombre));
     const tp = P.reduce((s, x) => s + paxDe(x), 0);
     let last = "";
-    h += '<h2 class="sl-h">' + esc(ht) + ' <span class="muted">· ' + tp + " pax</span></h2><div class=\"card sl-list\">";
+    h += '<div class="sl-hh"><h3>' + esc(ht) + '</h3><span class="pill">' + tp + " pax</span></div><div class=\"card sl-list\">";
     P.forEach(x => {
       if (mode === "todos" && x.vend !== last) { h += '<div class="sl-vd">' + esc(x.vend) + (x.vend === yo() ? " (vos)" : "") + "</div>"; last = x.vend; }
       const on = !!pres[pkey(x)];
@@ -205,7 +204,7 @@ function pintar(primera) {
   const todasG = b.hoy.concat(b.manana, b.prox, b.pasadas);
   let g = sdet && todasG.find(z => z.k === sdet);
   if (sdet && !g) sdet = null;
-  page.innerHTML = g ? pintarDetalle(g) : pintarLista(G);
+  page.innerHTML = g ? pintarDetalle(g, b.hoy.includes(g) || b.manana.includes(g)) : pintarLista(G);
   page._g = g || null;
   if (primera) stagger(page);
 }
@@ -223,7 +222,7 @@ function abrirFaltantes(k) {
     h += '<div class="sl-fm" data-id="' + esc(x.id) + '"><b>' + esc(x.nombre) + '</b><small class="muted">' + esc(x.hotel || "Sin hotel") + " · " + esc(paxTxt(x.A, x.N, x.S)) + "</small>";
     if (!mio) h += '<p class="hint">Lo completa ' + esc(x.vend) + ".</p>";
     else {
-      if (sinT) h += '<label class="sl-lb">Teléfono<input type="tel" inputmode="tel" autocomplete="off" data-f="tel" placeholder="+55 47 9998-0338" aria-label="Teléfono de ' + esc(x.nombre) + '"></label><p class="hint err" data-e="tel" hidden></p>';
+      if (sinT) h += '<label class="sl-lb">Teléfono<input type="tel" inputmode="tel" autocomplete="off" data-f="tel" placeholder="Ej. 47 99980338" aria-label="Teléfono de ' + esc(x.nombre) + '"></label><p class="hint err" data-e="tel" hidden></p>';
       if (sinH) h += '<label class="sl-lb">Habitación<input type="text" autocomplete="off" data-f="hab" placeholder="Ej: 304" aria-label="Habitación de ' + esc(x.nombre) + '"></label>';
     }
     h += "</div>";
