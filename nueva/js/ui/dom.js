@@ -30,6 +30,11 @@ export function sheet(html, { onClose } = {}) {
 
 export const AYUDA = {
   codigo: "Es el código personal que te da la oficina: tu fecha de nacimiento sin barras, por ejemplo 31072002. Si no te funciona o ya venció, pedile a la gerencia que lo revise.",
+  combo: "Un combo junta varias excursiones en una sola con precio especial. Al elegirlo se cargan todas sus salidas y, si tiene regalo, queda anotado para entregarlo.",
+  pago: "Elegí cómo paga el pasajero. Con Pix te mostramos el QR y la llave para cobrar el monto exacto.",
+  pago_estado: "Todo: ya pagó el total. Parte: pagó una seña, escribí cuánto. Todavía no: la venta se guarda igual y después marcás el pago desde Mi control.",
+  atrasada: "Usala si el pasajero compró otro día y recién ahora lo cargás. La venta queda con la fecha de hoy en tu lista y anotada como atrasada, con el día real en que se vendió.",
+  pasada: "Si la excursión ya salió pero el pasajero se sumó a último momento o paga después, podés cargarla igual confirmando el día en que salió. Queda marcada como cargada después de salir.",
 };
 export const info = key => '<button type="button" class="ii" data-info="' + esc(key) + '" aria-label="Ayuda">ⓘ</button>';
 

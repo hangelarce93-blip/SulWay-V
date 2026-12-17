@@ -6,6 +6,7 @@ import { nrm } from "./core/fmt.js";
 import * as login from "./ui/login.js";
 import * as tutorial from "./ui/tutorial.js";
 import * as intro from "./ui/intro.js";
+import * as vender from "./ui/vender.js";
 
 export const state = { ses: null, COM: null, P: null, CRO: [], HOT: [], ventas: [], ciclos: [], queue: null };
 
@@ -46,6 +47,7 @@ export function salir() {
   location.reload();
 }
 state.salir = salir;
+registerView("venta", vender.view);
 
 function expulsar(err) {
   sv("sw7_sesion", null);
@@ -53,6 +55,30 @@ function expulsar(err) {
   document.querySelectorAll(".tuto").forEach(t => t.remove());
   build();
   toast(err === "vencido" ? "Tu código ya venció. Pedile a la gerencia que lo reactive" : "Tu código ya no está activo");
+}
+state.expulsar = expulsar;
+
+/* comisión que manda el servidor (port de setCom de v8.3) */
+function setCom(c) {
+  const ses = state.ses, com = mkCom(c);
+  if (!com || !ses) return false;
+  const cambio = JSON.stringify(com) !== JSON.stringify(state.COM), habia = !!ses.com;
+  state.COM = com; ses.com = com; sv("sw7_sesion", ses);
+  if (cambio && habia && ses.rol === "coord") toast(com.tipo === "tabla" ? "Se actualizaron tus comisiones por atractivo" : "Tu comisión ahora es " + comTxt(com));
+  return cambio;
+}
+const CICLO_K = ["tipo", "valor", "n", "exc", "vendido", "cobrado", "pend", "com", "neta"];
+/* respuesta del servidor a un envío de la cola (port del then de flush de v8.3) */
+function onReply(it, r) {
+  const ses = state.ses;
+  if (!ses) return;
+  const cambio = r.com ? setCom(r.com) : false;
+  let tocoCiclo = false;
+  if (it.tipo === "ciclo" && r.ciclo) {
+    const lc = state.ciclos.find(c => c.id === r.ciclo.id);
+    if (lc) { CICLO_K.forEach(k => { if (r.ciclo[k] != null) lc[k] = r.ciclo[k]; }); sv(userKey(ses.nombre) + "ciclos", state.ciclos); tocoCiclo = true; }
+  }
+  if ((cambio || tocoCiclo) && cur !== "venta") refresh();
 }
 
 function paint(el, name, params) {
@@ -111,12 +137,7 @@ function sincronizar() {
   post({ accion: "sync", codigo: ses.codigo }).then(r => {
     if (state.ses !== ses) return;
     if (!r.ok) { if (r.error === "codigo" || r.error === "vencido") expulsar(r.error); return; }
-    const com = mkCom(r.com), habia = !!ses.com;
-    if (com) {
-      const cambio = JSON.stringify(com) !== JSON.stringify(state.COM);
-      state.COM = com; ses.com = com; sv("sw7_sesion", ses);
-      if (cambio && habia) toast(com.tipo === "tabla" ? "Se actualizaron tus comisiones por atractivo" : "Tu comisión ahora es " + comTxt(com));
-    }
+    if (r.com) setCom(r.com);
     if (r.msg && ses.msg !== r.msg) { ses.msg = r.msg; sv("sw7_sesion", ses); }
     if (r.precios && r.precios.length) { normP(r.precios); sv("sw7_precios", r.precios); state.P = r.precios; }
     if (r.cronograma && (r.cronograma.length || r.grupo != null)) {
@@ -170,7 +191,7 @@ export function start(ses) {
     state.CRO = ld("sw7_crof", []);
     state.ventas = ld(K + "ventas", []);
     state.ciclos = ld(K + "ciclos", []);
-    state.queue = createQueue({ K, getSession: () => state.ses, onExpel: expulsar, onChange: () => { lastErr = false; dot(); }, onServerError: () => { lastErr = true; dot(); } });
+    state.queue = createQueue({ K, getSession: () => state.ses, onExpel: expulsar, onChange: () => { lastErr = false; dot(); }, onReply, onServerError: () => { lastErr = true; dot(); } });
   }
   build();
   if (ses && state.queue) { state.queue.flush(); sincronizar(); }

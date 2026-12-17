@@ -28,7 +28,7 @@ test("primer ingreso muestra tutorial y se puede saltar", async () => {
     await entrar(page);
     await page.waitForSelector(".tuto");
     assert.equal(await page.locator(".tuto .dots i").count(), 5);
-    await page.click("text=Siguiente");
+    await page.click(".tuto >> text=Siguiente");
     assert.match(await page.textContent(".tuto h2"), /Elegí qué compró/);
     await page.click("text=Saltar");
     assert.equal(await page.locator(".tuto").count(), 0);
@@ -46,7 +46,7 @@ test("tutorial gerencia: 3 tarjetas y Empezar", async () => {
     await entrar(page);
     await page.waitForSelector(".tuto");
     assert.equal(await page.locator(".tuto .dots i").count(), 3);
-    await page.click("text=Siguiente"); await page.click("text=Siguiente");
+    await page.click(".tuto >> text=Siguiente"); await page.click(".tuto >> text=Siguiente");
     await page.click("text=Empezar");
     assert.equal(await page.locator(".tuto").count(), 0);
   } finally { await close(); }

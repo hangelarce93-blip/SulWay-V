@@ -1,0 +1,203 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {openApp, loadFixture, isoOffset} from './helpers.mjs';
+
+const COORD = {sw7_sesion: JSON.stringify({codigo: "A1", nombre: "Lucas", rol: "coord"})};
+const K = "sw7_lucas_";
+const guardado = calls => calls.filter(c => c.accion === "guardar");
+const ok = {ok: true};
+
+async function abrir(extra = {}) {
+  const sync = extra.sync || loadFixture("sync");
+  const app = await openApp({storage: COORD, fixtures: {sync, guardar: ok, autorizar: {ok: true, nombre: "Bianca"}}, viewport: extra.viewport, reducedMotion: true});
+  await app.page.waitForSelector("#vd-nombre");
+  await app.page.waitForFunction(() => localStorage.getItem("sw7_hot") && document.querySelector('[data-vd="hot"]'));
+  return app;
+}
+async function paso1(page, {nombre = "María Pérez", hotel = "Ilha da Madeira", hab = "304", tel = "47 99980338", adultos = 2} = {}) {
+  await page.fill("#vd-nombre", nombre);
+  if (hotel) await page.click('[data-vd="hot"][data-h="' + hotel + '"]');
+  if (hab) await page.fill("#vd-hab", hab);
+  if (tel) await page.fill("#vd-tel", tel);
+  for (let i = 1; i < adultos; i++) await page.click('[data-vd="pax"][data-x="A+"]');
+}
+const siguiente = page => page.click('[data-vd="next"]');
+const toastTxt = page => page.textContent("#ts");
+
+test("venta completa en 3 pasos sube con el formato de v8.3", async () => {
+  const {page, calls, close} = await abrir();
+  try {
+    await paso1(page);
+    await siguiente(page);
+    await page.click('.it:has-text("Mariscal")');
+    await siguiente(page);
+    await page.click('[data-vd="met"][data-v="Pix"]');
+    await page.click('[data-vd="pst"][data-v="cob"]');
+    assert.ok(await page.isVisible(".pixbox img"));
+    await page.click('[data-vd="next"]');
+    await page.waitForFunction(() => document.querySelector("#ts.on") && /Venta guardada/.test(document.querySelector("#ts").textContent));
+    await page.waitForFunction(() => document.querySelector(".sheet"));
+    await page.waitForTimeout(100);
+    const s = guardado(calls)[0];
+    assert.ok(s, "se envió guardar");
+    assert.equal(s.venta.tel, "554799980338");
+    assert.equal(s.venta.total, 280);
+    assert.equal(s.venta.cobrado, true);
+    assert.equal(s.venta.pagado, 280);
+    assert.equal(s.venta.nombre, "María Pérez");
+    assert.equal(s.venta.hotel, "Ilha da Madeira");
+    assert.equal(s.venta.hab, "304");
+    assert.equal(s.venta.A, 2); assert.equal(s.venta.N, 0); assert.equal(s.venta.S, 0);
+    assert.equal(s.venta.metodo, "Pix");
+    assert.equal(s.venta.items[0].n, "Mariscal");
+    assert.equal(s.venta.items[0].sal[0].f, isoOffset(2));
+    assert.equal(s.venta.anulada, false);
+    assert.equal(s.codigo, "A1");
+    // primer contacto: hoja con el mensaje y el número
+    assert.match(await page.inputValue(".sheet #mt"), /Hola|Hola María|¡Hola María!/);
+    assert.match(await page.textContent(".sheet h2"), /María/);
+    // el formulario se reinició
+    await page.click('.sheet #mx');
+    assert.equal(await page.inputValue("#vd-nombre"), "");
+  } finally { await close(); }
+});
+
+test("sin teléfono ni habitación con 'Lo completo después'", async () => {
+  const {page, calls, close} = await abrir();
+  try {
+    await paso1(page, {hab: "", tel: ""});
+    await page.click('[data-vd="pend"][data-k="hab"]');
+    await page.click('[data-vd="pend"][data-k="tel"]');
+    assert.ok(await page.locator("#vd-tel.pnd").count());
+    await siguiente(page);
+    await page.click('.it:has-text("Interpraias")');
+    await siguiente(page);
+    await page.click('[data-vd="next"]');
+    await page.waitForFunction(() => /Venta guardada/.test(document.querySelector("#ts")?.textContent || ""));
+    await page.waitForTimeout(400);
+    assert.equal(await page.locator(".sheet").count(), 0, "sin teléfono no abre WhatsApp");
+    const s = guardado(calls)[0];
+    assert.ok(s);
+    assert.equal(s.venta.tel, ""); assert.equal(s.venta.hab, "");
+    assert.equal(s.venta.cobrado, false); assert.equal(s.venta.pagado, 0);
+    assert.equal(s.venta.total, 200);
+  } finally { await close(); }
+});
+
+test("sin teléfono y sin marcar bloquea", async () => {
+  const {page, calls, close} = await abrir();
+  try {
+    await paso1(page, {tel: ""});
+    await siguiente(page);
+    assert.match(await toastTxt(page), /Falta: teléfono \(o tocá Lo completo después\)/);
+    assert.ok(await page.isVisible("#vd-nombre"), "sigue en el paso 1");
+    await page.fill("#vd-tel", "123");
+    await siguiente(page);
+    assert.match(await toastTxt(page), /teléfono válido/);
+    await page.waitForTimeout(300);
+    assert.equal(guardado(calls).length, 0);
+  } finally { await close(); }
+});
+
+test("360 px con nombre y hotel largos y 40 pax no desborda", async () => {
+  const {page, close} = await abrir({viewport: {width: 360, height: 740}});
+  try {
+    await paso1(page, {nombre: "N".repeat(30) + " " + "Ñ".repeat(29), hotel: "", adultos: 1});
+    await page.click('[data-vd="hot"][data-h="__otro"]');
+    await page.fill("#vd-hotelOtro", "Gran Hotel Internacional de la Ilha ".repeat(2).slice(0, 50));
+    for (let i = 1; i < 40; i++) await page.click('[data-vd="pax"][data-x="A+"]');
+    const check = async () => page.evaluate(() => {
+      const r = document.querySelector(".vd-tot").getBoundingClientRect();
+      return {sw: document.documentElement.scrollWidth, iw: innerWidth, vis: r.bottom <= innerHeight && r.top >= 0 && r.right <= innerWidth && r.left >= 0};
+    });
+    let c = await check(); assert.ok(c.sw <= c.iw, "paso 1 sin scroll horizontal"); assert.ok(c.vis, "barra visible paso 1");
+    await siguiente(page);
+    await page.click('.it:has-text("Combo Gold")');
+    await page.click('.it:has-text("Cristo Luz")');
+    c = await check(); assert.ok(c.sw <= c.iw, "paso 2"); assert.ok(c.vis);
+    await siguiente(page);
+    c = await check(); assert.ok(c.sw <= c.iw, "paso 3"); assert.ok(c.vis);
+    assert.match(await page.textContent("#vd-total"), /R\$/);
+    await page.evaluate(() => scrollTo(0, 99999));
+    c = await check(); assert.ok(c.vis, "barra visible al final");
+  } finally { await close(); }
+});
+
+test("excursión que ya salió se carga con fecha confirmada", async () => {
+  const sync = loadFixture("sync");
+  sync.cronograma = sync.cronograma.map(c => c.a === "Mariscal" ? Object.assign({}, c, {f: isoOffset(-1)}) : c);
+  const {page, calls, close} = await abrir({sync});
+  try {
+    await paso1(page, {adultos: 1});
+    await siguiente(page);
+    await page.click('.it:has-text("Mariscal")');
+    assert.match(await page.textContent(".sheet h2"), /Mariscal ya salió/);
+    assert.equal(await page.inputValue(".sheet #pas0"), isoOffset(-1));
+    await page.click('.sheet >> text=Cargar igual');
+    assert.ok(await page.locator('.it.on:has-text("Mariscal")').count());
+    await siguiente(page);
+    await page.click('[data-vd="next"]');
+    await page.waitForFunction(() => /Venta guardada/.test(document.querySelector("#ts")?.textContent || ""));
+    await page.waitForTimeout(200);
+    const s = guardado(calls)[0];
+    assert.equal(s.venta.items[0].tarde, 1);
+    assert.equal(s.venta.items[0].sal[0].f, isoOffset(-1));
+  } finally { await close(); }
+});
+
+test("pago parcial pide el monto y 'Todavía no' guarda pagado 0", async () => {
+  const {page, calls, close} = await abrir();
+  try {
+    await paso1(page, {adultos: 1});
+    await siguiente(page);
+    await page.click('.it:has-text("Interpraias")');
+    await siguiente(page);
+    await page.click('[data-vd="pst"][data-v="par"]');
+    await page.click('[data-vd="next"]');
+    assert.match(await toastTxt(page), /cuánto pagó/);
+    await page.fill("#vd-parc", "40");
+    await page.click('[data-vd="next"]');
+    await page.waitForFunction(() => /Venta guardada/.test(document.querySelector("#ts")?.textContent || ""));
+    await page.click(".sheet #mx");
+    // segunda venta: Todavía no (por defecto) con la misma pantalla de pago
+    await paso1(page, {nombre: "Otro Pax", adultos: 1});
+    await siguiente(page);
+    await page.click('.it:has-text("Teleférico")');
+    await siguiente(page);
+    assert.ok(await page.locator('[data-vd="pst"][data-v="pen"].on').count(), "Todavía no es el valor por defecto");
+    await page.click('[data-vd="next"]');
+    await page.waitForFunction(() => document.querySelector(".sheet"));
+    await page.waitForTimeout(100);
+    const [a, b] = guardado(calls);
+    assert.equal(a.venta.pagado, 40); assert.equal(a.venta.cobrado, false);
+    assert.equal(b.venta.pagado, 0); assert.equal(b.venta.cobrado, false); assert.equal(b.venta.total, 80);
+  } finally { await close(); }
+});
+
+test("editar pide código y carga la venta en el formulario", async () => {
+  const venta = {id: "vtest1", ts: Date.now(), anulada: false, motivo: "", cicloId: null, nombre: "Ana Gómez", hotel: "Sagres", hab: "12", tel: "554799980338", A: 1, N: 0, S: 0,
+    items: [{n: "Interpraias", p: 100, done: false, sal: [{a: "Interpraias", f: isoOffset(1)}]}], total: 100, metodo: "Pix", cobrado: false, pagado: 0};
+  const app = await openApp({storage: Object.assign({[K + "ventas"]: JSON.stringify([venta])}, COORD), fixtures: {sync: loadFixture("sync"), guardar: ok, autorizar: {ok: true, nombre: "Bianca"}}, reducedMotion: true});
+  const {page, calls, close} = app;
+  try {
+    await page.waitForSelector("#vd-nombre");
+    const p = page.evaluate(async () => { const m = await import("./js/ui/vender.js"); return m.editar("vtest1"); });
+    await page.waitForSelector("#acod");
+    await page.fill("#acod", "01011990");
+    await page.click("#ovy");
+    assert.match(await toastTxt(page), /justificación/);
+    await page.fill("#amot", "corrección de nombre");
+    await page.click("#ovy");
+    await p.catch(() => {});
+    await page.waitForSelector(".note:has-text('Editando la venta de')");
+    assert.equal(await page.inputValue("#vd-nombre"), "Ana Gómez");
+    assert.ok(calls.some(c => c.accion === "autorizar" && c.auth.codigo === "01011990"));
+    await siguiente(page); await siguiente(page);
+    assert.match(await page.textContent('[data-vd="next"]'), /Guardar cambios/);
+    await page.click('[data-vd="next"]');
+    await page.waitForTimeout(300);
+    const s = guardado(calls)[0];
+    assert.equal(s.venta.id, "vtest1"); assert.equal(s.venta.editada, true);
+    assert.deepEqual(s.auth, {codigo: "01011990", motivo: "corrección de nombre"});
+  } finally { await close(); }
+});

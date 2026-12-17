@@ -30,6 +30,7 @@ test("sesión coord: nav, estado de conexión y vista vacía sin errores", async
     assert.equal(await page.textContent("#dt"), "Guardado en la nube");
     assert.equal(await page.textContent("#quien"), "Lucas");
     await page.click("[data-go=salidas]");
+    await page.waitForSelector("#view .empty");
     assert.equal(await page.locator("#view .empty").count(), 1);
     assert.deepEqual(errs, []);
   } finally { await close(); }
