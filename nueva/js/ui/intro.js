@@ -13,7 +13,7 @@ export function play(now = Date.now()) {
     const el = document.createElement("div");
     el.id = "intro";
     el.setAttribute("aria-hidden", "true");
-    el.innerHTML = '<div class="ring"></div><img src="img/logo.png" alt="" width="112" height="112">';
+    el.innerHTML = '<div class="ring"></div><img src="img/logo.png" alt="" width="232" height="112">';
     document.body.appendChild(el);
     setTimeout(() => { el.remove(); res(); }, INTRO_MS);
   });

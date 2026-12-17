@@ -59,3 +59,16 @@ test("el fondo con malla se ve (esquina superior izquierda distinta de la base)"
     if (process.env.SHOT) await page.screenshot({path: process.env.SHOT});
   } finally { await close(); }
 });
+
+test("el logo conserva su proporción (cabecera y login)", async () => {
+  const check = async (page, sel) => {
+    await page.waitForSelector(sel);
+    await page.waitForFunction(s => document.querySelector(s).complete && document.querySelector(s).naturalWidth > 0, sel);
+    const r = await page.$eval(sel, e => ({n: e.naturalWidth / e.naturalHeight, c: e.clientWidth / e.clientHeight}));
+    assert.ok(Math.abs(r.n - r.c) < 0.05, sel + ' deformado: ' + JSON.stringify(r));
+  };
+  let app = await openApp({viewport: {width: 360, height: 740}, storage: {sw7_sesion: JSON.stringify({codigo: "A1", nombre: "Lucas", rol: "coord"})}});
+  try { await check(app.page, '.top .lgo'); } finally { await app.close(); }
+  app = await openApp({viewport: {width: 360, height: 740}});
+  try { await check(app.page, '.lgx'); } finally { await app.close(); }
+});

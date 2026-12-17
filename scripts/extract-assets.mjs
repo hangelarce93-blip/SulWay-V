@@ -15,14 +15,15 @@ function dataUri(name) {
   if (!m) throw new Error('No encontré var ' + name);
   return m[1];
 }
-fs.writeFileSync(path.join(img, 'logo.png'), Buffer.from(dataUri('LOGO'), 'base64'));
+// nueva/img/logo.png es la fuente de verdad (versionado); ya no se regenera desde v8.3.
 fs.writeFileSync(path.join(img, 'qr-pix.png'), Buffer.from(dataUri('QR'), 'base64'));
 
+const logoB64 = fs.readFileSync(path.join(img, 'logo.png')).toString('base64');
 const browser = await chromium.launch();
 for (const size of [192, 512]) {
   const page = await browser.newPage({viewport: {width: size, height: size}, deviceScaleFactor: 1});
   await page.setContent('<body style="margin:0;background:#070d0a;display:flex;align-items:center;justify-content:center;width:' + size + 'px;height:' + size + 'px">' +
-    '<img src="data:image/png;base64,' + dataUri('LOGO') + '" style="max-width:70%;max-height:70%"></body>');
+    '<img src="data:image/png;base64,' + logoB64 + '" style="width:78%;height:auto"></body>');
   await page.waitForFunction(() => document.images[0].complete);
   await page.screenshot({path: path.join(img, 'icon-' + size + '.png')});
   await page.close();

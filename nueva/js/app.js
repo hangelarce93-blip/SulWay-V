@@ -119,7 +119,7 @@ function build() {
     ? '<button class="btn ghost sm" id="salir" type="button">Salir</button>'
     : '<button class="btn ghost sm" id="mc" type="button" data-go="micontrol">Mi control</button>';
   root.innerHTML =
-    '<header class="top"><img class="lgo" src="img/logo.png" alt="SulWay" width="36" height="36">' +
+    '<header class="top"><img class="lgo" src="img/logo.png" alt="SulWay" width="75" height="36">' +
     '<div class="who"><b id="quien">' + esc(ses ? ses.nombre : "SulWay") + '</b><span class="conn"' + (ses ? "" : " hidden") + '><i class="dot" id="dot"></i><span id="dt"></span></span></div>' + hdrBtn + "</header>" +
     '<main id="view"></main>' +
     (ses ? '<nav class="nav" aria-label="Secciones">' + (NAV[ses.rol] || NAV.coord).map(n => '<button type="button" data-go="' + n[0] + '">' + ICON[n[1]] + n[2] + "</button>").join("") + "</nav>" : "");

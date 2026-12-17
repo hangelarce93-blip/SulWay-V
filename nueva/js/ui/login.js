@@ -5,7 +5,7 @@ import { mkCom } from "../core/negocio.js";
 import { sv } from "../core/store.js";
 
 export function render(el, onLogin) {
-  el.innerHTML = '<section class="glass login"><img class="lgx" src="img/logo.png" alt="" width="72" height="72">' +
+  el.innerHTML = '<section class="glass login"><img class="lgx" src="img/logo.png" alt="" width="150" height="72">' +
     "<h1>Ingresá tu código" + info("codigo") + "</h1>" +
     '<p class="muted">Tu fecha de nacimiento, sin barras (ej. 31072002).</p>' +
     '<input id="codigo" type="password" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="Tu código" aria-label="Código">' +

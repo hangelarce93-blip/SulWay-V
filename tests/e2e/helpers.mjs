@@ -57,7 +57,7 @@ export async function openApp(opts = {}) {
   const context = await browser.newContext({
     viewport: opts.viewport || {width: 390, height: 844},
     reducedMotion: opts.reducedMotion ? 'reduce' : 'no-preference',
-    deviceScaleFactor: 1
+    deviceScaleFactor: opts.deviceScaleFactor || 1
   });
   const calls = [];
   const fixtures = opts.fixtures || {};
