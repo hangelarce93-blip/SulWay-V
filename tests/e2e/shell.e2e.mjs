@@ -42,12 +42,19 @@ test("sesión gerencia: tres pestañas y Salir", async () => {
     assert.equal(await page.textContent("#salir"), "Salir");
   } finally { await close(); }
 });
-test("captura 360x740", async () => {
+test("el fondo con malla se ve (esquina superior izquierda distinta de la base)", async () => {
   const {page, close} = await openApp({viewport: {width: 360, height: 740}, storage: {sw7_sesion: JSON.stringify({codigo: "A1", nombre: "Lucas Fernández de la Vega Larga", rol: "coord"})}});
   try {
     await page.waitForSelector(".nav button");
-    await page.evaluate(() => { const v = document.getElementById("view"); v.innerHTML = '<section class="glass"><h2>Vidrio</h2><p>Texto de ejemplo</p><button class="btn pri">Guardar</button> <button class="btn ghost">Cancelar</button> <span class="pill ok">ok</span> <span class="pill warn">falta</span> <span class="chip on">Chip</span><div class="bar" style="margin-top:12px"><i style="width:60%"></i></div></section>'; });
-    await page.waitForTimeout(500);
-    await page.screenshot({path: '/tmp/claude-0/s/310590393847/scratchpad/shell-360.png'});
+    await page.waitForTimeout(300);
+    const png = await page.screenshot({clip: {x: 40, y: 120, width: 1, height: 1}});
+    // el píxel debe diferir de la base #070d0a: tomamos el color vía canvas
+    const px = await page.evaluate(async b64 => {
+      const img = new Image(); img.src = 'data:image/png;base64,' + b64; await img.decode();
+      const c = document.createElement('canvas'); c.width = c.height = 1; const x = c.getContext('2d'); x.drawImage(img, 0, 0);
+      return Array.from(x.getImageData(0, 0, 1, 1).data);
+    }, png.toString('base64'));
+    assert.ok(Math.abs(px[1] - 0x0d) > 6 || Math.abs(px[0] - 0x07) > 6, 'píxel igual a la base: ' + px);
+    if (process.env.SHOT) await page.screenshot({path: process.env.SHOT});
   } finally { await close(); }
 });

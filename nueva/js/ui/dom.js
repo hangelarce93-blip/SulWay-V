@@ -35,5 +35,7 @@ document.addEventListener("click", e => {
   const b = e.target.closest && e.target.closest("[data-info]");
   if (!b) return;
   const txt = AYUDA[b.dataset.info];
-  if (txt) sheet('<p>' + txt + '</p><button class="btn pri" type="button" data-x>Entendido</button>').el.querySelector("[data-x]").onclick = ev => ev.target.closest(".sov").click();
+  if (!txt) return;
+  const h = sheet('<p>' + txt + '</p><button class="btn pri" type="button" data-x>Entendido</button>');
+  h.el.querySelector("[data-x]").onclick = h.close;
 });
