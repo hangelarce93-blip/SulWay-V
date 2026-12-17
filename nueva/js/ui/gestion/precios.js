@@ -1,8 +1,8 @@
 /* Precios: lista, precios especiales y comisión por atractivo
    (ports de gsave, nuevaExcursion, nuevoEspecial, qesp y gcsave de v8.3) */
-import { esc, sheet, toast, info } from "../dom.js";
+import { esc, toast, info } from "../dom.js";
 import { fmt, hoyISO, masDias, nrm } from "../../core/fmt.js";
-import { S, I, gAut, authDe, gPost, clone, ddmm } from "./base.js";
+import { S, I, gsheet, gAut, authDe, gPost, clone, ddmm } from "./base.js";
 
 export const SUBS = [["lista", "Precios", ""], ["esp", "Especiales", ""], ["com", "Comisiones", " por atractivo"]];
 
@@ -102,7 +102,7 @@ export async function click(b) {
 
 function nuevaExcursion() {
   let t = "E";
-  const h = sheet('<h2>Agregar a la lista</h2><input id="gs-an" placeholder="Nombre (ej. Palmas do Arvoredo)" autocomplete="off"><div class="seg gs-seg" id="gs-atp"><button type="button" class="chip on" data-c="E">Excursión</button><button type="button" class="chip" data-c="I">Ingreso</button></div>' +
+  const h = gsheet('<h2>Agregar a la lista</h2><input id="gs-an" placeholder="Nombre (ej. Palmas do Arvoredo)" autocomplete="off"><div class="seg gs-seg" id="gs-atp"><button type="button" class="chip on" data-c="E">Excursión</button><button type="button" class="chip" data-c="I">Ingreso</button></div>' +
     '<input id="gs-aa" type="number" inputmode="decimal" step="0.01" placeholder="Adulto R$"><div class="grid"><input id="gs-ani" type="number" inputmode="decimal" step="0.01" placeholder="Niño R$ (opcional)"><input id="gs-amy" type="number" inputmode="decimal" step="0.01" placeholder="+60 R$ (opcional)"></div>' +
     '<p class="hint">Vacío = mismo precio que el adulto. Si es una excursión en grupo, cargale también la fecha en Grupos y cronogramas con el mismo nombre.</p><div class="msg-bt"><button type="button" class="btn ghost" data-x>Volver</button><button type="button" class="btn pri" id="gs-ok">Agregar</button></div>');
   const $$ = s => h.el.querySelector(s);
@@ -119,7 +119,7 @@ function nuevaExcursion() {
 
 function nuevoEspecial() {
   const base = S.GD.precios.filter(x => !x.q), hasta = masDias(hoyISO(), (7 - new Date().getDay()) % 7 || 7);
-  const h = sheet('<h2>Nuevo precio especial' + info("especial") + '</h2><select class="gs-sel" id="gs-eb">' + base.map((x, i) => '<option value="' + i + '">' + esc(x.n) + " (" + fmt(x.a) + ")</option>").join("") + "</select>" +
+  const h = gsheet('<h2>Nuevo precio especial' + info("especial") + '</h2><select class="gs-sel" id="gs-eb">' + base.map((x, i) => '<option value="' + i + '">' + esc(x.n) + " (" + fmt(x.a) + ")</option>").join("") + "</select>" +
     '<input id="gs-en" placeholder="Nombre del botón (ej. Mariscal · Grupo López)" autocomplete="off"><input id="gs-ea" type="number" inputmode="decimal" step="0.01" placeholder="Adulto R$"><div class="grid"><input id="gs-eni" type="number" inputmode="decimal" step="0.01" placeholder="Niño R$ (opcional)"><input id="gs-emy" type="number" inputmode="decimal" step="0.01" placeholder="+60 R$ (opcional)"></div>' +
     '<label class="gs-lb">Válido hasta (después desaparece solo)<input id="gs-eh" type="date" value="' + hasta + '" min="' + hoyISO() + '"></label><div class="msg-bt"><button type="button" class="btn ghost" data-x>Cancelar</button><button type="button" class="btn pri" id="gs-ok">Seguir</button></div>');
   const $$ = s => h.el.querySelector(s);

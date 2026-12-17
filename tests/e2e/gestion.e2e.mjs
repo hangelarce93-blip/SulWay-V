@@ -331,6 +331,27 @@ test("guardar una cosa no tira el cronograma que está a medio editar", async ()
     await llamada(calls, acc("grupo"));
     await page.waitForFunction(() => document.querySelector("#ts.on") && /Guardado/.test(document.querySelector("#ts").textContent));
     assert.equal(await page.inputValue('.gs-cr[data-j="0"] [data-c="min"]'), "33");
+    assert.match(await toastTxt(page), /Se conservaron tus cambios sin guardar en Sol Brasil Viajes/);
+  } finally { await close(); }
+});
+
+test("un grupo que solo se miró toma los datos nuevos del servidor", async () => {
+  const G2 = JSON.parse(JSON.stringify(GESTION));
+  G2.cronos["Sol Brasil Viajes"][0].min = 99;
+  let cambio = false;
+  const {page, calls, close} = await abrir({fixtures: fixtures({gestion: () => cambio ? G2 : GESTION, grupo: () => { cambio = true; return OK; }})});
+  try {
+    await grupo(page, "Sol Brasil Viajes");            // solo lo miro
+    assert.equal(await page.inputValue('.gs-cr[data-j="0"] [data-c="min"]'), "12");
+    await page.click('.gs-chips [data-gg="Patagonia Tours"]');
+    await page.click('[data-gm="Lucas Ferreyra"]');
+    await page.click('[data-a="gmsave"]');
+    await autorizar(page);
+    await llamada(calls, acc("grupo"));
+    await page.waitForFunction(() => document.querySelector("#ts.on") && /Guardado/.test(document.querySelector("#ts").textContent));
+    assert.doesNotMatch(await toastTxt(page), /conservaron/);
+    await page.click('.gs-chips [data-gg="Sol Brasil Viajes"]');
+    assert.equal(await page.inputValue('.gs-cr[data-j="0"] [data-c="min"]'), "99");
   } finally { await close(); }
 });
 

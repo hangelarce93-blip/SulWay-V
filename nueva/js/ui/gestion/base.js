@@ -1,5 +1,5 @@
 /* Gestión: estado compartido, pedidos autorizados e íconos (port de gPost, gAut y cargarGestion de v8.3) */
-import { toast } from "../dom.js";
+import { toast, sheet } from "../dom.js";
 import { pedirAut } from "../auth.js";
 import { pedir } from "../gerencia.js";
 import { normP } from "../../core/negocio.js";
@@ -24,6 +24,9 @@ export const I = {
   trash: svg('<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>'),
 };
 
+/* hoja de Gestión (clase propia para sus estilos) */
+export function gsheet(html) { const h = sheet(html); h.el.classList.add("gs-sh"); return h; }
+
 export const GERR = { autorizacion: "Ese código no puede autorizar", justificacion: "Falta la justificación", duplicado: "Esa fecha ya la tiene otra persona: agregale una letra al final (ej. 31072002A)", nombre: "Ese nombre ya existe o no se puede usar", fecha: "Fecha de nacimiento inválida: escribila así 31072002", datos: "Revisá los datos (precio y fecha de fin desde hoy)", permiso: "No se puede cambiar desde la app", lista: "La lista está vacía", noexiste: "No se encontró" };
 
 export const S = {
@@ -42,8 +45,9 @@ export function limpiarBorradores() { S.cros = {}; S.gm = {}; }
 /* port de cargarGestion: lista completa de gerencia */
 /* conservar: borradores que sobreviven a la recarga (guardar otra cosa no tira lo que está a medio editar) */
 export async function cargar(conservar) {
+  let keptR = [];
   S.cargando = true; S.error = null;
-  const prev = { cros: S.cros, gm: S.gm };
+  const prev = { cros: S.cros, gm: S.gm, GD: S.GD };
   const x = await pedir({ accion: "gestion" });
   if (!viva()) return;
   S.cargando = false;
@@ -52,14 +56,20 @@ export async function cargar(conservar) {
     S.GP = clone(x.r.precios || []); S.dirty = false; S.GC = null; S.dirtyC = false; limpiarBorradores();
     S.error = null;
     if (conservar) {
-      const c = prev.cros, m = prev.gm, ex = g => g === "General" || (x.r.grupos || []).some(z => z.g === g);
-      Object.keys(c).forEach(g => { if (g !== conservar.grupo && ex(g)) S.cros[g] = c[g]; });
-      if (!conservar.coords) Object.keys(m).forEach(g => { if (ex(g)) S.gm[g] = m[g]; });
+      const pg = prev.GD, ex = g => g === "General" || (x.r.grupos || []).some(z => z.g === g), kept = [];
+      const norm = L => JSON.stringify((L || []).map(c => ({ a: String(c.a), f: c.f || "", h: c.h || "", min: String(c.min || "") })));
+      const srvCro = g => (pg && pg.cronos && pg.cronos[g]) || (g === "General" && pg ? pg.cronograma : null) || [];
+      const srvGm = g => (((pg && pg.grupos) || []).find(z => z.g === g) || {}).coords || [];
+      /* solo sobrevive un borrador distinto de lo que el servidor tenía antes de recargar */
+      Object.keys(prev.cros).forEach(g => { if (g !== conservar.grupo && ex(g) && norm(prev.cros[g]) !== norm(srvCro(g))) { S.cros[g] = prev.cros[g]; kept.push(g); } });
+      if (!conservar.coords) Object.keys(prev.gm).forEach(g => { if (ex(g) && JSON.stringify(prev.gm[g].slice().sort()) !== JSON.stringify(srvGm(g).slice().sort())) { S.gm[g] = prev.gm[g]; if (kept.indexOf(g) < 0) kept.push(g); } });
+      keptR = kept;
     }
   } else S.error = x.offline ? "offline" : "x";
   if (S.want && S.GD) { if (gNames().indexOf(S.want) >= 0) S.GG = S.want; S.want = null; }
   const an = S.primera; S.primera = false;
   if (S.repintar) S.repintar(an);
+  return keptR;
 }
 
 /* port de gAut: pide código + justificación; devuelve {codigo,motivo,nombre} o null */
@@ -74,7 +84,8 @@ export async function gPost(o, okMsg, cb) {
   if (x.error) { if (x.error !== "codigo" && x.error !== "vencido") toast(GERR[x.error] || "No se pudo guardar"); return false; }
   toast(okMsg);
   if (cb) cb(x.r);
-  await cargar({ grupo: o.accion === "cronograma" ? o.grupo : o.accion === "grupo" && o.op !== "coords" ? o.nombre : null, coords: o.accion === "grupo" || o.accion === "coordinador" });
+  const kept = await cargar({ grupo: o.accion === "cronograma" ? o.grupo : o.accion === "grupo" && o.op !== "coords" ? o.nombre : null, coords: o.accion === "grupo" || o.accion === "coordinador" });
+  if (kept && kept.length) toast(okMsg + ". Se conservaron tus cambios sin guardar en " + kept.join(", "));
   return true;
 }
 

@@ -1,8 +1,8 @@
 /* Coordinadores: alta, comisión, apagar y reactivar (ports de altaCoordinador, comisionCoordinador, goff y reactivarCoordinador) */
-import { esc, sheet, toast, info } from "../dom.js";
+import { esc, toast, info } from "../dom.js";
 import { hoyISO, masDias } from "../../core/fmt.js";
 import { comTxt } from "../../core/negocio.js";
-import { S, I, gAut, authDe, gPost, ddmm } from "./base.js";
+import { S, I, gsheet, gAut, authDe, gPost, ddmm } from "./base.js";
 
 const CTAB = '<p class="hint" id="gs-ctab" hidden>Cobra lo que diga la tabla de Precios → Comisión por atractivo: por atractivo y por edad, en R$ o en %.</p>';
 const segTipo = t => '<div class="seg gs-seg" id="gs-tip">' +
@@ -58,7 +58,7 @@ export async function click(b) {
 
 function alta() {
   const o = { t: "pct" }, GD = S.GD, gl = GD.grupos || [];
-  const h = sheet("<h2>Nuevo coordinador</h2>" +
+  const h = gsheet("<h2>Nuevo coordinador</h2>" +
     '<input id="gs-nom" placeholder="Nombre (ej. Lucas)" autocomplete="off"><input id="gs-cod" inputmode="numeric" placeholder="Fecha de nacimiento: 31072002" autocomplete="off">' +
     '<div class="grid"><label class="gs-lb">Desde<input id="gs-des" type="date" value="' + hoyISO() + '"></label><label class="gs-lb">Hasta<input id="gs-has" type="date" value="' + masDias(hoyISO(), 7) + '"></label></div>' +
     (gl.length ? '<label class="gs-lb">Cronograma' + info("grupo") + '<select class="gs-sel" id="gs-gru"><option value="">General</option>' + gl.map(x => '<option value="' + esc(x.g) + '"' + (S.GG === x.g ? " selected" : "") + ">" + esc(x.g) + "</option>").join("") + "</select></label>" : "") +
@@ -84,7 +84,7 @@ function alta() {
 function comision(n) {
   const c = S.GD.coords.find(z => z.nombre === n); if (!c) return;
   const o = { t: c.tipo };
-  const h = sheet("<h2>Comisión de " + esc(n) + '</h2><p class="muted">Ahora: ' + esc(comTxt(c)) + ". Vale para todo su ciclo abierto.</p>" + segTipo(c.tipo) +
+  const h = gsheet("<h2>Comisión de " + esc(n) + '</h2><p class="muted">Ahora: ' + esc(comTxt(c)) + ". Vale para todo su ciclo abierto.</p>" + segTipo(c.tipo) +
     '<input id="gs-val" type="number" inputmode="decimal" step="0.01" value="' + (c.tipo === "tabla" ? "" : c.valor) + '">' + CTAB +
     '<div class="msg-bt"><button type="button" class="btn ghost" data-x>Cancelar</button><button type="button" class="btn pri" id="gs-ok">Seguir</button></div>');
   const $$ = s => h.el.querySelector(s);
@@ -102,7 +102,7 @@ function comision(n) {
 function reactivar(n) {
   const c = S.GD.coords.find(z => z.nombre === n); if (!c) return;
   const fijo = !c.hasta;
-  const h = sheet("<h2>Reactivar a " + esc(n) + '</h2><p class="muted">Entra con la misma fecha de nacimiento y sigue con su historial.</p>' +
+  const h = gsheet("<h2>Reactivar a " + esc(n) + '</h2><p class="muted">Entra con la misma fecha de nacimiento y sigue con su historial.</p>' +
     (fijo ? "" : '<div class="grid"><label class="gs-lb">Desde<input id="gs-des" type="date" value="' + hoyISO() + '"></label><label class="gs-lb">Hasta<input id="gs-has" type="date" value="' + masDias(hoyISO(), 7) + '"></label></div>') +
     '<div class="msg-bt"><button type="button" class="btn ghost" data-x>Cancelar</button><button type="button" class="btn pri" id="gs-ok">Seguir</button></div>');
   const $$ = s => h.el.querySelector(s);

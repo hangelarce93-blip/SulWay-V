@@ -52,8 +52,8 @@
 /* guardar fijo abajo: opaco y pegado a la barra de navegación */
 .gs-save{position:sticky;bottom:calc(var(--nav) + var(--safe-b));z-index:12;margin:0 calc(-1*var(--s4));padding:var(--s2) var(--s4);background:#0a120e;border-top:1px solid var(--line)}
 .gs-save .btn[disabled]{opacity:1;background:#1b2820;color:var(--tx3);border-color:var(--line)}
-.gs-page .ii,.sheet .ii{position:relative}
-.gs-page .ii::after,.sheet .ii::after{content:"";position:absolute;inset:-12px}
+.gs-page .ii,.gs-sh .ii{position:relative}
+.gs-page .ii::after,.gs-sh .ii::after{content:"";position:absolute;inset:-12px}
 /* coordinadores */
 .gs-co{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);grid-template-areas:"n st" "g c" "m v" "act act";gap:var(--s2) var(--s3);padding:var(--s3) var(--s4);border-radius:16px;background:var(--surf);border:1px solid var(--line)}
 .gs-co.off{opacity:.8;background:rgba(255,255,255,.03)}
