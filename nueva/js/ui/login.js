@@ -10,7 +10,7 @@ export function render(el, onLogin) {
     '<p class="muted">Tu fecha de nacimiento, sin barras (ej. 31072002).</p>' +
     '<input id="codigo" type="password" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="Tu código" aria-label="Código">' +
     '<button class="btn pri" id="entrar" type="button">Entrar</button>' +
-    '<p class="muted note" id="lnote">' + (DEMO ? "Modo prueba: escribí cualquier número. Las ventas quedan solo en este celular." : "") + "</p></section>";
+    '<p class="muted lnote" id="lnote">' + (DEMO ? "Modo prueba: escribí cualquier número. Las ventas quedan solo en este celular." : "") + "</p></section>";
   stagger(el.firstChild);
   const inp = $("codigo"), btn = $("entrar");
   async function entrar() {

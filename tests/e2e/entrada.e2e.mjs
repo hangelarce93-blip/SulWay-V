@@ -171,3 +171,11 @@ test("capturas de login y tutorial (SHOT)", {skip: !process.env.SHOT}, async () 
     await page.screenshot({path: process.env.SHOT + "-tuto.png"});
   } finally { await close(); }
 });
+
+test("login: la nota vacía de #lnote no se ve fuera de modo prueba", async () => {
+  const {page, close} = await openApp();
+  try {
+    await page.waitForSelector("#codigo");
+    assert.equal(await page.isVisible("#lnote"), false);
+  } finally { await close(); }
+});
