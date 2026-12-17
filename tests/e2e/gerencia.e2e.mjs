@@ -73,6 +73,10 @@ test("salida en riesgo lleva al cronograma del grupo", async () => {
     await page.waitForFunction(() => document.getElementById('view').dataset.view === 'gestion');
     const p = await page.evaluate(() => JSON.parse(document.getElementById('view').dataset.params));
     assert.deepEqual(p, {tab: "grupos", grupo: "Mundo Andino"});
+    await page.waitForSelector('.gs-chips .chip.on');
+    assert.equal(await page.getAttribute('.gs-tab[data-tab="grupos"]', "aria-selected"), "true");
+    assert.equal((await page.textContent('.gs-chips .chip.on')).trim(), "Mundo Andino");
+    assert.match(await page.textContent(".gs-cro h3"), /Semana de Mundo Andino/);
   } finally { await close(); }
 });
 

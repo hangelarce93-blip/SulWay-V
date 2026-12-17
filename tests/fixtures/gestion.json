@@ -66,18 +66,259 @@
     "h": "08:00",
     "min": 10
    }
+  ],
+  "CST 15/12": [
+   {
+    "a": "Interpraias",
+    "f": "+8",
+    "h": "10:00",
+    "min": 12
+   }
   ]
  },
- "cronograma": [],
+ "cronograma": [
+  {
+   "a": "Interpraias",
+   "f": "+2",
+   "h": "10:00",
+   "min": ""
+  },
+  {
+   "a": "Mariscal",
+   "f": "+3",
+   "h": "08:00",
+   "min": ""
+  }
+ ],
  "grupos": [
   {
-   "g": "Mundo Andino"
+   "g": "Mundo Andino",
+   "coords": [
+    "Lucas Ferreyra"
+   ]
   },
   {
-   "g": "Sol Brasil Viajes"
+   "g": "Sol Brasil Viajes",
+   "coords": [
+    "Camila Duarte"
+   ]
   },
   {
-   "g": "Patagonia Tours"
+   "g": "Patagonia Tours",
+   "coords": []
+  },
+  {
+   "g": "CST 15/12",
+   "coords": []
+  }
+ ],
+ "coords": [
+  {
+   "nombre": "Bianca",
+   "msg": "Bianca",
+   "rol": "gerencia",
+   "activo": true,
+   "grupo": "",
+   "tipo": "pct",
+   "valor": 0,
+   "hasta": "",
+   "tieneCodigo": true,
+   "codigo": "G1"
+  },
+  {
+   "nombre": "Lucas Ferreyra",
+   "msg": "Lucas",
+   "rol": "coord",
+   "activo": true,
+   "grupo": "Mundo Andino",
+   "tipo": "pct",
+   "valor": 10,
+   "hasta": "",
+   "tieneCodigo": true,
+   "codigo": "15031995"
+  },
+  {
+   "nombre": "Camila Duarte",
+   "msg": "Camila Duarte",
+   "rol": "coord",
+   "activo": true,
+   "grupo": "Sol Brasil Viajes",
+   "tipo": "fija",
+   "valor": 12,
+   "hasta": "2099-12-31",
+   "tieneCodigo": true,
+   "codigo": "02081998"
+  },
+  {
+   "nombre": "Tomás Vega",
+   "msg": "Tomás",
+   "rol": "coord",
+   "activo": true,
+   "grupo": "General",
+   "tipo": "tabla",
+   "valor": 0,
+   "hasta": "2099-12-31",
+   "tieneCodigo": true,
+   "codigo": "21111999"
+  },
+  {
+   "nombre": "Marta Ruiz",
+   "msg": "Marta Ruiz",
+   "rol": "coord",
+   "activo": false,
+   "grupo": "General",
+   "tipo": "pct",
+   "valor": 8,
+   "hasta": "2026-11-01",
+   "tieneCodigo": true,
+   "codigo": "09091990"
+  }
+ ],
+ "precios": [
+  {
+   "n": "Interpraias",
+   "c": "E",
+   "a": 100
+  },
+  {
+   "n": "Mariscal",
+   "c": "E",
+   "a": 140
+  },
+  {
+   "n": "Bombinhas en barco",
+   "c": "E",
+   "a": 190
+  },
+  {
+   "n": "Beto Carrero",
+   "c": "E",
+   "a": 0,
+   "q": 1
+  },
+  {
+   "n": "Combo Gold",
+   "c": "E",
+   "a": 300,
+   "k": [
+    "Mariscal",
+    "Bombinhas en barco"
+   ]
+  },
+  {
+   "n": "Teleférico Unipraias",
+   "c": "I",
+   "a": 80,
+   "ni": 40,
+   "my": 40
+  },
+  {
+   "n": "Cristo Luz",
+   "c": "I",
+   "a": 90,
+   "ni": 45,
+   "my": 45
+  },
+  {
+   "n": "Oceanic Aquarium",
+   "c": "I",
+   "a": 99.9
+  }
+ ],
+ "especiales": [
+  {
+   "esp": "E1",
+   "n": "Mariscal · Grupo López",
+   "base": "Mariscal",
+   "a": 120,
+   "ni": null,
+   "my": null,
+   "hasta": "2099-12-31",
+   "vigente": true,
+   "por": "Bianca"
+  },
+  {
+   "esp": "E2",
+   "n": "Interpraias · Promo",
+   "base": "Interpraias",
+   "a": 80,
+   "ni": 50,
+   "my": null,
+   "hasta": "2026-10-01",
+   "vigente": false,
+   "por": "Carlos"
+  }
+ ],
+ "comfija": [
+  {
+   "n": "Interpraias",
+   "c": "E",
+   "a": {
+    "v": 10,
+    "t": "R$"
+   },
+   "ni": {
+    "v": "",
+    "t": "R$"
+   },
+   "my": {
+    "v": "",
+    "t": "R$"
+   }
+  },
+  {
+   "n": "Mariscal",
+   "c": "E",
+   "a": {
+    "v": 8,
+    "t": "%"
+   },
+   "ni": {
+    "v": 5,
+    "t": "%"
+   },
+   "my": {
+    "v": "",
+    "t": "R$"
+   }
+  },
+  {
+   "n": "Cristo Luz",
+   "c": "I",
+   "a": {
+    "v": "",
+    "t": "R$"
+   },
+   "ni": {
+    "v": "",
+    "t": "R$"
+   },
+   "my": {
+    "v": "",
+    "t": "R$"
+   }
+  }
+ ],
+ "aviso": {
+  "activo": true,
+  "tel": "+55 47 9998-0338",
+  "tieneClave": true,
+  "ult": {
+   "t": 1765800000000,
+   "ok": true,
+   "detalle": ""
+  }
+ },
+ "registro": [
+  {
+   "tipo": "Precios",
+   "det": "Lista",
+   "antes": "Mariscal 130",
+   "despues": "Mariscal 140",
+   "aut": "Bianca",
+   "desde": "Bianca",
+   "fecha": 1765800000000,
+   "por": "Ajuste de temporada"
   }
  ]
 }

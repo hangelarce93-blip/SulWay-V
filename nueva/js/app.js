@@ -11,6 +11,7 @@ import * as salidas from "./ui/salidas.js";
 import * as micontrol from "./ui/micontrol.js";
 import * as tablero from "./ui/tablero.js";
 import * as historial from "./ui/historial.js";
+import * as gestion from "./ui/gestion/index.js";
 
 export const state = { ses: null, COM: null, P: null, CRO: [], HOT: [], ventas: [], ciclos: [], queue: null };
 
@@ -57,6 +58,7 @@ registerView("salidas", salidas.view);
 registerView("micontrol", micontrol.view);
 registerView("tablero", tablero.view);
 registerView("historial", historial.view);
+registerView("gestion", gestion.view);
 
 function expulsar(err) {
   sv("sw7_sesion", null);
