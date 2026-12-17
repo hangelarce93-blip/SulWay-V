@@ -1,0 +1,125 @@
+{
+  "ok": true,
+  "com": {
+    "tipo": "pct",
+    "valor": 10
+  },
+  "msg": "Lucas",
+  "precios": [
+    {
+      "n": "Interpraias",
+      "c": "E",
+      "a": 100
+    },
+    {
+      "n": "Mariscal",
+      "c": "E",
+      "a": 140
+    },
+    {
+      "n": "Bombinhas en barco",
+      "c": "E",
+      "a": 190
+    },
+    {
+      "n": "Beto Carrero",
+      "c": "E",
+      "a": 0,
+      "q": 1
+    },
+    {
+      "n": "Outlet",
+      "c": "E",
+      "a": 100
+    },
+    {
+      "n": "Combo Gold",
+      "c": "E",
+      "a": 300,
+      "d": "Mariscal + Bombinhas en barco",
+      "k": [
+        "Mariscal",
+        "Bombinhas en barco"
+      ],
+      "g": "Mochila SulWay"
+    },
+    {
+      "n": "Teleférico Unipraias",
+      "c": "I",
+      "a": 80,
+      "ni": 40,
+      "my": 40,
+      "d": "Niño 6 a 10 años"
+    },
+    {
+      "n": "Cristo Luz",
+      "c": "I",
+      "a": 90,
+      "ni": 45,
+      "my": 45,
+      "d": "Niño 6 a 12 años"
+    },
+    {
+      "n": "Oceanic Aquarium",
+      "c": "I",
+      "a": 99.9,
+      "d": "A partir de 5 años"
+    },
+    {
+      "n": "Rueda Gigante",
+      "c": "I",
+      "a": 62,
+      "ni": 40,
+      "my": 40,
+      "d": "Niño 5 a 12 años"
+    },
+    {
+      "n": "Barco Pirata Laranjeiras",
+      "c": "I",
+      "a": 85,
+      "ni": 42,
+      "my": 42,
+      "d": "Niño 6 a 10 años"
+    }
+  ],
+  "cronograma": [
+    {
+      "a": "Interpraias",
+      "f": "+1",
+      "h": "10:00",
+      "min": ""
+    },
+    {
+      "a": "Mariscal",
+      "f": "+2",
+      "h": "08:00",
+      "min": ""
+    },
+    {
+      "a": "Bombinhas en barco",
+      "f": "+3",
+      "h": "07:15",
+      "min": ""
+    },
+    {
+      "a": "Beto Carrero",
+      "f": "+4",
+      "h": "08:00",
+      "min": ""
+    },
+    {
+      "a": "Barco Pirata Laranjeiras",
+      "f": "+2",
+      "h": "17:00",
+      "min": 20
+    }
+  ],
+  "grupo": "CST 15/12",
+  "hoteles": [
+    "Ilha da Madeira",
+    "Dos Açores",
+    "Sagres"
+  ],
+  "ventas": [],
+  "ciclos": []
+}
