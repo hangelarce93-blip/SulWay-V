@@ -2,7 +2,7 @@
 import { esc, toast } from "../dom.js";
 import { D3, dm, hora } from "../../core/fmt.js";
 import { pedir } from "../gerencia.js";
-import { S, I, gAut, authDe, gPost } from "./base.js";
+import { S, I, gAut, authDe, gPost, viva } from "./base.js";
 
 const ultTxt = u => { if (!u) return "todavía no se mandó"; const d = new Date(u.t); return D3[d.getDay()] + " " + dm(u.t) + " " + hora(u.t) + (u.ok ? " · enviado" : " · no se envió"); };
 
@@ -38,7 +38,7 @@ export async function click(b) {
   if (a === "wtest") {
     const txt = b.textContent; b.disabled = true; b.textContent = "Enviando…";
     const x = await pedir({ accion: "avisoPrueba" });
-    if (!S.page || !document.body.contains(S.page)) return true;
+    if (!viva()) return true;
     if (x.offline) { toast("Sin conexión"); b.disabled = false; b.textContent = txt; return true; }
     if (x.error) { toast("No se pudo probar"); b.disabled = false; b.textContent = txt; return true; }
     S.GD.aviso = x.r.aviso; S.repintar();

@@ -56,7 +56,7 @@ async function onClick(e) {
   if (!b || b.disabled) return;
   if (b.dataset.sub) { ir("precios", b.dataset.sub); return; }
   if (b.dataset.a === "retry") { S.error = null; S.cargando = true; pintar(false); cargar(); return; }
-  if (b.dataset.a === "goven") { S.GG = b.dataset.g; ir("grupos"); return; }
+  if (b.dataset.a === "goven") { S.GG = b.dataset.g; if (S.tab === "grupos") pintar(true); else ir("grupos"); return; }
   if (b.closest(".ii")) return;
   await SEC[S.tab].click(b);
 }

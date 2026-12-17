@@ -4,11 +4,11 @@ import { state, go } from "../app.js";
 import { uid, enviarVenta } from "./envio.js";
 import { $, esc, toast, sheet, info, stagger } from "./dom.js";
 import { ld, sv, userKey } from "../core/store.js";
-import { post, DEMO } from "../core/api.js";
 import { DEF, acts, croDe, salio, dispAct, dispItem, precioItem, aDe, nDe, sDe, paxDe, estadoPago, pagadoDe } from "../core/negocio.js";
 import { normTel, fmtTel, pais } from "../core/tel.js";
 import { fmt, r2, hoyISO, masDias, fISO, fcorta, nrm, cap, D3, DIAS, paxTxt, primer } from "../core/fmt.js";
 import * as mensajes from "./mensajes.js";
+import { pedirAut } from "./auth.js";
 
 const svg = d => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + "</svg>";
 const IC = {
@@ -322,31 +322,6 @@ function pedirPasada(i) {
     F.sel[i] = true;
     h.close(); paintStep(false); toast(x.n + ": se carga como excursión que ya salió");
   };
-}
-
-/* ---------- autorización (port de pedirAut): Promise<{codigo,motivo,nombre}|null> ---------- */
-export function pedirAut(titulo, desc) {
-  return new Promise(resolve => {
-    let hecho = false;
-    const fin = v => { if (!hecho) { hecho = true; resolve(v); } };
-    const h = sheet("<h2>" + esc(titulo) + '</h2><p class="muted">' + esc(desc) + '</p><input id="acod" type="password" inputmode="numeric" autocomplete="off" placeholder="Código de Bianca, Belén o Carlos">' +
-      '<textarea id="amot" placeholder="Justificación: por qué y para qué (obligatoria)"></textarea><div class="msg-bt"><button type="button" class="btn ghost" id="ovn">Cancelar</button><button type="button" class="btn pri" id="ovy">Autorizar</button></div>', { onClose: () => fin(null) });
-    const $$ = s => h.el.querySelector(s);
-    $$("#acod").focus();
-    $$("#ovn").onclick = h.close;
-    $$("#ovy").onclick = function () {
-      const c = $$("#acod").value.replace(/[^0-9a-z]/gi, ""), m = $$("#amot").value.trim(), bt = this;
-      if (!c) { $$("#acod").classList.add("bad"); return; }
-      if (m.length < 3) { $$("#amot").classList.add("bad"); toast("Escribí la justificación"); return; }
-      if (DEMO) { fin({ codigo: c, motivo: m, nombre: "Gerencia (prueba)" }); h.close(); return; }
-      bt.disabled = true;
-      post({ accion: "autorizar", codigo: state.ses.codigo, auth: { codigo: c } }).then(r => {
-        bt.disabled = false;
-        if (!r.ok) { if (r.error === "vencido" && state.expulsar) { h.close(); state.expulsar(r.error); return; } $$("#acod").classList.add("bad"); toast("Ese código no puede autorizar"); return; }
-        fin({ codigo: c, motivo: m, nombre: r.nombre }); h.close();
-      }).catch(() => { bt.disabled = false; toast("Necesitás internet para autorizar"); });
-    };
-  });
 }
 
 /* ---------- editar / agregar a (ports) ---------- */

@@ -16,7 +16,7 @@ export function sheet(html, { onClose } = {}) {
   ov.innerHTML = '<div class="sheet glass" role="dialog" aria-modal="true"><div class="grab"></div><div class="sbody">' + html + "</div></div>";
   document.body.appendChild(ov);
   let done = false;
-  const onKey = e => { if (e.key === "Escape") close(); };
+  const onKey = e => { if (e.key === "Escape" && ov === Array.from(document.querySelectorAll(".sov")).pop()) close(); };
   function close() {
     if (done) return; done = true;
     document.removeEventListener("keydown", onKey);

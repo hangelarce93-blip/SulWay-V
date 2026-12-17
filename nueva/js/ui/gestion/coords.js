@@ -61,7 +61,7 @@ function alta() {
   const h = sheet("<h2>Nuevo coordinador</h2>" +
     '<input id="gs-nom" placeholder="Nombre (ej. Lucas)" autocomplete="off"><input id="gs-cod" inputmode="numeric" placeholder="Fecha de nacimiento: 31072002" autocomplete="off">' +
     '<div class="grid"><label class="gs-lb">Desde<input id="gs-des" type="date" value="' + hoyISO() + '"></label><label class="gs-lb">Hasta<input id="gs-has" type="date" value="' + masDias(hoyISO(), 7) + '"></label></div>' +
-    (gl.length ? '<label class="gs-lb">Cronograma' + info("grupo") + '<select id="gs-gru"><option value="">General</option>' + gl.map(x => '<option value="' + esc(x.g) + '"' + (S.GG === x.g ? " selected" : "") + ">" + esc(x.g) + "</option>").join("") + "</select></label>" : "") +
+    (gl.length ? '<label class="gs-lb">Cronograma' + info("grupo") + '<select class="gs-sel" id="gs-gru"><option value="">General</option>' + gl.map(x => '<option value="' + esc(x.g) + '"' + (S.GG === x.g ? " selected" : "") + ">" + esc(x.g) + "</option>").join("") + "</select></label>" : "") +
     '<div class="gs-lb">Comisión</div>' + segTipo("pct") + '<input id="gs-val" type="number" inputmode="decimal" step="0.01" placeholder="Porcentaje (ej. 10)">' + CTAB +
     '<p class="hint">Fija: cada persona en cada excursión cuenta 1 (una familia de 3 en Interpraias = 3 excursiones).</p>' +
     '<div class="msg-bt"><button type="button" class="btn ghost" data-x>Cancelar</button><button type="button" class="btn pri" id="gs-ok">Seguir</button></div>');

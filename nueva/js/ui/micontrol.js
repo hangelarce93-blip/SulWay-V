@@ -8,6 +8,7 @@ import { fmt, r2, dia, dm, hora, hoyISO, fcorta, paxTxt } from "../core/fmt.js";
 import { fmtTel } from "../core/tel.js";
 import { uid, enviarVenta, leerFaltantes, guardarFaltantes } from "./envio.js";
 import * as vender from "./vender.js";
+import { pedirAut } from "./auth.js";
 import * as mensajes from "./mensajes.js";
 import * as tutorial from "./tutorial.js";
 
@@ -191,7 +192,7 @@ function cancelar(id) {
 
 async function reactivar(id) {
   const v = find(id); if (!v || v.cicloId) return;
-  const a = await vender.pedirAut("Reactivar la venta de " + v.nombre, "Volver a activar una venta cancelada necesita autorización.");
+  const a = await pedirAut("Reactivar la venta de " + v.nombre, "Volver a activar una venta cancelada necesita autorización.");
   const w = find(id);
   if (!a || !w || w.cicloId) return;
   w.anulada = false; w.motivo = ""; w.autorizo = a.nombre;

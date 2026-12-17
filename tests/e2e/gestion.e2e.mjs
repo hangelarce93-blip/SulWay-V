@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import {openApp, isoOffset} from './helpers.mjs';
+import {openApp, isoOffset, URL_SCRIPT} from './helpers.mjs';
 
 const FIX = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../fixtures');
 const GESTION = JSON.parse(fs.readFileSync(path.join(FIX, 'gestion.json'), 'utf8'));
@@ -91,9 +91,8 @@ test("precios sin guardar bloquean el cambio de pestaña", async () => {
     await page.click('[data-a="psave"]');
     await autorizar(page);
     const c = await llamada(calls, acc("precios"));
-    assert.equal(c.lista[0].n, "Interpraias"); assert.equal(c.lista[0].a, 110);
-    assert.equal(c.lista.length, GESTION.precios.length);
-    assert.deepEqual(c.auth, AUTH);
+    const esperado = JSON.parse(JSON.stringify(GESTION.precios)); esperado[0].a = 110;
+    assert.deepEqual(c, {accion: "precios", codigo: "G1", lista: esperado, auth: AUTH});
     // ya guardado: deja cambiar
     await page.waitForFunction(() => document.querySelector('[data-a="psave"]').disabled);
     await tab(page, "mas");
@@ -217,10 +216,11 @@ test("comisión por atractivo: guarda la tabla y bloquea salir sin guardar", asy
     await page.click('[data-a="csv"]');
     await autorizar(page);
     const c = await llamada(calls, acc("comisiones"));
-    assert.equal(c.lista.length, 3);
-    assert.deepEqual(c.lista[0], {n: "Interpraias", a: {v: 12, t: "R$"}, ni: {v: 100, t: "%"}, my: {v: "", t: "R$"}});
-    assert.deepEqual(c.lista[1].a, {v: 8, t: "%"});
-    assert.deepEqual(c.auth, AUTH); assert.equal(c.codigo, "G1");
+    assert.deepEqual(c, {accion: "comisiones", codigo: "G1", auth: AUTH, lista: [
+      {n: "Interpraias", a: {v: 12, t: "R$"}, ni: {v: 100, t: "%"}, my: {v: "", t: "R$"}},
+      {n: "Mariscal", a: {v: 8, t: "%"}, ni: {v: 5, t: "%"}, my: {v: "", t: "R$"}},
+      {n: "Cristo Luz", a: {v: "", t: "R$"}, ni: {v: "", t: "R$"}, my: {v: "", t: "R$"}},
+    ]});
   } finally { await close(); }
 });
 
@@ -292,6 +292,76 @@ test("aviso de cronograma vencido lleva al grupo", async () => {
     assert.equal(await page.getAttribute('.gs-tab[data-tab="grupos"]', "aria-selected"), "true");
     assert.match(await page.textContent('.gs-chips .chip.on'), /Mundo Andino/);
   } finally { await close(); }
+});
+
+test("el aviso de vencido cambia el grupo que se ve y el que se guarda", async () => {
+  const G = JSON.parse(JSON.stringify(GESTION));
+  G.cronos["Sol Brasil Viajes"].forEach(c => { c.f = "-3"; });
+  const {page, calls, close} = await abrir({fixtures: fixtures({gestion: G})});
+  try {
+    await grupo(page, "Mundo Andino");
+    assert.match(await page.textContent(".gs-ven"), /Sol Brasil Viajes/);
+    await page.click('[data-a="goven"]');
+    assert.equal((await page.textContent('.gs-chips .chip.on')).trim(), "Sol Brasil Viajes");
+    assert.match(await page.textContent(".gs-cro h3"), /Semana de Sol Brasil Viajes/);
+    assert.equal(await page.locator('[data-gm="Camila Duarte"]').getAttribute("aria-pressed"), "true");
+    await page.click('[data-gm="Tomás Vega"]');
+    assert.equal(await page.locator('[data-gm="Tomás Vega"]').getAttribute("aria-pressed"), "true");
+    await page.click('[data-a="gmsave"]');
+    await autorizar(page);
+    const m = await llamada(calls, acc("grupo"));
+    assert.deepEqual(m.coords, ["Camila Duarte", "Tomás Vega"]); assert.equal(m.nombre, "Sol Brasil Viajes");
+    await page.waitForFunction(() => document.querySelector("#ts.on") && /Guardado/.test(document.querySelector("#ts").textContent));
+    calls.length = 0;
+    await page.click('[data-a="sem"]');
+    await autorizar(page);
+    const c = await llamada(calls, acc("cronograma"));
+    assert.equal(c.grupo, "Sol Brasil Viajes");
+    assert.deepEqual(c.lista.map(x => x.a), ["Interpraias", "Teleférico Unipraias", "Beto Carrero"]);
+  } finally { await close(); }
+});
+
+test("guardar una cosa no tira el cronograma que está a medio editar", async () => {
+  const {page, calls, close} = await abrir();
+  try {
+    await grupo(page, "Sol Brasil Viajes");
+    await page.fill('.gs-cr[data-j="0"] [data-c="min"]', "33");
+    await page.click('[data-a="gmsave"]');
+    await autorizar(page);
+    await llamada(calls, acc("grupo"));
+    await page.waitForFunction(() => document.querySelector("#ts.on") && /Guardado/.test(document.querySelector("#ts").textContent));
+    assert.equal(await page.inputValue('.gs-cr[data-j="0"] [data-c="min"]'), "33");
+  } finally { await close(); }
+});
+
+test("Escape cierra solo la hoja de arriba", async () => {
+  const {page, close} = await abrir();
+  try {
+    await page.click('[data-a="alta"]');
+    await page.fill("#gs-nom", "Ana"); await page.fill("#gs-cod", "31072002"); await page.fill("#gs-val", "10");
+    await page.click("#gs-ok");
+    await page.waitForSelector("#acod");
+    assert.equal(await page.locator(".sov").count(), 2);
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator(".sov").count(), 1);
+    assert.equal(await page.locator("#gs-nom").count(), 1, "queda el formulario");
+  } finally { await close(); }
+});
+
+test("sin conexión muestra el aviso y Reintentar, y vuelve al reconectar", async () => {
+  const app = await openApp({storage: GER, reducedMotion: true, fixtures: fixtures()});
+  const corta = r => r.abort("internetdisconnected");
+  const esUrl = u => u.href.startsWith(URL_SCRIPT);
+  await app.context.route(esUrl, corta); // la ruta nueva gana: la red del Apps Script está caída
+  await app.context.setOffline(true);
+  try {
+    await app.page.click('[data-go="gestion"]');
+    await app.page.waitForSelector('[data-a="retry"]');
+    assert.match(await app.page.textContent(".gs-err"), /No hay conexión con Sheets/);
+    await app.context.setOffline(false); await app.context.unroute(esUrl, corta);
+    await app.page.click('[data-a="retry"]');
+    await app.page.waitForSelector(".gs-body .gs-hero");
+  } finally { await app.close(); }
 });
 
 test("sin conexión muestra reintentar y en celular no hay scroll horizontal", async () => {

@@ -6,6 +6,7 @@ import { semanaSig } from "../../core/negocio.js";
 import { S, I, gAut, authDe, gPost, gNames, croNota, ddmm } from "./base.js";
 
 const nota = c => { const n = croNota(c); return esc(n.txt) + (n.warn ? ' <span class="gs-warn">' + I.alert + esc(n.warn) + "</span>" : ""); };
+const miembros = () => S.gm[S.GG] || (S.gm[S.GG] = ((((S.GD.grupos || []).find(x => x.g === S.GG)) || {}).coords || []).slice());
 const lista = () => {
   const GD = S.GD, g = S.GG;
   return S.cros[g] || (S.cros[g] = ((GD.cronos && GD.cronos[g]) || (g === "General" ? GD.cronograma : null) || []).map(c => ({ a: c.a, f: c.f, h: c.h, min: c.min || "" })));
@@ -37,7 +38,7 @@ export function html() {
 
   /* coordinadores del grupo (se marcan al crearlo, después casi no cambian) */
   if (g !== "General") {
-    const G0 = (GD.grupos || []).find(x => x.g === g) || { coords: [] }, sel = S.gm[g] || (S.gm[g] = (G0.coords || []).slice());
+    const G0 = (GD.grupos || []).find(x => x.g === g) || { coords: [] }, sel = miembros();
     const todos = acts.map(c => c.nombre); (G0.coords || []).forEach(n => { if (todos.indexOf(n) < 0) todos.push(n); });
     h += '<section class="gs-card"><h3>Coordinadores de este grupo</h3><p class="muted gs-sm">Los que marques usan el cronograma de <b>' + esc(g) + "</b>, ven solo las salidas de este grupo y quedan separados en el Tablero. Si marcás a alguien de otro grupo, pasa a este.</p>" +
       '<div class="gs-chips">' + (todos.length ? todos.map(n => {
@@ -73,7 +74,7 @@ export async function click(b) {
   if (b.dataset.gg != null) { S.GG = b.dataset.gg; S.repintar(); return true; }
   if (b.dataset.del != null) { lista().splice(+b.dataset.del, 1); S.repintar(); return true; }
   if (b.dataset.gm != null) {
-    const sl = S.gm[S.GG], i = sl.indexOf(b.dataset.gm);
+    const sl = miembros(), i = sl.indexOf(b.dataset.gm);
     if (i < 0) sl.push(b.dataset.gm); else sl.splice(i, 1);
     S.repintar(); return true;
   }
@@ -82,7 +83,7 @@ export async function click(b) {
   if (a === "copy") { copiar(); return true; }
   if (a === "shift") { correr(); return true; }
   if (a === "gmsave") {
-    const nm = S.GG, lst = S.gm[nm].slice();
+    const nm = S.GG, lst = miembros().slice();
     const au = await gAut("Coordinadores del grupo " + nm); if (!au) return true;
     gPost({ accion: "grupo", op: "coords", nombre: nm, coords: lst, auth: authDe(au) }, "Guardado: ya usan el cronograma de " + nm);
     return true;
@@ -116,7 +117,7 @@ async function guardar(sem) {
 function grupoNuevo() {
   const gl = (S.GD && S.GD.grupos) || [];
   const op = '<option value="">Empezar vacío</option><option value="General">Copiar el de General</option>' + gl.map(x => '<option value="' + esc(x.g) + '">Copiar el de ' + esc(x.g) + "</option>").join("");
-  const h = sheet('<h2>Grupo nuevo</h2><p class="muted">Un grupo es un cronograma semanal propio (por ejemplo CST 15/12) con sus coordinadores.</p><input id="gs-gn" placeholder="Nombre (ej. CST 15/12 o KMB)" autocomplete="off"><label class="gs-lb">Cronograma de partida<select id="gs-gc">' + op + '</select></label><div class="msg-bt"><button type="button" class="btn ghost" data-x>Cancelar</button><button type="button" class="btn pri" id="gs-ok">Seguir</button></div>');
+  const h = sheet('<h2>Grupo nuevo</h2><p class="muted">Un grupo es un cronograma semanal propio (por ejemplo CST 15/12) con sus coordinadores.</p><input id="gs-gn" placeholder="Nombre (ej. CST 15/12 o KMB)" autocomplete="off"><label class="gs-lb">Cronograma de partida<select class="gs-sel" id="gs-gc">' + op + '</select></label><div class="msg-bt"><button type="button" class="btn ghost" data-x>Cancelar</button><button type="button" class="btn pri" id="gs-ok">Seguir</button></div>');
   const $$ = s => h.el.querySelector(s);
   $$("[data-x]").onclick = h.close;
   $$("#gs-ok").onclick = async () => {
@@ -130,7 +131,7 @@ function grupoNuevo() {
 
 function copiar() {
   const gl = gNames().filter(g => g !== S.GG);
-  const h = sheet("<h2>Copiar cronograma</h2><p class=\"muted\">Trae las excursiones, fechas y horas de otro grupo a <b>" + esc(S.GG) + '</b>. Después corrés las fechas y guardás.</p><select id="gs-cs">' + gl.map(g => '<option value="' + esc(g) + '">' + esc(g) + "</option>").join("") + '</select><div class="msg-bt"><button type="button" class="btn ghost" data-x>Cancelar</button><button type="button" class="btn pri" id="gs-ok">Copiar</button></div>');
+  const h = sheet("<h2>Copiar cronograma</h2><p class=\"muted\">Trae las excursiones, fechas y horas de otro grupo a <b>" + esc(S.GG) + '</b>. Después corrés las fechas y guardás.</p><select class="gs-sel" id="gs-cs">' + gl.map(g => '<option value="' + esc(g) + '">' + esc(g) + "</option>").join("") + '</select><div class="msg-bt"><button type="button" class="btn ghost" data-x>Cancelar</button><button type="button" class="btn pri" id="gs-ok">Copiar</button></div>');
   h.el.querySelector("[data-x]").onclick = h.close;
   h.el.querySelector("#gs-ok").onclick = () => {
     const g = h.el.querySelector("#gs-cs").value, src = (S.GD.cronos && S.GD.cronos[g]) || (g === "General" ? S.GD.cronograma : null) || [];

@@ -1,7 +1,6 @@
 /* Gestión: estado compartido, pedidos autorizados e íconos (port de gPost, gAut y cargarGestion de v8.3) */
-import { state } from "../../app.js";
-import { esc, toast } from "../dom.js";
-import { pedirAut } from "../vender.js";
+import { toast } from "../dom.js";
+import { pedirAut } from "../auth.js";
 import { pedir } from "../gerencia.js";
 import { normP } from "../../core/negocio.js";
 import { hoyISO, fISO, nrm, DIAS, hora } from "../../core/fmt.js";
@@ -17,7 +16,6 @@ export const I = {
   more: svg('<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>'),
   next: svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),
   copy: svg('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>'),
-  power: svg('<path d="M12 3v8M7 6.5a8 8 0 1010 0"/>'),
   bell: svg('<path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21h4"/>'),
   alert: svg('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.2v.01"/>'),
   check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
@@ -34,7 +32,6 @@ export const S = {
   page: null, want: null, primera: false, error: null, cargando: false, repintar: null,
 };
 export const viva = () => S.page && document.body.contains(S.page);
-export const hoy = hoyISO;
 
 /* nombres de grupo, con General primero */
 export const gNames = () => ["General"].concat(((S.GD && S.GD.grupos) || []).map(x => x.g));
@@ -43,8 +40,10 @@ export const clone = o => JSON.parse(JSON.stringify(o));
 export function limpiarBorradores() { S.cros = {}; S.gm = {}; }
 
 /* port de cargarGestion: lista completa de gerencia */
-export async function cargar() {
+/* conservar: borradores que sobreviven a la recarga (guardar otra cosa no tira lo que está a medio editar) */
+export async function cargar(conservar) {
   S.cargando = true; S.error = null;
+  const prev = { cros: S.cros, gm: S.gm };
   const x = await pedir({ accion: "gestion" });
   if (!viva()) return;
   S.cargando = false;
@@ -52,6 +51,11 @@ export async function cargar() {
     S.GD = x.r; normP(x.r.precios);
     S.GP = clone(x.r.precios || []); S.dirty = false; S.GC = null; S.dirtyC = false; limpiarBorradores();
     S.error = null;
+    if (conservar) {
+      const c = prev.cros, m = prev.gm, ex = g => g === "General" || (x.r.grupos || []).some(z => z.g === g);
+      Object.keys(c).forEach(g => { if (g !== conservar.grupo && ex(g)) S.cros[g] = c[g]; });
+      if (!conservar.coords) Object.keys(m).forEach(g => { if (ex(g)) S.gm[g] = m[g]; });
+    }
   } else S.error = x.offline ? "offline" : "x";
   if (S.want && S.GD) { if (gNames().indexOf(S.want) >= 0) S.GG = S.want; S.want = null; }
   const an = S.primera; S.primera = false;
@@ -70,7 +74,7 @@ export async function gPost(o, okMsg, cb) {
   if (x.error) { if (x.error !== "codigo" && x.error !== "vencido") toast(GERR[x.error] || "No se pudo guardar"); return false; }
   toast(okMsg);
   if (cb) cb(x.r);
-  await cargar();
+  await cargar({ grupo: o.accion === "cronograma" ? o.grupo : o.accion === "grupo" && o.op !== "coords" ? o.nombre : null, coords: o.accion === "grupo" || o.accion === "coordinador" });
   return true;
 }
 
@@ -94,5 +98,3 @@ export function croNota(c) {
   return { txt: base, warn: n ? "no coincide con ninguna excursión de Precios" : "" };
 }
 export const ddmm = f => f ? f.slice(8, 10) + "/" + f.slice(5, 7) : "";
-export const ses = () => state.ses;
-export { esc };
