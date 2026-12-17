@@ -1,0 +1,183 @@
+{
+ "sync": {
+  "ok": true,
+  "com": {
+   "tipo": "pct",
+   "valor": 10
+  },
+  "msg": "Lucas",
+  "precios": [
+   {
+    "n": "Interpraias",
+    "c": "E",
+    "a": 100
+   },
+   {
+    "n": "Mariscal",
+    "c": "E",
+    "a": 140
+   },
+   {
+    "n": "Bombinhas en barco",
+    "c": "E",
+    "a": 190
+   },
+   {
+    "n": "Beto Carrero",
+    "c": "E",
+    "a": 0,
+    "q": 1
+   },
+   {
+    "n": "Outlet",
+    "c": "E",
+    "a": 100
+   },
+   {
+    "n": "Combo Gold",
+    "c": "E",
+    "a": 300,
+    "d": "Mariscal + Bombinhas en barco",
+    "k": [
+     "Mariscal",
+     "Bombinhas en barco"
+    ],
+    "g": "Mochila SulWay"
+   },
+   {
+    "n": "Teleférico Unipraias",
+    "c": "I",
+    "a": 80,
+    "ni": 40,
+    "my": 40,
+    "d": "Niño 6 a 10 años"
+   },
+   {
+    "n": "Cristo Luz",
+    "c": "I",
+    "a": 90,
+    "ni": 45,
+    "my": 45,
+    "d": "Niño 6 a 12 años"
+   },
+   {
+    "n": "Oceanic Aquarium",
+    "c": "I",
+    "a": 99.9,
+    "d": "A partir de 5 años"
+   },
+   {
+    "n": "Rueda Gigante",
+    "c": "I",
+    "a": 62,
+    "ni": 40,
+    "my": 40,
+    "d": "Niño 5 a 12 años"
+   },
+   {
+    "n": "Barco Pirata Laranjeiras",
+    "c": "I",
+    "a": 85,
+    "ni": 42,
+    "my": 42,
+    "d": "Niño 6 a 10 años"
+   }
+  ],
+  "cronograma": [
+   {
+    "a": "Barco Pirata Laranjeiras",
+    "f": "+0",
+    "h": "23:59",
+    "min": 20
+   },
+   {
+    "a": "Mariscal",
+    "f": "+1",
+    "h": "08:00",
+    "min": ""
+   },
+   {
+    "a": "Bombinhas en barco",
+    "f": "+5",
+    "h": "07:15",
+    "min": 10
+   }
+  ],
+  "grupo": "CST 15/12",
+  "hoteles": [
+   "Ilha da Madeira",
+   "Dos Açores",
+   "Sagres"
+  ],
+  "ventas": [],
+  "ciclos": []
+ },
+ "salidas": {
+  "ok": true,
+  "lista": [
+   {
+    "id": "c1",
+    "vend": "Carla",
+    "nombre": "Familia Souza",
+    "hotel": "Sagres",
+    "hab": "210",
+    "tel": "554799990001",
+    "A": 10,
+    "N": 2,
+    "S": 0,
+    "a": "Barco Pirata Laranjeiras",
+    "f": "+0",
+    "n": "Barco Pirata Laranjeiras"
+   },
+   {
+    "id": "c2",
+    "vend": "Carla",
+    "nombre": "Pedro Alves",
+    "hotel": "Dos Açores",
+    "hab": "15",
+    "tel": "554799990002",
+    "A": 2,
+    "N": 0,
+    "S": 0,
+    "a": "Mariscal",
+    "f": "+1",
+    "n": "Mariscal"
+   },
+   {
+    "id": "c3",
+    "vend": "Carla",
+    "nombre": "Rita Gomes",
+    "hotel": "Sagres",
+    "hab": "8",
+    "tel": "554799990003",
+    "A": 3,
+    "N": 0,
+    "S": 0,
+    "a": "Bombinhas en barco",
+    "f": "+5",
+    "n": "Bombinhas en barco"
+   }
+  ],
+  "cronograma": [
+   {
+    "a": "Barco Pirata Laranjeiras",
+    "f": "+0",
+    "h": "23:59",
+    "min": 20
+   },
+   {
+    "a": "Mariscal",
+    "f": "+1",
+    "h": "08:00",
+    "min": ""
+   },
+   {
+    "a": "Bombinhas en barco",
+    "f": "+5",
+    "h": "07:15",
+    "min": 10
+   }
+  ],
+  "grupo": "CST 15/12"
+ }
+}

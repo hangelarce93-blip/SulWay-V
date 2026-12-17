@@ -7,6 +7,7 @@ import * as login from "./ui/login.js";
 import * as tutorial from "./ui/tutorial.js";
 import * as intro from "./ui/intro.js";
 import * as vender from "./ui/vender.js";
+import * as salidas from "./ui/salidas.js";
 
 export const state = { ses: null, COM: null, P: null, CRO: [], HOT: [], ventas: [], ciclos: [], queue: null };
 
@@ -48,6 +49,7 @@ export function salir() {
 }
 state.salir = salir;
 registerView("venta", vender.view);
+registerView("salidas", salidas.view);
 
 function expulsar(err) {
   sv("sw7_sesion", null);

@@ -34,6 +34,8 @@ export const AYUDA = {
   pago: "Elegí cómo paga el pasajero. Con Pix te mostramos el QR y la llave para cobrar el monto exacto.",
   pago_estado: "Todo: ya pagó el total. Parte: pagó una seña, escribí cuánto. Todavía no: la venta se guarda igual y después marcás el pago desde Mi control.",
   atrasada: "Usala si el pasajero compró otro día y recién ahora lo cargás. La venta queda con la fecha de hoy en tu lista y anotada como atrasada, con el día real en que se vendió.",
+  salidas_modo: "Mis pasajeros muestra solo a la gente que vendiste vos. Salida completa suma a todos los coordinadores: sirve para ver cuántos van en total a cada excursión. A los pasajeros de otros coordinadores los ves, pero no los podés editar.",
+  salidas_min: "El mínimo es la cantidad de pasajeros que hacen falta para que la excursión salga. La barra suma a todos los coordinadores: verde si ya llega, ámbar si todavía falta gente. Si la excursión no tiene mínimo cargado, ves solo la cantidad de pasajeros.",
   pasada: "Si la excursión ya salió pero el pasajero se sumó a último momento o paga después, podés cargarla igual confirmando el día en que salió. Queda marcada como cargada después de salir.",
 };
 export const info = key => '<button type="button" class="ii" data-info="' + esc(key) + '" aria-label="Ayuda">ⓘ</button>';
