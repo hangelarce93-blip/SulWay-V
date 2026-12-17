@@ -19,6 +19,7 @@ async function abrir({ventas, ciclos, q, fixtures = {}, viewport, storage = {}, 
   await app.page.waitForSelector(".mc-page");
   return app;
 }
+const until = async (f, ms = 4000) => { const t = Date.now(); while (!f()) { if (Date.now() - t > ms) throw new Error('timeout'); await new Promise(r => setTimeout(r, 25)); } };
 const kpi = (page, t) => page.locator('.mc-k:has(small:text-is("' + t + '")) b, .mc-k:has-text("' + t + '") b').first().textContent();
 
 test("cerrar ciclo manda el ciclo y deja el saldo en cero", async () => {
@@ -30,7 +31,7 @@ test("cerrar ciclo manda el ciclo y deja el saldo en cero", async () => {
     assert.match(sh, /Queda debiendo\s*R\$ 130/);
     await page.click(".sheet [data-ok]");
     await page.waitForFunction(() => !document.querySelector(".sheet"));
-    await page.waitForTimeout(200);
+    await until(() => calls.some(x => x.accion === "ciclo") && calls.some(x => x.accion === "guardar"));
     const c = calls.filter(x => x.accion === "ciclo");
     assert.equal(c.length, 1);
     assert.equal(c[0].ciclo.vendido, 200);
@@ -64,7 +65,6 @@ test("cancelar exige motivo", async () => {
   try {
     await page.click("[data-c]");
     await page.click(".sheet [data-ok]");
-    await page.waitForTimeout(200);
     assert.equal(calls.filter(c => c.accion === "guardar").length, 0);
     assert.ok(await page.isVisible(".sheet"));
     await page.fill("#mc-mot", "ab");
@@ -73,7 +73,7 @@ test("cancelar exige motivo", async () => {
     await page.fill("#mc-mot", "Se arrepintió");
     await page.click(".sheet [data-ok]");
     await page.waitForFunction(() => /Anulada/.test(document.body.textContent));
-    await page.waitForTimeout(200);
+    await until(() => calls.some(c => c.accion === "guardar"));
     const g = calls.filter(c => c.accion === "guardar");
     assert.equal(g.length, 1);
     assert.equal(g[0].venta.anulada, true);
@@ -92,7 +92,7 @@ test("pagó el restante, comprobante y faltan datos", async () => {
     await page.click("[data-comp]");
     await page.click("[data-rest]");
     await page.waitForFunction(() => /Pagó todo/.test(document.querySelector(".mc-sale").textContent));
-    await page.waitForTimeout(200);
+    await until(() => calls.filter(c => c.accion === "guardar").length >= 3);
     const g = calls.filter(c => c.accion === "guardar").pop();
     assert.equal(g.venta.tel, "554799980338");
     assert.equal(g.venta.comp, true);
@@ -116,5 +116,66 @@ test("filtros, pie y 360 px sin scroll horizontal", async () => {
     assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
     await page.click("#mc-tuto");
     assert.ok(await page.isVisible(".tuto"));
+  } finally { await close(); }
+});
+
+test("reactivar manda la autorización", async () => {
+  const {page, calls, close} = await abrir({ventas: [vta("v1", "María Pérez", {anulada: true, motivo: "x"})], fixtures: {autorizar: {ok: true, nombre: "Bianca"}}});
+  try {
+    await page.click("[data-r]");
+    await page.fill("#acod", "1234");
+    await page.fill("#amot", "Fue un error");
+    await page.click("#ovy");
+    await until(() => calls.some(c => c.accion === "guardar"));
+    const g = calls.find(c => c.accion === "guardar");
+    assert.equal(g.venta.anulada, false);
+    assert.deepEqual(g.auth, {codigo: "1234", motivo: "Fue un error"});
+  } finally { await close(); }
+});
+
+test("pago parcial desde el cuadro de pago", async () => {
+  const {page, calls, close} = await abrir({ventas: [vta("v1", "María Pérez", {cobrado: true, pagado: 200})]});
+  try {
+    await page.click("[data-p]");
+    await page.click('.sheet [data-p="par"]');
+    await page.fill("#mc-opm", "260");
+    await page.click(".sheet [data-ok]");
+    assert.ok(await page.isVisible(".sheet"), "260 no es menos que el total");
+    await page.fill("#mc-opm", "60");
+    await page.click(".sheet [data-ok]");
+    await until(() => calls.some(c => c.accion === "guardar"));
+    const g = calls.find(c => c.accion === "guardar");
+    assert.equal(g.venta.pagado, 60);
+    assert.equal(g.venta.cobrado, false);
+    assert.match(await kpi(page, "Sin cobrar"), /R\$ 140/);
+  } finally { await close(); }
+});
+
+test("las ventas anuladas también quedan en el ciclo cerrado", async () => {
+  const {page, calls, close} = await abrir({ventas: [vta("v1", "María Pérez"), vta("v2", "Ana Díaz", {anulada: true, motivo: "no vino"})]});
+  try {
+    await page.click("#mc-cerrar");
+    await page.click(".sheet [data-ok]");
+    await until(() => calls.filter(c => c.accion === "guardar").length === 2 && calls.some(c => c.accion === "ciclo"));
+    const id = calls.find(c => c.accion === "ciclo").ciclo.id;
+    assert.ok(calls.filter(c => c.accion === "guardar").every(c => c.venta.cicloId === id));
+    assert.equal(calls.find(c => c.accion === "ciclo").ciclo.n, 1);
+  } finally { await close(); }
+});
+
+test("subir la cola no mueve la lista", async () => {
+  const L = Array.from({length: 14}, (_, i) => vta("v" + (i + 1), "Pasajero " + (i + 1)));
+  let abre; const puerta = new Promise(r => { abre = r; });
+  const {page, close} = await abrir({ventas: L, q: [{tipo: "venta", id: "v1", codigo: "A1", venta: L[0]}], fixtures: {guardar: async () => { await puerta; return {ok: true}; }}});
+  try {
+    await page.waitForSelector(".mc-note");
+    await page.evaluate(() => scrollTo(0, 700));
+    const topDe = () => page.evaluate(() => { const c = [...document.querySelectorAll(".mc-sale")].find(e => e.getBoundingClientRect().bottom > 120); return c.dataset.id + "|" + Math.round(c.getBoundingClientRect().top); });
+    const y0 = await topDe();
+    assert.ok(await page.evaluate(() => scrollY) > 300);
+    abre();
+    await page.waitForFunction(() => !document.querySelector(".mc-note"));
+    const y1 = await topDe(), [i0, t0] = y0.split("|"), [i1, t1] = y1.split("|");
+    assert.equal(i1, i0); assert.ok(Math.abs(t1 - t0) <= 2, "la tarjeta no se movió: " + y0 + " " + y1);
   } finally { await close(); }
 });

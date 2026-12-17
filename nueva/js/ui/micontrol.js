@@ -5,7 +5,8 @@ import { esc, toast, sheet, info, stagger } from "./dom.js";
 import { sv, userKey } from "../core/store.js";
 import { stats, estadoPago, pagadoDe, comis, comVenta, comCiclo, comTxt, comCorto, faltanDatos, paxDe, aDe, nDe, sDe } from "../core/negocio.js";
 import { fmt, r2, dia, dm, hora, hoyISO, fcorta, paxTxt } from "../core/fmt.js";
-import { normTel, fmtTel } from "../core/tel.js";
+import { fmtTel } from "../core/tel.js";
+import { uid, enviarVenta, leerFaltantes, guardarFaltantes } from "./envio.js";
 import * as vender from "./vender.js";
 import * as mensajes from "./mensajes.js";
 import * as tutorial from "./tutorial.js";
@@ -36,17 +37,10 @@ const IC = {
 const K = () => userKey(state.ses.nombre);
 let vista = "ciclo", page = null;
 const find = id => state.ventas.find(x => x.id === id);
-const uid = p => (p || "v") + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const pl = (n, s, p) => n + " " + (n === 1 ? s : p);
 const viva = () => page && document.body.contains(page);
 
-/* port de enviarVenta / enviarCiclo / guardarLocal */
-function enviarVenta(v, auth) {
-  if (!state.queue) return;
-  const it = { tipo: "venta", id: v.id, venta: JSON.parse(JSON.stringify(v)) };
-  if (auth) it.auth = { codigo: auth.codigo, motivo: auth.motivo };
-  state.queue.push(it);
-}
+/* port de enviarCiclo / guardarLocal */
 const enviarCiclo = c => { if (state.queue) state.queue.push({ tipo: "ciclo", id: c.id, ciclo: JSON.parse(JSON.stringify(c)) }); };
 function guardarLocal(v, msg) {
   sv(K() + "ventas", state.ventas);
@@ -74,6 +68,7 @@ function pintarKpis() {
 }
 
 /* ---------- cola ---------- */
+const MOTIVO = { autorizacion: "falta la autorización", justificacion: "falta el motivo", motivo: "falta el motivo", permiso: "sin permiso para este cambio", datos: "datos incompletos" };
 function pintarCola() {
   const q = state.queue, el = page.querySelector("#mc-q");
   if (!q) { el.innerHTML = ""; return; }
@@ -82,9 +77,19 @@ function pintarCola() {
   if (pend > 0) h += '<div class="note am mc-note"><span class="ic">' + IC.refresh + '</span><span class="grow">' + pend + " por subir</span></div>";
   fall.forEach(it => {
     const nom = it.tipo === "ciclo" ? "cierre de ciclo" : (it.venta && it.venta.nombre) || "venta";
-    h += '<div class="note am mc-note mc-fail"><span class="ic">' + IC.alert + '</span><span class="grow">No se pudo subir: ' + esc(nom) + '</span><button type="button" class="btn sm" data-retry="' + esc(it.id) + '">Reintentar</button></div>';
+    h += '<div class="note am mc-note mc-fail"><span class="ic">' + IC.alert + '</span><span class="grow">No se pudo subir: ' + esc(nom) + "<small>" + (MOTIVO[it.err] || "error del servidor") + '</small></span><button type="button" class="btn sm" data-retry="' + esc(it.id) + '">Reintentar</button></div>';
   });
+  if (fall.length) h += '<p class="hint mc-help">Si sigue fallando, <a href="https://wa.me/554799980338" target="_blank" rel="noopener">escribile a la oficina</a>.</p>';
   el.innerHTML = h;
+}
+/* cambio de la cola: solo se repinta el aviso y se compensa el scroll si estaba por encima de lo que se ve */
+let quiet = false;
+function colaCambio() {
+  if (!viva() || quiet) return;
+  const el = page.querySelector("#mc-q"), de = document.documentElement, h0 = de.scrollHeight, y0 = scrollY, t0 = el.getBoundingClientRect().top;
+  pintarCola();
+  const d = de.scrollHeight - h0;
+  if (d && t0 < 60) scrollTo(0, y0 + d);
 }
 
 /* ---------- lista de ventas ---------- */
@@ -162,9 +167,10 @@ function pagoOv(id) {
   q("[data-x]").onclick = s.close;
   q("[data-ok]").onclick = () => {
     const m = parseFloat(q("#mc-opm").value);
-    if (sp === "par" && !(m > 0 && m < v.total)) { q("#mc-opm").classList.add("bad"); toast("Escribí cuánto pagó (menos que el total)"); return; }
-    v.cobrado = sp === "cob"; v.pagado = sp === "cob" ? v.total : sp === "par" ? r2(m) : 0;
-    s.close(); guardarLocal(v, "Pago actualizado");
+    if (sp === "par" && !(m > 0 && m < (find(id) || v).total)) { q("#mc-opm").classList.add("bad"); toast("Escribí cuánto pagó (menos que el total)"); return; }
+    const w = find(id); if (!editable(w)) { s.close(); return; }
+    w.cobrado = sp === "cob"; w.pagado = sp === "cob" ? w.total : sp === "par" ? r2(m) : 0;
+    s.close(); guardarLocal(w, "Pago actualizado");
   };
 }
 
@@ -177,18 +183,20 @@ function cancelar(id) {
   q("[data-ok]").onclick = () => {
     const m = q("#mc-mot").value.trim();
     if (m.length < 3) { q("#mc-mot").classList.add("bad"); toast("Escribí el motivo"); return; }
-    v.anulada = true; v.motivo = m;
-    s.close(); guardarLocal(v, "Venta cancelada");
+    const w = find(id); if (!w || w.cicloId) { s.close(); return; }
+    w.anulada = true; w.motivo = m;
+    s.close(); guardarLocal(w, "Venta cancelada");
   };
 }
 
 async function reactivar(id) {
   const v = find(id); if (!v || v.cicloId) return;
   const a = await vender.pedirAut("Reactivar la venta de " + v.nombre, "Volver a activar una venta cancelada necesita autorización.");
-  if (!a) return;
-  v.anulada = false; v.motivo = ""; v.autorizo = a.nombre;
+  const w = find(id);
+  if (!a || !w || w.cicloId) return;
+  w.anulada = false; w.motivo = ""; w.autorizo = a.nombre;
   sv(K() + "ventas", state.ventas);
-  enviarVenta(v, a);
+  enviarVenta(w, a);
   repintar();
   toast("Venta reactivada (autorizó " + a.nombre + ")");
 }
@@ -205,26 +213,20 @@ function completar(id) {
   const s = sheet(h), q = x => s.el.querySelector(x);
   q("[data-x]").onclick = s.close;
   q("[data-ok]").onclick = () => {
-    const ti = q('[data-f="tel"]'), hi = q('[data-f="hab"]'), er = q('[data-e="tel"]');
-    let tel = null, hab = null;
-    if (ti && ti.value.trim()) {
-      const n = normTel(ti.value.trim());
-      if (n === null) { ti.classList.add("bad"); er.textContent = "Ese teléfono no parece válido. Probá con código de área, por ejemplo 47 99980338."; er.hidden = false; return; }
-      tel = n;
-    }
-    if (hi && hi.value.trim()) hab = hi.value.trim();
-    if (!tel && !hab) { s.close(); return; }
-    if (tel) v.tel = tel;
-    if (hab) v.hab = hab;
-    s.close(); guardarLocal(v, "Datos guardados");
+    const d = leerFaltantes(s.el);
+    if (!d) return;
+    const w = find(id);
+    s.close();
+    if (w && editable(w) && guardarFaltantes(w, d)) { sv(K() + "ventas", state.ventas); repintar(); toast("Datos guardados"); }
   };
 }
 
 /* ---------- cerrar ciclo (port de cerrarCiclo) ---------- */
+const calcCierre = () => { const A = abiertas(), act = A.filter(v => !v.anulada); return { A, act, s: stats(act, state.ciclos, state.COM) }; };
 function cerrarCiclo() {
-  const COM = state.COM, A = abiertas(), act = A.filter(v => !v.anulada);
+  const COM = state.COM, { act, s } = calcCierre();
   if (!act.length) { toast("No hay ventas para cerrar"); return; }
-  const s = stats(act, state.ciclos, COM), npend = act.filter(v => estadoPago(v) !== "cob").length, neta = s.neta;
+  const npend = act.filter(v => estadoPago(v) !== "cob").length, neta = s.neta;
   const sh = sheet("<h2>Cerrar ciclo</h2><p class=\"muted\">" + pl(s.n, "venta", "ventas") + " · " + pl(s.exc, "excursión", "excursiones") + "</p>" +
     '<div class="mc-sumr"><span>Vendido</span><b>' + fmt(s.vend) + "</b></div>" +
     '<div class="mc-sumr"><span>Comisión ' + esc(comTxt(COM)) + "</span><b>" + fmt(s.com) + "</b></div>" +
@@ -235,15 +237,18 @@ function cerrarCiclo() {
     '<div class="msg-bt"><button type="button" class="btn ghost" data-x>Volver</button><button type="button" class="btn pri" data-ok>Confirmar cierre</button></div>');
   sh.el.querySelector("[data-x]").onclick = sh.close;
   sh.el.querySelector("[data-ok]").onclick = () => {
-    const ts = Date.now();
-    const c = { id: uid("c"), ini: Math.min.apply(null, A.map(v => v.ts)), fin: ts, n: s.n, vendido: s.vend, cobrado: s.cobr, pend: s.pend, com: s.com, neta: s.neta, exc: s.exc, uni: s.uni, tipo: COM.tipo, valor: COM.valor };
-    state.ciclos.unshift(c);
-    A.forEach(v => { v.cicloId = c.id; enviarVenta(v); });
-    enviarCiclo(c);
-    sv(K() + "ciclos", state.ciclos); sv(K() + "ventas", state.ventas);
+    /* se recalcula con lo que hay ahora, por si algo cambió mientras estaba la hoja */
+    const { A, act: ac, s: t } = calcCierre();
     sh.close();
+    if (!ac.length) { toast("No hay ventas para cerrar"); return; }
+    const c = { id: uid("c"), ini: Math.min.apply(null, A.map(v => v.ts)), fin: Date.now(), n: t.n, vendido: t.vend, cobrado: t.cobr, pend: t.pend, com: t.com, neta: t.neta, exc: t.exc, uni: t.uni, tipo: COM.tipo, valor: COM.valor };
+    state.ciclos.unshift(c);
+    sv(K() + "ciclos", state.ciclos);
+    quiet = true;
+    try { A.forEach(v => { v.cicloId = c.id; enviarVenta(v); }); enviarCiclo(c); } finally { quiet = false; }
+    sv(K() + "ventas", state.ventas);
     repintar();
-    const t = page.querySelector("#mc-ciclos"); if (t && t.scrollIntoView) t.scrollIntoView({ block: "start" });
+    const e = page.querySelector("#mc-ciclos"); if (e && e.scrollIntoView) e.scrollIntoView({ block: "start" });
     toast("Ciclo cerrado");
   };
 }
@@ -359,5 +364,5 @@ function render(el) {
 }
 
 /* un sync o un cambio de la cola repinta conservando el scroll */
-export const view = { render, refresh: () => { if (viva()) repintar(); }, roles: ["coord", "demo"] };
+export const view = { render, refresh: () => { if (viva()) repintar(); }, cola: colaCambio, roles: ["coord", "demo"] };
 export { render };

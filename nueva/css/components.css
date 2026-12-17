@@ -60,6 +60,7 @@ input.bad,textarea.bad,.bad>.chip{border-color:var(--red)}
 .sheet input,.sheet textarea{margin-top:var(--s2)}
 .sheet h2{font-size:18px}.sheet .muted{font-size:14px}.sheet .btn.sm{margin-top:var(--s2)}
 .msg-bt{display:flex;gap:var(--s3);margin-top:var(--s4)}.msg-bt .btn{flex:1}
+.sheet .msg-bt .btn{padding:0 var(--s3);white-space:nowrap}
 .msg-sub{margin:0 0 var(--s3)}.msg-h{overflow-wrap:anywhere}
 .hint{font-size:12.5px;color:var(--tx3)}.hint.ok{color:var(--g3)}.hint.err{color:var(--red)}
 .note{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) var(--s4);margin-bottom:var(--s3);border-radius:14px;background:rgba(46,158,85,.12);border:1px solid rgba(76,197,124,.3);font-size:14px}

@@ -6,7 +6,7 @@ import { ld, sv, userKey } from "../core/store.js";
 import { post, DEMO } from "../core/api.js";
 import { croDe, paxDe, normCro } from "../core/negocio.js";
 import { misEntradas, grupos, cuenta, pkey, buckets, faltantes } from "../core/salidas.js";
-import { normTel, fmtTel } from "../core/tel.js";
+import { leerFaltantes, guardarFaltantes } from "./envio.js";
 import { lunesISO, flarga, cap, nrm, hora, paxTxt } from "../core/fmt.js";
 import * as mensajes from "./mensajes.js";
 
@@ -240,28 +240,13 @@ function abrirFaltantes(k) {
     el.querySelectorAll(".sl-fm").forEach(fm => {
       const v = state.ventas.find(z => z.id === fm.dataset.id);
       if (!v) return;
-      const ti = fm.querySelector('[data-f="tel"]'), hi = fm.querySelector('[data-f="hab"]'), er = fm.querySelector('[data-e="tel"]');
-      let tel = null, hab = null;
-      if (ti) {
-        const raw = ti.value.trim();
-        if (raw) {
-          const n = normTel(raw);
-          if (n === null) { bad = true; ti.classList.add("bad"); er.textContent = "Ese teléfono no parece válido. Probá con código de área, por ejemplo 47 99980338."; er.hidden = false; return; }
-          tel = n;
-        }
-        ti.classList.remove("bad"); if (er) er.hidden = true;
-      }
-      if (hi && hi.value.trim()) hab = hi.value.trim();
-      if (tel || hab) cambios.push({ v, tel, hab });
+      const d = leerFaltantes(fm);
+      if (!d) { bad = true; return; }
+      if (d.tel || d.hab) cambios.push({ v, d });
     });
     if (bad) return;
     if (!cambios.length) { s.close(); return; }
-    cambios.forEach(c => {
-      if (c.tel) c.v.tel = c.tel;
-      if (c.hab) c.v.hab = c.hab;
-      /* como guardarLocal de v8.3: sin autorización, la cola conserva la que ya tenía */
-      if (state.queue) state.queue.push({ tipo: "venta", id: c.v.id, venta: JSON.parse(JSON.stringify(c.v)) });
-    });
+    cambios.forEach(c => guardarFaltantes(c.v, c.d));
     sv(K() + "ventas", state.ventas);
     s.close();
     toast(cambios.length === 1 ? "Datos guardados" : "Datos guardados en " + cambios.length + " ventas");

@@ -1,6 +1,7 @@
 /* Vender en 3 pasos (port de la venta de v8.3: guardar, etiquetaDia, etiquetaPrecio, pedirPasada,
    pedirAut, editar, agregarA). El estado del formulario vive en F: sobrevive a refresh() y a los pasos. */
 import { state, go } from "../app.js";
+import { uid, enviarVenta } from "./envio.js";
 import { $, esc, toast, sheet, info, stagger } from "./dom.js";
 import { ld, sv, userKey } from "../core/store.js";
 import { post, DEMO } from "../core/api.js";
@@ -28,7 +29,6 @@ const IC = {
 
 /* ---------- estado del formulario ---------- */
 let F = null;
-const uid = p => (p || "v") + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 const K = () => userKey(state.ses.nombre);
 const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const pcDefault = () => !state.ses || ld(K() + "pc", true) !== false;
@@ -290,9 +290,7 @@ function guardar() {
   const h = hotelVal();
   if (h && !state.HOT.some(x => nrm(x) === nrm(h))) { state.HOT.push(h); sv("sw7_hot", state.HOT); }
   sv(K() + "ventas", state.ventas);
-  const it = { tipo: "venta", id: v.id, venta: JSON.parse(JSON.stringify(v)) };
-  if (auth) it.auth = { codigo: auth.codigo, motivo: auth.motivo };
-  if (state.queue) state.queue.push(it);
+  enviarVenta(v, auth);
   toast(edit ? "Cambios guardados (autorizó " + (auth ? auth.nombre : "") + ")" : su ? "Actividad agregada" : "Venta guardada");
   F = nuevo();
   if (edit) go("micontrol"); else { paintStep(true); scrollTo(0, 0); }

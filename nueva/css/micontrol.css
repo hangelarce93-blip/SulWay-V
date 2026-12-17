@@ -69,4 +69,5 @@
 .mc-pie{display:flex;flex-direction:column;gap:var(--s2);margin-top:var(--s3)}
 .mc-pie .btn{width:100%;text-decoration:none}
 @media(min-width:620px){.mc-pie{flex-direction:row}.mc-pie .btn{flex:1}}
-.sheet .msg-bt .btn{padding:0 var(--s3);white-space:nowrap}
+.mc-fail .grow small{display:block;color:var(--tx2);font-size:12.5px}
+.mc-help{margin:0}.mc-help a{color:var(--g3)}

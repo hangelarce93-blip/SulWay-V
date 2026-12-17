@@ -34,9 +34,10 @@ let lastErr = false;
 export function dot() {
   const d = $("dot"), t = $("dt");
   if (!d || !state.ses) return;
-  const n = state.queue ? state.queue.items().length : 0;
+  const its = state.queue ? state.queue.items() : [], fail = its.filter(x => x.err).length, n = its.length - fail;
   let cls = "dot", txt;
   if (DEMO) { cls = "dot pen"; txt = "Modo prueba"; }
+  else if (fail) { cls = "dot err"; txt = fail + " sin subir · revisá"; }
   else if (n) { cls = "dot " + (lastErr || !navigator.onLine ? "err" : "pen"); txt = n + " por subir"; }
   else if (!navigator.onLine) { cls = "dot err"; txt = "Sin internet"; }
   else txt = "Guardado en la nube";
@@ -199,7 +200,7 @@ export function start(ses) {
     state.CRO = ld("sw7_crof", []);
     state.ventas = ld(K + "ventas", []);
     state.ciclos = ld(K + "ciclos", []);
-    state.queue = createQueue({ K, getSession: () => state.ses, onExpel: expulsar, onChange: () => { lastErr = false; dot(); if (cur === "micontrol") refresh(); }, onReply, onServerError: () => { lastErr = true; dot(); } });
+    state.queue = createQueue({ K, getSession: () => state.ses, onExpel: expulsar, onChange: () => { lastErr = false; dot(); if (views[cur] && views[cur].cola) views[cur].cola(); }, onReply, onServerError: () => { lastErr = true; dot(); } });
   }
   build();
   if (ses && state.queue) { state.queue.flush(); sincronizar(); }
