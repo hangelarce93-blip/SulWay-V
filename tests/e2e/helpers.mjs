@@ -71,10 +71,19 @@ export async function openApp(opts = {}) {
     if (fx !== undefined) out = typeof fx === 'function' ? await fx(body) : fx;
     await route.fulfill({status: 200, contentType: 'application/json', headers: {'Access-Control-Allow-Origin': '*'}, body: JSON.stringify(resolveDates(out))});
   });
+  // Sin opts.tuto, una sesión precargada llega con el tutorial ya visto (no tapa la pantalla).
+  const storage = Object.assign({}, opts.storage);
+  try {
+    const ses = storage.sw7_sesion && JSON.parse(storage.sw7_sesion);
+    if (ses && ses.nombre && !opts.tuto) {
+      const slug = String(ses.nombre).toLowerCase().normalize('NFD').replace(/[\u0300-\u036f]/g, '').replace(/[^a-z0-9]+/g, '_');
+      if (!('sw9_tuto_' + slug in storage)) storage['sw9_tuto_' + slug] = '1';
+    }
+  } catch (e) { /* storage no JSON */ }
   if (opts.storage) {
     await context.addInitScript(entries => {
       for (const k of Object.keys(entries)) localStorage.setItem(k, entries[k]);
-    }, opts.storage);
+    }, storage);
   }
   const page = await context.newPage();
   await page.goto(server.url + (opts.path || '/nueva/'));

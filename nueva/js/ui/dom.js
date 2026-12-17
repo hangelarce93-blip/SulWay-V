@@ -41,3 +41,10 @@ document.addEventListener("click", e => {
   const h = sheet('<p>' + txt + '</p><button class="btn pri" type="button" data-x>Entendido</button>');
   h.el.querySelector("[data-x]").onclick = h.close;
 });
+
+// Entrada escalonada: marca los hijos directos con --i (tope 10); el CSS de .stagger hace el resto.
+export function stagger(el, max = 10) {
+  el.classList.add("stagger");
+  Array.prototype.forEach.call(el.children, (c, i) => c.style.setProperty("--i", Math.min(i, max)));
+  return el;
+}

@@ -1,5 +1,5 @@
 /* Ingreso con código (port de `entrar` de v8.3). */
-import { $, toast, info } from "./dom.js";
+import { $, toast, info, stagger } from "./dom.js";
 import { post, DEMO } from "../core/api.js";
 import { sv } from "../core/store.js";
 
@@ -10,6 +10,7 @@ export function render(el, onLogin) {
     '<input id="codigo" type="password" inputmode="numeric" autocomplete="off" spellcheck="false" placeholder="Tu código" aria-label="Código">' +
     '<button class="btn pri" id="entrar" type="button">Entrar</button>' +
     '<p class="muted note" id="lnote">' + (DEMO ? "Modo prueba: escribí cualquier número. Las ventas quedan solo en este celular." : "") + "</p></section>";
+  stagger(el.firstChild);
   const inp = $("codigo"), btn = $("entrar");
   async function entrar() {
     const cd = inp.value.replace(/[^0-9a-z]/gi, "");

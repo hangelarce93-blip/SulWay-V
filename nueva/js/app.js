@@ -1,4 +1,4 @@
-import { $, esc, toast } from "./ui/dom.js";
+import { $, esc, toast, stagger } from "./ui/dom.js";
 import { ld, sv, userKey } from "./core/store.js";
 import { createQueue, post, DEMO } from "./core/api.js";
 import { normP, normCro, mkCom, comTxt } from "./core/negocio.js";
@@ -50,6 +50,7 @@ state.salir = salir;
 function expulsar(err) {
   sv("sw7_sesion", null);
   state.ses = null; state.queue = null;
+  document.querySelectorAll(".tuto").forEach(t => t.remove());
   build();
   toast(err === "vencido" ? "Tu código ya venció. Pedile a la gerencia que lo reactive" : "Tu código ya no está activo");
 }
@@ -59,6 +60,7 @@ function paint(el, name, params) {
   el.innerHTML = "";
   if (v) v.render(el, params);
   else el.innerHTML = '<div class="card empty">Esta sección todavía no está disponible.</div>';
+  stagger(el);
 }
 
 export function go(name, params) {
@@ -96,7 +98,7 @@ function build() {
     if (g) { go(g.dataset.go); return; }
     if (e.target.closest("#salir")) salir();
   };
-  if (!ses) { login.render($("view"), s => start(s, { fresh: true })); return; }
+  if (!ses) { login.render($("view"), s => start(s)); return; }
   dot();
   go((NAV[ses.rol] || NAV.coord)[0][0]);
 }
@@ -109,13 +111,12 @@ function sincronizar() {
   post({ accion: "sync", codigo: ses.codigo }).then(r => {
     if (state.ses !== ses) return;
     if (!r.ok) { if (r.error === "codigo" || r.error === "vencido") expulsar(r.error); return; }
-    const com = mkCom(r.com);
+    const com = mkCom(r.com), habia = !!ses.com;
     if (com) {
       const cambio = JSON.stringify(com) !== JSON.stringify(state.COM);
       state.COM = com; ses.com = com; sv("sw7_sesion", ses);
-      if (cambio && state.COMvisto) toast(com.tipo === "tabla" ? "Se actualizaron tus comisiones por atractivo" : "Tu comisión ahora es " + comTxt(com));
+      if (cambio && habia) toast(com.tipo === "tabla" ? "Se actualizaron tus comisiones por atractivo" : "Tu comisión ahora es " + comTxt(com));
     }
-    state.COMvisto = true;
     if (r.msg && ses.msg !== r.msg) { ses.msg = r.msg; sv("sw7_sesion", ses); }
     if (r.precios && r.precios.length) { normP(r.precios); sv("sw7_precios", r.precios); state.P = r.precios; }
     if (r.cronograma && (r.cronograma.length || r.grupo != null)) {
@@ -154,15 +155,16 @@ function once() {
   addEventListener("online", () => { dot(); if (state.queue) state.queue.flush(); sincronizar(); });
   addEventListener("offline", dot);
   setInterval(() => { if (state.queue) state.queue.flush(); }, 15000);
+  setInterval(() => { if (!document.hidden) sincronizar(); }, 300000);
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) sincronizar(); });
 }
 
-export function start(ses, { fresh } = {}) {
+export function start(ses) {
   once();
   state.ses = ses;
   if (ses) {
     const K = userKey(ses.nombre);
     state.COM = ses.com || { tipo: "pct", valor: 10 };
-    state.COMvisto = false;
     state.P = ld("sw7_precios", null);
     state.HOT = ld("sw7_hot", []);
     state.CRO = ld("sw7_crof", []);
@@ -172,7 +174,7 @@ export function start(ses, { fresh } = {}) {
   }
   build();
   if (ses && state.queue) { state.queue.flush(); sincronizar(); }
-  if (ses && fresh) tutorial.show(ses);
+  if (ses) tutorial.show(ses);
 }
 
 async function boot() {

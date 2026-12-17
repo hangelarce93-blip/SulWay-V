@@ -63,6 +63,38 @@ test("sesión de v8.3 entra directo y sincroniza", async () => {
   } finally { await close(); }
 });
 
+test("sync escribe cronograma y hoteles; sesión v8.3 ve el tutorial una vez", async () => {
+  const {page, close} = await openApp({storage: COORD, tuto: true, fixtures: {sync: loadFixture("sync")}});
+  try {
+    await page.waitForSelector(".tuto");
+    await page.keyboard.press("Escape");
+    assert.equal(await page.locator(".tuto").count(), 0);
+    await page.waitForFunction(() => localStorage.getItem("sw7_crof") && localStorage.getItem("sw7_hot"));
+    const [cro, hot] = await page.evaluate(() => [JSON.parse(localStorage.getItem("sw7_crof")), JSON.parse(localStorage.getItem("sw7_hot"))]);
+    assert.ok(cro.length > 0 && cro[0].a && hot.length > 0);
+    assert.equal(await page.evaluate(() => localStorage.getItem("sw9_tuto_lucas")), "1");
+  } finally { await close(); }
+});
+
+test(".stagger: hijos con animation-delay creciente (60 ms)", async () => {
+  const {page, close} = await openApp();
+  try {
+    await page.waitForSelector(".login.stagger");
+    const d = await page.$$eval(".login.stagger>*", els => els.map(e => parseFloat(getComputedStyle(e).animationDelay)));
+    assert.ok(d.length >= 4);
+    for (let i = 1; i < d.length; i++) assert.ok(d[i] > d[i - 1], d.join());
+    assert.ok(Math.abs(d[1] - d[0] - 0.06) < 0.005);
+  } finally { await close(); }
+});
+
+test("sin animaciones: .stagger no anima con reducedMotion", async () => {
+  const {page, close} = await openApp({reducedMotion: true});
+  try {
+    await page.waitForSelector(".login.stagger");
+    assert.equal(await page.$eval(".login.stagger>*", e => getComputedStyle(e).animationName), "none");
+  } finally { await close(); }
+});
+
 test("sesión guardada sin conexión arranca desde caché", async () => {
   const {page, close} = await openApp({storage: {...COORD, sw7_precios: "[]"}, offline: true});
   try {

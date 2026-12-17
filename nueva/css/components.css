@@ -46,3 +46,4 @@
 .dots{display:flex;gap:8px;justify-content:center;margin:var(--s2) 0}
 .dots i{width:8px;height:8px;border-radius:50%;background:var(--line2)}.dots i.on{background:var(--g3);width:22px;border-radius:4px}
 .tbtn{display:flex;gap:var(--s3)}.tbtn .btn{flex:1}
+.stagger>*{animation:rise .3s ease-out both;animation-delay:calc(var(--i,0)*60ms)}

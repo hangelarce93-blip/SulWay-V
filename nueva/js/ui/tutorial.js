@@ -26,7 +26,9 @@ export function show(ses, { force } = {}) {
   const ov = document.createElement("div");
   ov.className = "tuto";
   document.body.appendChild(ov);
-  const fin = () => { sv(k, 1); ov.remove(); };
+  const fin = () => { sv(k, 1); document.removeEventListener("keydown", onKey); ov.remove(); };
+  const onKey = e => { if (e.key === "Escape") fin(); };
+  document.addEventListener("keydown", onKey);
   function paint() {
     const ult = i === L.length - 1;
     ov.innerHTML = '<div class="glass tcard" role="dialog" aria-modal="true" aria-label="Tutorial">' +
