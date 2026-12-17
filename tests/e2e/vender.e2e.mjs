@@ -11,7 +11,7 @@ async function abrir(extra = {}) {
   const sync = extra.sync || loadFixture("sync");
   const app = await openApp({storage: COORD, fixtures: {sync, guardar: ok, autorizar: {ok: true, nombre: "Bianca"}}, viewport: extra.viewport, reducedMotion: true});
   await app.page.waitForSelector("#vd-nombre");
-  await app.page.waitForFunction(() => localStorage.getItem("sw7_hot") && document.querySelector('[data-vd="hot"]'));
+  await app.page.waitForSelector('[data-vd="hot"]');
   return app;
 }
 async function paso1(page, {nombre = "María Pérez", hotel = "Ilha da Madeira", hab = "304", tel = "47 99980338", adultos = 2} = {}) {
@@ -33,7 +33,7 @@ test("venta completa en 3 pasos sube con el formato de v8.3", async () => {
     await siguiente(page);
     await page.click('[data-vd="met"][data-v="Pix"]');
     await page.click('[data-vd="pst"][data-v="cob"]');
-    assert.ok(await page.isVisible(".pixbox img"));
+    assert.ok(await page.isVisible(".vd-pixbox img"));
     await page.click('[data-vd="next"]');
     await page.waitForFunction(() => document.querySelector("#ts.on") && /Venta guardada/.test(document.querySelector("#ts").textContent));
     await page.waitForFunction(() => document.querySelector(".sheet"));
@@ -54,7 +54,14 @@ test("venta completa en 3 pasos sube con el formato de v8.3", async () => {
     assert.equal(s.venta.anulada, false);
     assert.equal(s.codigo, "A1");
     // primer contacto: hoja con el mensaje y el número
-    assert.match(await page.inputValue(".sheet #mt"), /Hola|Hola María|¡Hola María!/);
+    const d = new Date(isoOffset(2) + "T12:00:00");
+    const DIAS = ["Domingo", "Lunes", "Martes", "Miércoles", "Jueves", "Viernes", "Sábado"];
+    const dd = DIAS[d.getDay()] + " " + String(d.getDate()).padStart(2, "0") + "/" + String(d.getMonth() + 1).padStart(2, "0");
+    assert.equal(await page.inputValue(".sheet #mt"),
+      "¡Hola María! Soy Lucas, tu coordinador de SulWay Turismo en el hotel Ilha da Madeira. Muchas gracias por elegirnos.\n\n" +
+      "Te paso tu itinerario de la semana:\n" + dd + ", 08:00, Mariscal\nPara 2 adultos.\n\nTotal: R$ 280, pagado por Pix.\n\n" +
+      "Siempre estoy en el hotel en el desayuno, antes de cada excursión y en las excursiones. El día anterior a cada salida te confirmo el horario exacto. Te sugiero fijar esta conversación durante la semana, así me tenés a mano para lo que necesites.\n\n" +
+      "¡Que tengas una hermosa semana!\nLucas, SulWay Turismo");
     assert.match(await page.textContent(".sheet h2"), /María/);
     // el formulario se reinició
     await page.click('.sheet #mx');
@@ -68,7 +75,7 @@ test("sin teléfono ni habitación con 'Lo completo después'", async () => {
     await paso1(page, {hab: "", tel: ""});
     await page.click('[data-vd="pend"][data-k="hab"]');
     await page.click('[data-vd="pend"][data-k="tel"]');
-    assert.ok(await page.locator("#vd-tel.pnd").count());
+    assert.ok(await page.locator("#vd-tel.vd-pnd").count());
     await siguiente(page);
     await page.click('.it:has-text("Interpraias")');
     await siguiente(page);
@@ -199,5 +206,96 @@ test("editar pide código y carga la venta en el formulario", async () => {
     const s = guardado(calls)[0];
     assert.equal(s.venta.id, "vtest1"); assert.equal(s.venta.editada, true);
     assert.deepEqual(s.auth, {codigo: "01011990", motivo: "corrección de nombre"});
+  } finally { await close(); }
+});
+
+test("dispositivo nuevo sin hoteles del sync: guardar con Sagres no deja solo ese hotel", async () => {
+  const sync = loadFixture("sync"); delete sync.hoteles;
+  const {page, close} = await abrir({sync});
+  try {
+    const nombres = async () => page.$$eval('[data-vd="hot"]', b => b.map(x => x.textContent));
+    assert.deepEqual(await nombres(), ["Ilha da Madeira", "Dos Açores", "Sagres", "Otro"]);
+    await paso1(page, {hotel: "Sagres", tel: "", adultos: 1});
+    await page.click('[data-vd="pend"][data-k="tel"]');
+    await siguiente(page);
+    await page.click('.it:has-text("Interpraias")');
+    await siguiente(page); await siguiente(page);
+    await page.waitForFunction(() => /Venta guardada/.test(document.querySelector("#ts")?.textContent || ""));
+    assert.deepEqual(await nombres(), ["Ilha da Madeira", "Dos Açores", "Sagres", "Otro"]);
+  } finally { await close(); }
+});
+
+test("la barra de navegación tapa el contenido: elementFromPoint en el centro del nav", async () => {
+  const {page, close} = await abrir({viewport: {width: 360, height: 740}});
+  try {
+    await paso1(page, {adultos: 1});
+    await siguiente(page);
+    await page.click('.it:has-text("Mariscal")');
+    await siguiente(page);
+    await page.evaluate(() => scrollTo(0, 99999));
+    const r = await page.evaluate(() => {
+      const n = document.querySelector(".nav").getBoundingClientRect(), t = document.querySelector(".vd-tot").getBoundingClientRect();
+      const e = document.elementFromPoint(n.left + n.width / 2, n.top + n.height / 2);
+      const bg = getComputedStyle(document.querySelector(".nav")).backgroundColor;
+      const gap = document.elementFromPoint(t.left + 8, t.bottom + 1);
+      return {inNav: !!e.closest(".nav"), gapNav: !!gap.closest(".nav"), flush: Math.abs(t.bottom - n.top) <= 1, bg};
+    });
+    assert.ok(r.inNav); assert.ok(r.gapNav, "debajo de la barra de total ya empieza el nav"); assert.ok(r.flush, "barra pegada al nav");
+    assert.match(r.bg, /^rgb\(/, "nav opaco");
+  } finally { await close(); }
+});
+
+test("un sync no repinta Vender: texto, foco y Más opciones quedan", async () => {
+  const {page, close} = await abrir();
+  try {
+    await page.fill("#vd-nombre", "Pedro");
+    await page.focus("#vd-nombre");
+    await page.evaluate(async () => { const m = await import("./js/app.js"); window.__r = m.refresh; });
+    await page.evaluate(() => window.__r());
+    assert.equal(await page.inputValue("#vd-nombre"), "Pedro");
+    assert.equal(await page.evaluate(() => document.activeElement.id), "vd-nombre");
+    await page.fill("#vd-tel", "47 99980338");
+    await siguiente(page).catch(() => {});
+    await page.click('[data-vd="pend"][data-k="hab"]');
+    await page.click('[data-vd="hot"][data-h="Sagres"]');
+    await siguiente(page);
+    await page.click('.it:has-text("Interpraias")');
+    await siguiente(page);
+    await page.click("details.vd-more summary");
+    await page.evaluate(() => window.__r());
+    assert.ok(await page.evaluate(() => document.querySelector("details.vd-more").open), "Más opciones sigue abierto");
+    assert.equal(await page.locator(".sheet").count(), 0);
+  } finally { await close(); }
+});
+
+test("agregarA carga los datos del pasajero y guarda con suma como v8.3", async () => {
+  const venta = {id: "vbase1", ts: Date.now(), anulada: false, motivo: "", cicloId: null, nombre: "Ana Gómez", hotel: "Sagres", hab: "12", tel: "554799980338", A: 2, N: 1, S: 0,
+    items: [{n: "Interpraias", p: 250, done: false, sal: [{a: "Interpraias", f: isoOffset(1)}]}], total: 250, metodo: "Pix", cobrado: false, pagado: 0};
+  const app = await openApp({storage: Object.assign({[K + "ventas"]: JSON.stringify([venta])}, COORD), fixtures: {sync: loadFixture("sync"), guardar: ok}, reducedMotion: true});
+  const {page, calls, close} = app;
+  try {
+    await page.waitForSelector("#vd-nombre");
+    await page.evaluate(async () => { const m = await import("./js/ui/vender.js"); m.agregarA("vbase1"); });
+    await page.waitForSelector(".note:has-text('Agregando para')");
+    assert.equal(await page.inputValue("#vd-nombre"), "Ana Gómez");
+    assert.equal(await page.inputValue("#vd-hab"), "12");
+    assert.equal(await page.inputValue("#vd-tel"), "+55 47 9998-0338");
+    assert.equal(await page.textContent('[data-n="A"]'), "2");
+    assert.equal(await page.textContent('[data-n="N"]'), "1");
+    await siguiente(page);
+    await page.click('.it:has-text("Mariscal")');
+    await siguiente(page);
+    assert.equal(await page.locator('[data-vd="pc"]').count(), 0, "sin toggle de primer contacto");
+    await page.click('[data-vd="next"]');
+    await page.waitForFunction(() => document.querySelector(".sheet"));
+    const s = guardado(calls)[0];
+    assert.equal(s.venta.suma, "vbase1");
+    assert.notEqual(s.venta.id, "vbase1");
+    assert.equal(s.venta.nombre, "Ana Gómez");
+    assert.equal(s.venta.total, 420);
+    assert.equal(s.venta.items[0].n, "Mariscal");
+    assert.equal(s.venta.A, 2); assert.equal(s.venta.N, 1);
+    // abre el mensaje "Actividad nueva"
+    assert.match(await page.inputValue(".sheet #mt"), /^¡Genial, Ana! Ya te sumé Mariscal para el /);
   } finally { await close(); }
 });

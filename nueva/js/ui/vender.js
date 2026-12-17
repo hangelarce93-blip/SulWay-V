@@ -4,7 +4,7 @@ import { state, go } from "../app.js";
 import { $, esc, toast, sheet, info, stagger } from "./dom.js";
 import { ld, sv, userKey } from "../core/store.js";
 import { post, DEMO } from "../core/api.js";
-import { DEF, HOT_DEF, acts, croDe, salio, dispAct, dispItem, precioItem, aDe, nDe, sDe, paxDe, estadoPago, pagadoDe } from "../core/negocio.js";
+import { DEF, acts, croDe, salio, dispAct, dispItem, precioItem, aDe, nDe, sDe, paxDe, estadoPago, pagadoDe } from "../core/negocio.js";
 import { normTel, fmtTel, pais } from "../core/tel.js";
 import { fmt, r2, hoyISO, masDias, fISO, fcorta, nrm, cap, D3, DIAS, paxTxt, primer } from "../core/fmt.js";
 import * as mensajes from "./mensajes.js";
@@ -40,7 +40,7 @@ function nuevo() {
     P: state.P || DEF };
 }
 const P = () => F.P;
-const hotels = () => (state.HOT && state.HOT.length ? state.HOT : HOT_DEF);
+const hotels = () => state.HOT || [];
 const hasLock = () => Object.keys(F.lock).length > 0 || F.keep.length > 0;
 const ocupado = () => Object.keys(F.sel).length > 0 || !!F.editId || !!F.extraDe;
 const vigente = x => !x.esp || !x.hasta || x.hasta >= hoyISO();
@@ -89,23 +89,23 @@ function hotChips() {
     '<button type="button" class="chip' + (F.otro ? " on" : "") + '" data-vd="hot" data-h="__otro">Otro</button>';
 }
 function pend(k, on) {
-  return '<button type="button" class="chip pend' + (on ? " on" : "") + '" data-vd="pend" data-k="' + k + '" aria-pressed="' + (on ? "true" : "false") + '">Lo completo después</button>';
+  return '<button type="button" class="chip vd-pend' + (on ? " on" : "") + '" data-vd="pend" data-k="' + k + '" aria-pressed="' + (on ? "true" : "false") + '">Lo completo después</button>';
 }
 function ctr(k, lbl, n, sub) {
-  return '<div class="row ctr"><span class="grow">' + lbl + (sub ? '<small class="muted">' + sub + "</small>" : "") + '</span><button type="button" class="cb" data-vd="pax" data-x="' + k + '-" aria-label="Uno menos: ' + lbl + '">' + IC.minus + '</button><b data-n="' + k + '">' + n + '</b><button type="button" class="cb" data-vd="pax" data-x="' + k + '+" aria-label="Uno más: ' + lbl + '">' + IC.plus + "</button></div>";
+  return '<div class="row vd-ctr"><span class="grow">' + lbl + (sub ? '<small class="muted">' + sub + "</small>" : "") + '</span><button type="button" class="vd-cb" data-vd="pax" data-x="' + k + '-" aria-label="Uno menos: ' + lbl + '">' + IC.minus + '</button><b data-n="' + k + '">' + n + '</b><button type="button" class="vd-cb" data-vd="pax" data-x="' + k + '+" aria-label="Uno más: ' + lbl + '">' + IC.plus + "</button></div>";
 }
 function step1() {
   const h = telHint();
-  return '<div class="card fl">' +
-    '<label class="lbl" for="vd-nombre">Nombre y apellido</label><input id="vd-nombre" data-f="nombre" class="' + B("nombre").trim() + '" value="' + esc(F.nombre) + '" autocomplete="off" placeholder="Ej. María Pérez"></div>' +
-    '<div class="card fl"><div class="lbl">Hotel</div><div class="chips' + B("hotel") + '" id="vd-hots">' + hotChips() + "</div>" +
+  return '<div class="card vd-fl">' +
+    '<label class="vd-lbl" for="vd-nombre">Nombre y apellido</label><input id="vd-nombre" data-f="nombre" class="' + B("nombre").trim() + '" value="' + esc(F.nombre) + '" autocomplete="off" placeholder="Ej. María Pérez"></div>' +
+    '<div class="card vd-fl"><div class="vd-lbl">Hotel</div><div class="chips' + B("hotel") + '" id="vd-hots">' + hotChips() + "</div>" +
     '<input id="vd-hotelOtro" data-f="hotelOtro" class="' + B("hotelOtro").trim() + '" value="' + esc(F.hotelOtro) + '" placeholder="Nombre del hotel" autocomplete="off"' + (F.otro ? "" : " hidden") + "></div>" +
-    '<div class="card fl"><div class="lbl2"><label class="lbl" for="vd-hab">Habitación</label>' + pend("hab", F.habP) + "</div>" +
-    '<input id="vd-hab" data-f="hab" class="' + (B("hab") + (F.habP ? " pnd" : "")).trim() + '" value="' + esc(F.hab) + '" autocomplete="off" placeholder="Ej. 304">' +
-    '<div class="lbl2 sp"><label class="lbl" for="vd-tel">Teléfono</label>' + pend("tel", F.telP) + "</div>" +
-    '<input id="vd-tel" data-f="tel" type="tel" class="' + (B("tel") + (F.telP ? " pnd" : "")).trim() + '" value="' + esc(F.tel) + '" autocomplete="off" placeholder="Ej. 47 99980338">' +
+    '<div class="card vd-fl"><div class="vd-lbl2"><label class="vd-lbl" for="vd-hab">Habitación</label>' + pend("hab", F.habP) + "</div>" +
+    '<input id="vd-hab" data-f="hab" class="' + (B("hab") + (F.habP ? " vd-pnd" : "")).trim() + '" value="' + esc(F.hab) + '" autocomplete="off" placeholder="Ej. 304">' +
+    '<div class="vd-lbl2 vd-sp"><label class="vd-lbl" for="vd-tel">Teléfono</label>' + pend("tel", F.telP) + "</div>" +
+    '<input id="vd-tel" data-f="tel" type="tel" class="' + (B("tel") + (F.telP ? " vd-pnd" : "")).trim() + '" value="' + esc(F.tel) + '" autocomplete="off" placeholder="Ej. 47 99980338">' +
     '<div class="hint ' + h.c + '" id="vd-telh">' + esc(h.t) + "</div></div>" +
-    '<div class="card fl"><div class="lbl">Personas</div><div id="vd-pax" class="' + (hasLock() ? "dis" : "") + '">' +
+    '<div class="card vd-fl"><div class="vd-lbl">Personas</div><div id="vd-pax" class="' + (hasLock() ? "dis" : "") + '">' +
     ctr("A", "Adultos", F.A) + ctr("N", "Niños", F.N) + ctr("S", "Mayores de 60", F.S) + "</div></div>";
 }
 
@@ -136,14 +136,14 @@ function fechasEdit() {
         '<input type="date" data-vd="fecha" data-k="' + esc(k) + '" value="' + esc(F.fechas[k]) + '"' + (F.lock[i] !== undefined ? " disabled" : "") + ' aria-label="Fecha de ' + esc(ac) + '"></div>';
     });
   });
-  return h ? '<div class="card fl"><div class="lbl">Fecha de cada salida <small class="muted">(edición autorizada)</small></div>' + h + "</div>" : "";
+  return h ? '<div class="card vd-fl"><div class="vd-lbl">Fecha de cada salida <small class="muted">(edición autorizada)</small></div>' + h + "</div>" : "";
 }
 function step2() {
   const E = [], I = [];
   P().forEach((x, i) => { if (!vigente(x) && !F.sel[i]) return; (x.c === "I" ? I : E).push(itemBtn(x, i)); });
   return (hasLock() ? '<div class="note">Hay excursiones ya realizadas: la cantidad de personas no se cambia.</div>' : "") +
-    '<div class="sec"><h2>Excursiones y combos ' + info("combo") + '</h2><div class="grid">' + E.join("") + "</div></div>" + fechasEdit() +
-    '<div class="sec"><h2>Ingresos</h2><div class="grid">' + I.join("") + "</div></div>";
+    '<div class="vd-sec"><h2>Excursiones y combos ' + info("combo") + '</h2><div class="grid">' + E.join("") + "</div></div>" + fechasEdit() +
+    '<div class="vd-sec"><h2>Ingresos</h2><div class="grid">' + I.join("") + "</div></div>";
 }
 
 /* ---------- paso 3: pago ---------- */
@@ -153,7 +153,7 @@ function cobra() { return F.pst === "par" ? (parseFloat(F.parc) || 0) : total();
 function pixBox() {
   const t = total();
   if (!(F.met === "Pix" && t > 0)) return "";
-  return '<div class="pixbox"><img src="img/qr-pix.png" alt="QR Pix SulWay" width="112" height="112"><div class="px"><span class="muted">Cobrar</span><b id="vd-pixm">' + fmt(cobra()) +
+  return '<div class="vd-pixbox"><img src="img/qr-pix.png" alt="QR Pix SulWay" width="112" height="112"><div class="vd-px"><span class="muted">Cobrar</span><b id="vd-pixm">' + fmt(cobra()) +
     '</b><button type="button" class="btn sm" data-vd="copiar">' + IC.copy + 'Copiar llave Pix</button><small class="muted">Llave: 10201665000117</small></div></div>';
 }
 function resumen() {
@@ -163,25 +163,25 @@ function resumen() {
   return rows.join("");
 }
 function step3() {
-  const atrB = F.atr ? '<div class="sub" id="vd-atrB"><label class="lbl" for="vd-atrF">¿Qué día se vendió?</label><input id="vd-atrF" type="date" data-f="atrF" class="' + B("atrF").trim() + '" value="' + esc(F.atrF) + '" max="' + hoyISO() + '">' +
-    (F.pst !== "pen" ? '<div class="lbl sp">¿Quién cobró lo que ya pagó (la seña)?</div><div class="' + B("atrQ").trim() + '" id="vd-atrQ">' + seg([["Yo", "Yo"], ["Oficina", "Oficina"], ["Otro", "Otro"]], F.atrQ, "atrq") + "</div>" +
+  const atrB = F.atr ? '<div class="sub" id="vd-atrB"><label class="vd-lbl" for="vd-atrF">¿Qué día se vendió?</label><input id="vd-atrF" type="date" data-f="atrF" class="' + B("atrF").trim() + '" value="' + esc(F.atrF) + '" max="' + hoyISO() + '">' +
+    (F.pst !== "pen" ? '<div class="vd-lbl vd-sp">¿Quién cobró lo que ya pagó (la seña)?</div><div class="' + B("atrQ").trim() + '" id="vd-atrQ">' + seg([["Yo", "Yo"], ["Oficina", "Oficina"], ["Otro", "Otro"]], F.atrQ, "atrq") + "</div>" +
       (F.atrQ === "Otro" ? '<input id="vd-atrO" data-f="atrO" class="' + B("atrO").trim() + '" value="' + esc(F.atrO) + '" placeholder="¿Quién la cobró?" autocomplete="off">' : "") : "") +
     '<div class="hint">La seña se carga arriba, en "Parte". La venta queda con la fecha de hoy en tu lista y anotada como atrasada.</div></div>' : "";
-  return '<div class="card fl"><div class="lbl">Resumen</div>' + resumen() + "</div>" +
-    '<div class="card fl"><div class="lbl">Cómo paga ' + info("pago") + "</div>" + seg([["Pix", "Pix"], ["Dinero", "Dinero"], ["Tarjeta", "Tarjeta"]], F.met, "met") + "</div>" +
-    '<div class="card fl"><div class="lbl">¿Pagó? ' + info("pago_estado") + "</div>" + seg([["cob", "Todo"], ["par", "Parte"], ["pen", "Todavía no"]], F.pst, "pst") +
+  return '<div class="card vd-fl"><div class="vd-lbl">Resumen</div>' + resumen() + "</div>" +
+    '<div class="card vd-fl"><div class="vd-lbl">Cómo paga ' + info("pago") + "</div>" + seg([["Pix", "Pix"], ["Dinero", "Dinero"], ["Tarjeta", "Tarjeta"]], F.met, "met") + "</div>" +
+    '<div class="card vd-fl"><div class="vd-lbl">¿Pagó? ' + info("pago_estado") + "</div>" + seg([["cob", "Todo"], ["par", "Parte"], ["pen", "Todavía no"]], F.pst, "pst") +
     '<input id="vd-parc" data-f="parc" type="number" inputmode="decimal" step="0.01" class="' + B("parc").trim() + '" value="' + esc(F.parc) + '" placeholder="¿Cuánto pagó? R$"' + (F.pst === "par" ? "" : " hidden") + ">" + "</div>" +
     '<div id="vd-pix">' + pixBox() + "</div>" +
     (av12() ? '<div class="note am"><i class="ic">' + IC.sun + "</i>A las 12 la oficina recibe el resumen: cargá antes todo lo que vendiste.</div>" : "") +
-    '<details class="more card"' + (F.moreOpen ? " open" : "") + "><summary>Más opciones</summary>" +
-    '<label class="swc"><input type="checkbox" data-vd="atr"' + (F.atr ? " checked" : "") + "><span>Venta atrasada (se vendió antes y recién la cargo) " + info("atrasada") + "</span></label>" + atrB +
-    (F.extraDe ? "" : '<label class="swc"><input type="checkbox" data-vd="pc"' + (F.pc ? " checked" : "") + "><span>Mandar primer contacto al guardar</span></label>") + "</details>";
+    '<details class="vd-more card"' + (F.moreOpen ? " open" : "") + "><summary>Más opciones</summary>" +
+    '<label class="vd-swc"><input type="checkbox" data-vd="atr"' + (F.atr ? " checked" : "") + "><span>Venta atrasada (se vendió antes y recién la cargo) " + info("atrasada") + "</span></label>" + atrB +
+    (F.extraDe ? "" : '<label class="vd-swc"><input type="checkbox" data-vd="pc"' + (F.pc ? " checked" : "") + "><span>Mandar primer contacto al guardar</span></label>") + "</details>";
 }
 
 /* ---------- pintado ---------- */
 const STEPS = ["Pasajero", "Qué compró", "Pago"];
 function barHtml() {
-  return '<ol class="sbar" aria-label="Pasos">' + STEPS.map((s, i) => '<li class="' + (F.step === i + 1 ? "on" : F.step > i + 1 ? "done" : "") + '"' + (F.step === i + 1 ? ' aria-current="step"' : "") + '><button type="button" data-vd="goto" data-s="' + (i + 1) + '"' + (F.step > i + 1 ? "" : " disabled") + "><i>" + (F.step > i + 1 ? IC.check : i + 1) + "</i><span>" + s + "</span></button></li>").join("") + "</ol>";
+  return '<ol class="vd-sbar" aria-label="Pasos">' + STEPS.map((s, i) => '<li class="' + (F.step === i + 1 ? "on" : F.step > i + 1 ? "done" : "") + '"' + (F.step === i + 1 ? ' aria-current="step"' : "") + '><button type="button" data-vd="goto" data-s="' + (i + 1) + '"' + (F.step > i + 1 ? "" : " disabled") + "><i>" + (F.step > i + 1 ? IC.check : i + 1) + "</i><span>" + s + "</span></button></li>").join("") + "</ol>";
 }
 function banner() {
   if (F.editId) return '<div class="note"><i class="ic">' + IC.edit + '</i><span class="grow">Editando la venta de <b>' + esc(F.nombre || "") + '</b>' + (F.editAuth ? " · autorizó " + esc(F.editAuth.nombre) : "") + '</span><button type="button" class="btn sm" data-vd="salirEd">Salir</button></div>';
@@ -189,15 +189,15 @@ function banner() {
   return "";
 }
 function totHtml() {
-  return '<button type="button" class="btn ghost bk" data-vd="back" aria-label="Volver al paso anterior"' + (F.step === 1 ? " hidden" : "") + ">" + IC.back + "</button>" +
-    '<div class="tt"><small>Total · ' + esc(paxTxt(F.A, F.N, F.S)) + '</small><b id="vd-total">' + fmt(total()) + "</b></div>" +
+  return '<button type="button" class="btn ghost vd-bk" data-vd="back" aria-label="Volver al paso anterior"' + (F.step === 1 ? " hidden" : "") + ">" + IC.back + "</button>" +
+    '<div class="vd-tt"><small>Total · ' + esc(paxTxt(F.A, F.N, F.S)) + '</small><b id="vd-total">' + fmt(total()) + "</b></div>" +
     '<button type="button" class="btn pri" data-vd="next">' + (F.step === 3 ? (F.editId ? "Guardar cambios" : "Guardar venta") : "Siguiente") + "</button>";
 }
 let R = null; // { bar, ban, content, tot }
 function paintTot() { if (R) R.tot.innerHTML = totHtml(); }
 function paintStep(change) {
   if (!R) return;
-  const d = R.content.querySelector("details.more"); if (d) F.moreOpen = d.open;
+  const d = R.content.querySelector("details.vd-more"); if (d) F.moreOpen = d.open;
   R.bar.innerHTML = barHtml(); R.ban.innerHTML = banner();
   R.content.classList.remove("stagger");
   R.content.innerHTML = F.step === 1 ? step1() : F.step === 2 ? step2() : step3();
@@ -307,7 +307,7 @@ function pedirPasada(i) {
   a.forEach((ac, j) => {
     const c = croDe(state.CRO, ac); if (c && c.f && !salio(c)) return;
     const def = c && c.f && c.f <= hoy ? c.f : masDias(hoy, -1);
-    t += '<label class="lbl sp" for="pas' + j + '">' + esc(ac) + '</label><input type="date" id="pas' + j + '" value="' + def + '" max="' + hoy + '">';
+    t += '<label class="vd-lbl vd-sp" for="pas' + j + '">' + esc(ac) + '</label><input type="date" id="pas' + j + '" value="' + def + '" max="' + hoy + '">';
   });
   t += '<div class="msg-bt"><button type="button" class="btn ghost" data-x="n">Cancelar</button><button type="button" class="btn pri" data-x="y">Cargar igual</button></div>';
   const h = sheet(t);
@@ -415,7 +415,7 @@ function onClick(e) {
     F[f] = !F[f]; delete F.bad[b.dataset.k];
     const inp = $("vd-" + b.dataset.k);
     b.classList.toggle("on", F[f]); b.setAttribute("aria-pressed", F[f]);
-    inp.classList.toggle("pnd", F[f]); inp.classList.remove("bad");
+    inp.classList.toggle("vd-pnd", F[f]); inp.classList.remove("bad");
     if (b.dataset.k === "tel") { const h = telHint(), el = $("vd-telh"); el.textContent = h.t; el.className = "hint " + h.c; }
     return;
   }
@@ -472,13 +472,20 @@ function render(el, params) {
   const mk = c => { const d = document.createElement("div"); d.className = c; el.appendChild(d); return d; };
   R = { bar: mk("vd-bar"), ban: mk("vd-ban"), content: mk("vd-content"), tot: mk("vd-tot glass") };
   if (!el._vd) { el._vd = 1; el.addEventListener("click", onClick); el.addEventListener("change", onChange); el.addEventListener("input", onInput); }
-  const d = R.content.querySelector("details.more"); if (d) F.moreOpen = d.open;
   R.bar.innerHTML = barHtml(); R.ban.innerHTML = banner();
   R.content.innerHTML = F.step === 1 ? step1() : F.step === 2 ? step2() : step3();
   stagger(R.content);
   paintTot();
 }
 
-export const view = { render, roles: ["coord", "demo"] };
+/* sync/refresh: no se repinta el formulario (foco, texto y "Más opciones" quedan); solo se ponen al día
+   los datos externos: hoteles en el paso 1 y precios/fechas en el paso 2 si todavía no hay nada elegido. */
+function refrescar() {
+  if (!F || !R || !R.content.isConnected) return;
+  if (!ocupado()) F.P = state.P || DEF;
+  if (F.step === 1) { const hs = $("vd-hots"); if (hs) hs.innerHTML = hotChips(); }
+  else if (F.step === 2 && !ocupado()) paintStep(false);
+}
+export const view = { render, refresh: refrescar, roles: ["coord", "demo"] };
 /* para pruebas */
 export const _estado = () => F;

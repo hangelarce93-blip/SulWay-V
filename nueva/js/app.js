@@ -1,7 +1,7 @@
 import { $, esc, toast, stagger } from "./ui/dom.js";
 import { ld, sv, userKey } from "./core/store.js";
 import { createQueue, post, DEMO } from "./core/api.js";
-import { normP, normCro, mkCom, comTxt } from "./core/negocio.js";
+import { normP, normCro, mkCom, comTxt, HOT_DEF } from "./core/negocio.js";
 import { nrm } from "./core/fmt.js";
 import * as login from "./ui/login.js";
 import * as tutorial from "./ui/tutorial.js";
@@ -103,9 +103,13 @@ export function go(name, params) {
   scrollTo(0, 0);
 }
 
+/* un sync no repinta Vender si hay una venta en curso: la vista actualiza solo lo que depende de datos */
 export function refresh() {
   dot();
-  if (cur && $("view")) paint($("view"), cur, curParams);
+  if (!cur || !$("view")) return;
+  const v = views[cur];
+  if (v && v.refresh) { v.refresh(); return; }
+  paint($("view"), cur, curParams);
 }
 
 function build() {
@@ -187,7 +191,7 @@ export function start(ses) {
     const K = userKey(ses.nombre);
     state.COM = ses.com || { tipo: "pct", valor: 10 };
     state.P = ld("sw7_precios", null);
-    state.HOT = ld("sw7_hot", []);
+    state.HOT = ld("sw7_hot", HOT_DEF.slice());
     state.CRO = ld("sw7_crof", []);
     state.ventas = ld(K + "ventas", []);
     state.ciclos = ld(K + "ciclos", []);
