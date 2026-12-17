@@ -56,7 +56,7 @@ test("el fondo con malla se ve (esquina superior izquierda distinta de la base)"
       return Array.from(x.getImageData(0, 0, 1, 1).data);
     }, png.toString('base64'));
     assert.ok(Math.abs(px[1] - 0x0d) > 6 || Math.abs(px[0] - 0x07) > 6, 'píxel igual a la base: ' + px);
-    if (process.env.SHOT) await page.screenshot({path: process.env.SHOT});
+    if (process.env.SHOT) await page.screenshot({path: process.env.SHOT + "/shell-fondo.png"});
   } finally { await close(); }
 });
 
@@ -71,4 +71,27 @@ test("el logo conserva su proporción (cabecera y login)", async () => {
   try { await check(app.page, '.top .lgo'); } finally { await app.close(); }
   app = await openApp({viewport: {width: 360, height: 740}});
   try { await check(app.page, '.lgx'); } finally { await app.close(); }
+});
+
+const SES = {coord: {codigo: "A1", nombre: "Lucas Fernández de la Vega Larga", rol: "coord"}, gerencia: {codigo: "G1", nombre: "Bianca Rodrigues de Albuquerque", rol: "gerencia"}};
+const inter = (a, b) => !(a.x + a.width <= b.x || b.x + b.width <= a.x || a.y + a.height <= b.y || b.y + b.height <= a.y);
+for (const rol of ["coord", "gerencia"]) for (const [w, h] of [[900, 800], [1024, 768], [1280, 800]]) {
+  test("pestañas arriba sin solapar " + rol + " " + w, async () => {
+    const {page, close} = await openApp({viewport: {width: w, height: h}, reducedMotion: true, storage: {sw7_sesion: JSON.stringify(SES[rol])}, fixtures: {sync: {ok: true}, panel: {ok: false}, semana: {ok: false}, gestion: {ok: false}}});
+    try {
+      await page.waitForSelector(".nav button");
+      const nv = await page.locator(".nav").boundingBox(), hd = await page.locator("header.top").boundingBox();
+      assert.ok(nv.y >= hd.y - 1 && nv.y + nv.height <= hd.y + hd.height + 1, "nav dentro del encabezado");
+      for (const sel of [".who", ".top .btn", ".top .lgo"]) assert.equal(inter(nv, await page.locator(sel).boundingBox()), false, "solapa " + sel);
+      if (process.env.SHOT) await page.screenshot({path: process.env.SHOT + "/hdr-" + w + "-" + rol + ".png", clip: {x: 0, y: 0, width: w, height: 120}});
+    } finally { await close(); }
+  });
+}
+test("en celular la navegación sigue abajo", async () => {
+  const {page, close} = await openApp({viewport: {width: 390, height: 844}, reducedMotion: true, storage: {sw7_sesion: JSON.stringify(SES.coord)}, fixtures: {sync: {ok: true}}});
+  try {
+    await page.waitForSelector(".nav button");
+    const nv = await page.locator(".nav").boundingBox();
+    assert.ok(nv.y + nv.height >= 844 - 1 && nv.y > 700);
+  } finally { await close(); }
 });

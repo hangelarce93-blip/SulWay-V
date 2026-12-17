@@ -162,13 +162,14 @@ test("tutorial: show(force) lo vuelve a abrir", async () => {
   } finally { await close(); }
 });
 
+const shotPath = n => process.env.SHOT + "/entrada-" + n;
 test("capturas de login y tutorial (SHOT)", {skip: !process.env.SHOT}, async () => {
   const {page, close} = await openApp({viewport: {width: 360, height: 740}, fixtures: {login: loadFixture("login-coord"), sync: loadFixture("sync")}});
   try {
     await page.waitForSelector("#codigo"); await page.waitForTimeout(300);
-    await page.screenshot({path: process.env.SHOT + "-login.png"});
+    await page.screenshot({path: shotPath("login.png")});
     await entrar(page); await page.waitForSelector(".tuto"); await page.waitForTimeout(500);
-    await page.screenshot({path: process.env.SHOT + "-tuto.png"});
+    await page.screenshot({path: shotPath("tuto.png")});
   } finally { await close(); }
 });
 

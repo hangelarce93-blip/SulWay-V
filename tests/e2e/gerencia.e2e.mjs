@@ -2,7 +2,6 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import fs from 'node:fs';
 import path from 'node:path';
-import os from 'node:os';
 import {openApp, URL_SCRIPT} from './helpers.mjs';
 
 const FIX = path.resolve(path.dirname(new URL(import.meta.url).pathname), '../fixtures');
@@ -10,8 +9,7 @@ const rd = n => JSON.parse(fs.readFileSync(path.join(FIX, n), 'utf8'));
 const PANEL = rd('panel.json'), SEMANA = rd('semana.json'), GESTION = rd('gestion.json');
 const GER = {sw7_sesion: JSON.stringify({codigo: "G1", nombre: "Bianca", rol: "gerencia", com: null, grupo: ""})};
 const fixtures = () => ({panel: b => PANEL[b.grupo || "*"] || PANEL["*"], semana: SEMANA, gestion: GESTION});
-const SHOTS = (process.env.SHOT || os.tmpdir()) + '/';
-const shot = (page, n) => process.env.SHOT ? page.screenshot({path: SHOTS + n}) : null;
+const shot = (page, n) => process.env.SHOT ? page.screenshot({path: path.join(process.env.SHOT, n)}) : null;
 
 async function abrir(opts = {}) {
   const app = await openApp(Object.assign({storage: GER, reducedMotion: true, fixtures: fixtures()}, opts));

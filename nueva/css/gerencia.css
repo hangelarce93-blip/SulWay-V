@@ -16,7 +16,6 @@
  .bento.gr-bento{grid-template-columns:repeat(12,minmax(0,1fr));grid-template-areas:"a a a a a a a a b b b b" "c c c c d d d d b b b b";align-items:start}
  .gr-bento>.tile.gr-a{grid-area:a}.gr-bento>.tile.gr-b{grid-area:b;grid-row:span 2;align-self:stretch;contain:size;min-height:0;overflow:hidden}
  .gr-b .gr-sl{flex:1;min-height:0;overflow:auto;margin-right:-8px;padding-right:8px;padding-bottom:var(--s5);-webkit-mask-image:linear-gradient(#000 calc(100% - 36px),transparent);mask-image:linear-gradient(#000 calc(100% - 36px),transparent)}
- .gr-bento>.tile.gr-d{align-self:start}
  .gr-bento>.tile.gr-c3{grid-area:c;align-self:stretch}.gr-bento>.tile.gr-d{grid-area:d;align-self:stretch}
  .gr-bento>.tile{padding:var(--s5)}
 }
