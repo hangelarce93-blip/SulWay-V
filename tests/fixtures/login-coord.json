@@ -1,0 +1,11 @@
+{
+  "ok": true,
+  "nombre": "Lucas",
+  "msg": "Lucas",
+  "rol": "coord",
+  "com": {
+    "tipo": "pct",
+    "valor": 10
+  },
+  "grupo": "CST 15/12"
+}

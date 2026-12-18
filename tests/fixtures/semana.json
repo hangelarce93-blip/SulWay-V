@@ -1,0 +1,174 @@
+{
+ "ok": true,
+ "lista": [
+  {
+   "a": "Mariscal",
+   "f": "+1",
+   "h": "08:00",
+   "g": "Mundo Andino",
+   "pax": 28,
+   "A": 22,
+   "N": 4,
+   "S": 2,
+   "min": 20,
+   "por": [
+    {
+     "n": "Lucas Ferreyra",
+     "pax": 15
+    },
+    {
+     "n": "Valentina Ríos",
+     "pax": 13
+    }
+   ]
+  },
+  {
+   "a": "Cristo Luz",
+   "f": "+1",
+   "h": "19:00",
+   "g": "Mundo Andino",
+   "pax": 22,
+   "A": 18,
+   "N": 3,
+   "S": 1,
+   "min": 0,
+   "por": [
+    {
+     "n": "Lucas Ferreyra",
+     "pax": 12
+    },
+    {
+     "n": "Valentina Ríos",
+     "pax": 10
+    }
+   ]
+  },
+  {
+   "a": "Bombinhas en barco",
+   "f": "+2",
+   "h": "07:15",
+   "g": "Mundo Andino",
+   "pax": 11,
+   "A": 9,
+   "N": 2,
+   "S": 0,
+   "min": 20,
+   "por": [
+    {
+     "n": "Lucas Ferreyra",
+     "pax": 6
+    },
+    {
+     "n": "Valentina Ríos",
+     "pax": 5
+    }
+   ]
+  },
+  {
+   "a": "Interpraias",
+   "f": "+3",
+   "h": "10:00",
+   "g": "Sol Brasil Viajes",
+   "pax": 16,
+   "A": 13,
+   "N": 2,
+   "S": 1,
+   "min": 12,
+   "por": [
+    {
+     "n": "Camila Duarte",
+     "pax": 11
+    },
+    {
+     "n": "Mateo Benítez",
+     "pax": 5
+    }
+   ]
+  },
+  {
+   "a": "Teleférico Unipraias",
+   "f": "+4",
+   "h": "14:00",
+   "g": "Sol Brasil Viajes",
+   "pax": 16,
+   "A": 12,
+   "N": 3,
+   "S": 1,
+   "min": 0,
+   "por": [
+    {
+     "n": "Camila Duarte",
+     "pax": 9
+    },
+    {
+     "n": "Mateo Benítez",
+     "pax": 7
+    }
+   ]
+  },
+  {
+   "a": "Outlet",
+   "f": "+5",
+   "h": "09:30",
+   "g": "Patagonia Tours",
+   "pax": 8,
+   "A": 8,
+   "N": 0,
+   "S": 0,
+   "min": 6,
+   "por": [
+    {
+     "n": "Joaquín Sosa",
+     "pax": 8
+    }
+   ]
+  },
+  {
+   "a": "Beto Carrero",
+   "f": "+5",
+   "h": "08:00",
+   "g": "Sol Brasil Viajes",
+   "pax": 11,
+   "A": 9,
+   "N": 2,
+   "S": 0,
+   "min": 10,
+   "por": [
+    {
+     "n": "Camila Duarte",
+     "pax": 5
+    },
+    {
+     "n": "Mateo Benítez",
+     "pax": 6
+    }
+   ]
+  },
+  {
+   "a": "Mariscal",
+   "f": "+6",
+   "h": "08:00",
+   "g": "Patagonia Tours",
+   "pax": 10,
+   "A": 9,
+   "N": 1,
+   "S": 0,
+   "min": 10,
+   "por": [
+    {
+     "n": "Joaquín Sosa",
+     "pax": 10
+    }
+   ]
+  }
+ ],
+ "texto": "*Excursiones de la semana* — SulWay\n\nMundo Andino\n• Mariscal: 28 pax (mín. 20) ✅\n• Bombinhas en barco: 11 pax (mín. 20) ⚠️ faltan 9\n\nSol Brasil Viajes\n• Interpraias: 16 pax (mín. 12) ✅\n\nPatagonia Tours\n• Outlet: 8 pax (mín. 6) ✅",
+ "aviso": {
+  "activo": true,
+  "tieneClave": true,
+  "ult": {
+   "t": 1797455439474,
+   "ok": true
+  }
+ }
+}

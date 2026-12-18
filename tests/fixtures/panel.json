@@ -1,0 +1,734 @@
+{
+ "*": {
+  "ok": true,
+  "grupo": "*",
+  "grupos": [
+   "Mundo Andino",
+   "Sol Brasil Viajes",
+   "Patagonia Tours"
+  ],
+  "kpis": {
+   "n": 35,
+   "vendido": 21290,
+   "cobrado": 17032,
+   "pend": 4258,
+   "com": 2129,
+   "pax": 101,
+   "exc": 78
+  },
+  "coord": [
+   {
+    "n": "Lucas Ferreyra",
+    "vendido": 5840,
+    "cobrado": 4672,
+    "pend": 1168,
+    "ventas": 9,
+    "com": 584,
+    "comTxt": "10%",
+    "exN": 20,
+    "ex": [
+     {
+      "n": "Mariscal",
+      "c": 14
+     },
+     {
+      "n": "Bombinhas en barco",
+      "c": 6
+     }
+    ],
+    "tkN": 15,
+    "tk": [
+     {
+      "n": "Cristo Luz",
+      "c": 12
+     },
+     {
+      "n": "Oceanic Aquarium",
+      "c": 3
+     }
+    ],
+    "tkMonto": 1379.7
+   },
+   {
+    "n": "Valentina Ríos",
+    "vendido": 4120,
+    "cobrado": 3296,
+    "pend": 824,
+    "ventas": 7,
+    "com": 412,
+    "comTxt": "10%",
+    "exN": 17,
+    "ex": [
+     {
+      "n": "Mariscal",
+      "c": 12
+     },
+     {
+      "n": "Interpraias",
+      "c": 5
+     }
+    ],
+    "tkN": 12,
+    "tk": [
+     {
+      "n": "Cristo Luz",
+      "c": 10
+     },
+     {
+      "n": "Rueda Gigante",
+      "c": 2
+     }
+    ],
+    "tkMonto": 1024
+   },
+   {
+    "n": "Camila Duarte",
+    "vendido": 4980,
+    "cobrado": 3984,
+    "pend": 996,
+    "ventas": 8,
+    "com": 498,
+    "comTxt": "10%",
+    "exN": 16,
+    "ex": [
+     {
+      "n": "Interpraias",
+      "c": 11
+     },
+     {
+      "n": "Beto Carrero",
+      "c": 5
+     }
+    ],
+    "tkN": 13,
+    "tk": [
+     {
+      "n": "Teleférico Unipraias",
+      "c": 9
+     },
+     {
+      "n": "Oceanic Aquarium",
+      "c": 4
+     }
+    ],
+    "tkMonto": 1119.6
+   },
+   {
+    "n": "Mateo Benítez",
+    "vendido": 3460,
+    "cobrado": 2768,
+    "pend": 692,
+    "ventas": 6,
+    "com": 346,
+    "comTxt": "10%",
+    "exN": 11,
+    "ex": [
+     {
+      "n": "Interpraias",
+      "c": 5
+     },
+     {
+      "n": "Beto Carrero",
+      "c": 6
+     }
+    ],
+    "tkN": 12,
+    "tk": [
+     {
+      "n": "Teleférico Unipraias",
+      "c": 7
+     },
+     {
+      "n": "Rueda Gigante",
+      "c": 3
+     },
+     {
+      "n": "Barco Pirata Laranjeiras",
+      "c": 2
+     }
+    ],
+    "tkMonto": 916
+   },
+   {
+    "n": "Joaquín Sosa",
+    "vendido": 2890,
+    "cobrado": 2312,
+    "pend": 578,
+    "ventas": 5,
+    "com": 289,
+    "comTxt": "10%",
+    "exN": 14,
+    "ex": [
+     {
+      "n": "Outlet",
+      "c": 8
+     },
+     {
+      "n": "Mariscal",
+      "c": 6
+     }
+    ],
+    "tkN": 8,
+    "tk": [
+     {
+      "n": "Oceanic Aquarium",
+      "c": 5
+     },
+     {
+      "n": "Barco Pirata Laranjeiras",
+      "c": 3
+     }
+    ],
+    "tkMonto": 754.5
+   }
+  ],
+  "top": [
+   {
+    "n": "Mariscal",
+    "cant": 32,
+    "monto": 3840
+   },
+   {
+    "n": "Cristo Luz",
+    "cant": 22,
+    "monto": 1980
+   },
+   {
+    "n": "Interpraias",
+    "cant": 21,
+    "monto": 2520
+   },
+   {
+    "n": "Teleférico Unipraias",
+    "cant": 16,
+    "monto": 1280
+   },
+   {
+    "n": "Oceanic Aquarium",
+    "cant": 12,
+    "monto": 1199
+   },
+   {
+    "n": "Beto Carrero",
+    "cant": 11,
+    "monto": 1320
+   }
+  ],
+  "tickets": [
+   {
+    "n": "Cristo Luz",
+    "cant": 22,
+    "monto": 1980
+   },
+   {
+    "n": "Oceanic Aquarium",
+    "cant": 12,
+    "monto": 1199
+   },
+   {
+    "n": "Rueda Gigante",
+    "cant": 5,
+    "monto": 310
+   },
+   {
+    "n": "Teleférico Unipraias",
+    "cant": 16,
+    "monto": 1280
+   },
+   {
+    "n": "Barco Pirata Laranjeiras",
+    "cant": 5,
+    "monto": 425
+   }
+  ],
+  "ciclos": [
+   {
+    "vendedor": "Lucas Ferreyra",
+    "ini": 1796339439473,
+    "fin": 1796944239473,
+    "vendido": 6120,
+    "pend": 0,
+    "com": 612,
+    "comTxt": "10%",
+    "neta": 612
+   },
+   {
+    "vendedor": "Camila Duarte",
+    "ini": 1796339439473,
+    "fin": 1797030639473,
+    "vendido": 5240,
+    "pend": 310,
+    "com": 524,
+    "comTxt": "10%",
+    "neta": 214
+   },
+   {
+    "vendedor": "Joaquín Sosa",
+    "ini": 1795734639473,
+    "fin": 1796425839473,
+    "vendido": 2210,
+    "pend": 420,
+    "com": 221,
+    "comTxt": "10%",
+    "neta": -199
+   }
+  ]
+ },
+ "Mundo Andino": {
+  "ok": true,
+  "grupo": "Mundo Andino",
+  "grupos": [
+   "Mundo Andino",
+   "Sol Brasil Viajes",
+   "Patagonia Tours"
+  ],
+  "kpis": {
+   "n": 16,
+   "vendido": 9960,
+   "cobrado": 7968,
+   "pend": 1992,
+   "com": 996,
+   "pax": 47,
+   "exc": 37
+  },
+  "coord": [
+   {
+    "n": "Lucas Ferreyra",
+    "vendido": 5840,
+    "cobrado": 4672,
+    "pend": 1168,
+    "ventas": 9,
+    "com": 584,
+    "comTxt": "10%",
+    "exN": 20,
+    "ex": [
+     {
+      "n": "Mariscal",
+      "c": 14
+     },
+     {
+      "n": "Bombinhas en barco",
+      "c": 6
+     }
+    ],
+    "tkN": 15,
+    "tk": [
+     {
+      "n": "Cristo Luz",
+      "c": 12
+     },
+     {
+      "n": "Oceanic Aquarium",
+      "c": 3
+     }
+    ],
+    "tkMonto": 1379.7
+   },
+   {
+    "n": "Valentina Ríos",
+    "vendido": 4120,
+    "cobrado": 3296,
+    "pend": 824,
+    "ventas": 7,
+    "com": 412,
+    "comTxt": "10%",
+    "exN": 17,
+    "ex": [
+     {
+      "n": "Mariscal",
+      "c": 12
+     },
+     {
+      "n": "Interpraias",
+      "c": 5
+     }
+    ],
+    "tkN": 12,
+    "tk": [
+     {
+      "n": "Cristo Luz",
+      "c": 10
+     },
+     {
+      "n": "Rueda Gigante",
+      "c": 2
+     }
+    ],
+    "tkMonto": 1024
+   }
+  ],
+  "top": [
+   {
+    "n": "Mariscal",
+    "cant": 26,
+    "monto": 3120
+   },
+   {
+    "n": "Cristo Luz",
+    "cant": 22,
+    "monto": 1980
+   },
+   {
+    "n": "Bombinhas en barco",
+    "cant": 6,
+    "monto": 720
+   },
+   {
+    "n": "Interpraias",
+    "cant": 5,
+    "monto": 600
+   },
+   {
+    "n": "Oceanic Aquarium",
+    "cant": 3,
+    "monto": 300
+   },
+   {
+    "n": "Rueda Gigante",
+    "cant": 2,
+    "monto": 124
+   }
+  ],
+  "tickets": [
+   {
+    "n": "Cristo Luz",
+    "cant": 22,
+    "monto": 1980
+   },
+   {
+    "n": "Oceanic Aquarium",
+    "cant": 3,
+    "monto": 300
+   },
+   {
+    "n": "Rueda Gigante",
+    "cant": 2,
+    "monto": 124
+   }
+  ],
+  "ciclos": [
+   {
+    "vendedor": "Lucas Ferreyra",
+    "ini": 1796339439473,
+    "fin": 1796944239473,
+    "vendido": 6120,
+    "pend": 0,
+    "com": 612,
+    "comTxt": "10%",
+    "neta": 612
+   },
+   {
+    "vendedor": "Camila Duarte",
+    "ini": 1796339439473,
+    "fin": 1797030639473,
+    "vendido": 5240,
+    "pend": 310,
+    "com": 524,
+    "comTxt": "10%",
+    "neta": 214
+   },
+   {
+    "vendedor": "Joaquín Sosa",
+    "ini": 1795734639473,
+    "fin": 1796425839473,
+    "vendido": 2210,
+    "pend": 420,
+    "com": 221,
+    "comTxt": "10%",
+    "neta": -199
+   }
+  ]
+ },
+ "Sol Brasil Viajes": {
+  "ok": true,
+  "grupo": "Sol Brasil Viajes",
+  "grupos": [
+   "Mundo Andino",
+   "Sol Brasil Viajes",
+   "Patagonia Tours"
+  ],
+  "kpis": {
+   "n": 14,
+   "vendido": 8440,
+   "cobrado": 6752,
+   "pend": 1688,
+   "com": 844,
+   "pax": 38,
+   "exc": 27
+  },
+  "coord": [
+   {
+    "n": "Camila Duarte",
+    "vendido": 4980,
+    "cobrado": 3984,
+    "pend": 996,
+    "ventas": 8,
+    "com": 498,
+    "comTxt": "10%",
+    "exN": 16,
+    "ex": [
+     {
+      "n": "Interpraias",
+      "c": 11
+     },
+     {
+      "n": "Beto Carrero",
+      "c": 5
+     }
+    ],
+    "tkN": 13,
+    "tk": [
+     {
+      "n": "Teleférico Unipraias",
+      "c": 9
+     },
+     {
+      "n": "Oceanic Aquarium",
+      "c": 4
+     }
+    ],
+    "tkMonto": 1119.6
+   },
+   {
+    "n": "Mateo Benítez",
+    "vendido": 3460,
+    "cobrado": 2768,
+    "pend": 692,
+    "ventas": 6,
+    "com": 346,
+    "comTxt": "10%",
+    "exN": 11,
+    "ex": [
+     {
+      "n": "Interpraias",
+      "c": 5
+     },
+     {
+      "n": "Beto Carrero",
+      "c": 6
+     }
+    ],
+    "tkN": 12,
+    "tk": [
+     {
+      "n": "Teleférico Unipraias",
+      "c": 7
+     },
+     {
+      "n": "Rueda Gigante",
+      "c": 3
+     },
+     {
+      "n": "Barco Pirata Laranjeiras",
+      "c": 2
+     }
+    ],
+    "tkMonto": 916
+   }
+  ],
+  "top": [
+   {
+    "n": "Teleférico Unipraias",
+    "cant": 16,
+    "monto": 1280
+   },
+   {
+    "n": "Interpraias",
+    "cant": 16,
+    "monto": 1920
+   },
+   {
+    "n": "Beto Carrero",
+    "cant": 11,
+    "monto": 1320
+   },
+   {
+    "n": "Oceanic Aquarium",
+    "cant": 4,
+    "monto": 400
+   },
+   {
+    "n": "Rueda Gigante",
+    "cant": 3,
+    "monto": 186
+   },
+   {
+    "n": "Barco Pirata Laranjeiras",
+    "cant": 2,
+    "monto": 170
+   }
+  ],
+  "tickets": [
+   {
+    "n": "Teleférico Unipraias",
+    "cant": 16,
+    "monto": 1280
+   },
+   {
+    "n": "Oceanic Aquarium",
+    "cant": 4,
+    "monto": 400
+   },
+   {
+    "n": "Rueda Gigante",
+    "cant": 3,
+    "monto": 186
+   },
+   {
+    "n": "Barco Pirata Laranjeiras",
+    "cant": 2,
+    "monto": 170
+   }
+  ],
+  "ciclos": [
+   {
+    "vendedor": "Lucas Ferreyra",
+    "ini": 1796339439473,
+    "fin": 1796944239473,
+    "vendido": 6120,
+    "pend": 0,
+    "com": 612,
+    "comTxt": "10%",
+    "neta": 612
+   },
+   {
+    "vendedor": "Camila Duarte",
+    "ini": 1796339439473,
+    "fin": 1797030639473,
+    "vendido": 5240,
+    "pend": 310,
+    "com": 524,
+    "comTxt": "10%",
+    "neta": 214
+   },
+   {
+    "vendedor": "Joaquín Sosa",
+    "ini": 1795734639473,
+    "fin": 1796425839473,
+    "vendido": 2210,
+    "pend": 420,
+    "com": 221,
+    "comTxt": "10%",
+    "neta": -199
+   }
+  ]
+ },
+ "Patagonia Tours": {
+  "ok": true,
+  "grupo": "Patagonia Tours",
+  "grupos": [
+   "Mundo Andino",
+   "Sol Brasil Viajes",
+   "Patagonia Tours"
+  ],
+  "kpis": {
+   "n": 5,
+   "vendido": 2890,
+   "cobrado": 2312,
+   "pend": 578,
+   "com": 289,
+   "pax": 16,
+   "exc": 14
+  },
+  "coord": [
+   {
+    "n": "Joaquín Sosa",
+    "vendido": 2890,
+    "cobrado": 2312,
+    "pend": 578,
+    "ventas": 5,
+    "com": 289,
+    "comTxt": "10%",
+    "exN": 14,
+    "ex": [
+     {
+      "n": "Outlet",
+      "c": 8
+     },
+     {
+      "n": "Mariscal",
+      "c": 6
+     }
+    ],
+    "tkN": 8,
+    "tk": [
+     {
+      "n": "Oceanic Aquarium",
+      "c": 5
+     },
+     {
+      "n": "Barco Pirata Laranjeiras",
+      "c": 3
+     }
+    ],
+    "tkMonto": 754.5
+   }
+  ],
+  "top": [
+   {
+    "n": "Outlet",
+    "cant": 8,
+    "monto": 960
+   },
+   {
+    "n": "Mariscal",
+    "cant": 6,
+    "monto": 720
+   },
+   {
+    "n": "Oceanic Aquarium",
+    "cant": 5,
+    "monto": 500
+   },
+   {
+    "n": "Barco Pirata Laranjeiras",
+    "cant": 3,
+    "monto": 255
+   }
+  ],
+  "tickets": [
+   {
+    "n": "Oceanic Aquarium",
+    "cant": 5,
+    "monto": 500
+   },
+   {
+    "n": "Barco Pirata Laranjeiras",
+    "cant": 3,
+    "monto": 255
+   }
+  ],
+  "ciclos": [
+   {
+    "vendedor": "Lucas Ferreyra",
+    "ini": 1796339439473,
+    "fin": 1796944239473,
+    "vendido": 6120,
+    "pend": 0,
+    "com": 612,
+    "comTxt": "10%",
+    "neta": 612
+   },
+   {
+    "vendedor": "Camila Duarte",
+    "ini": 1796339439473,
+    "fin": 1797030639473,
+    "vendido": 5240,
+    "pend": 310,
+    "com": 524,
+    "comTxt": "10%",
+    "neta": 214
+   },
+   {
+    "vendedor": "Joaquín Sosa",
+    "ini": 1795734639473,
+    "fin": 1796425839473,
+    "vendido": 2210,
+    "pend": 420,
+    "com": 221,
+    "comTxt": "10%",
+    "neta": -199
+   }
+  ]
+ }
+}

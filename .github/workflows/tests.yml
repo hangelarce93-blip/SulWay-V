@@ -1,0 +1,16 @@
+name: Pruebas
+
+on:
+  push:
+  pull_request:
+
+jobs:
+  unitarias:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+      # incluye tests/unit/sw.test.mjs: falla si se cambió nueva/ sin correr node scripts/sw-stamp.mjs
+      - run: node --test 'tests/unit/*.test.mjs'
