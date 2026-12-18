@@ -2,7 +2,7 @@
 import { ld, sv } from "../core/store.js";
 import { hoyISO } from "../core/fmt.js";
 
-export const INTRO_MS = 900;
+const INTRO_MS = 900;
 
 export function play(now = Date.now()) {
   const hoy = hoyISO(now);

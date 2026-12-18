@@ -91,4 +91,3 @@ function render(el) {
 }
 
 export const view = { render, refresh: () => {}, roles: ["gerencia"] };
-export { render };

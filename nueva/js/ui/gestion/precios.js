@@ -4,7 +4,7 @@ import { esc, toast, info } from "../dom.js";
 import { fmt, hoyISO, masDias, nrm } from "../../core/fmt.js";
 import { S, I, gsheet, gAut, authDe, gPost, clone, ddmm } from "./base.js";
 
-export const SUBS = [["lista", "Precios", ""], ["esp", "Especiales", ""], ["com", "Comisiones", " por atractivo"]];
+const SUBS = [["lista", "Precios", ""], ["esp", "Especiales", ""], ["com", "Comisiones", " por atractivo"]];
 
 export function html() {
   const sub = S.sub;

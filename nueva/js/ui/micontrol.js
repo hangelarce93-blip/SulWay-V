@@ -350,4 +350,3 @@ function render(el) {
 
 /* un sync o un cambio de la cola repinta conservando el scroll */
 export const view = { render, refresh: () => { if (viva()) repintar(); }, cola: colaCambio, roles: ["coord", "demo"] };
-export { render };

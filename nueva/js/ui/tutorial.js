@@ -15,7 +15,7 @@ const GER = [
   ["Gestión", "Coordinadores, grupos y cronogramas, y precios."],
 ];
 const slug = nombre => userKey(nombre).slice(4, -1);
-export const clave = nombre => "sw9_tuto_" + slug(nombre);
+const clave = nombre => "sw9_tuto_" + slug(nombre);
 
 export function show(ses, { force } = {}) {
   if (!ses) return null;

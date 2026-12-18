@@ -19,7 +19,7 @@ const IC = {
 
 const K = () => userKey(state.ses.nombre);
 const yo = () => state.ses.nombre;
-let mode = "mios", sdet = null, pastOpen = false, sOff = false, SALC = null, pres = {}, page = null, loaded = false;
+let mode = "mios", sdet = null, pastOpen = false, sOff = false, SALC = null, pres = {}, page = null;
 const shora = mensajes.shora;
 
 function todas() {
@@ -283,10 +283,8 @@ function onClick(e) {
 }
 
 function render(el) {
-  const ses = state.ses;
   pres = ld(K() + "pres", {});
   SALC = ld(K() + "salc", null);
-  if (!loaded) { sOff = false; loaded = true; }
   el.innerHTML = '<div class="sl-page"></div>';
   page = el.firstChild;
   page.onclick = onClick;
@@ -298,7 +296,5 @@ function render(el) {
   cargar();
 }
 
-export function detalle(k) { sdet = k; if (viva()) { pintar(false); scrollTo(0, 0); } }
 /* un sync no debe pisar lo que se está tocando: repinta conservando el scroll */
 export const view = { render, refresh: () => { if (viva()) repintar(); }, roles: ["coord", "demo"] };
-export { render };

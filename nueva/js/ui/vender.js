@@ -16,7 +16,6 @@ const IC = {
   clock: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
   star: svg('<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>'),
   minus: svg('<path d="M5 12h14"/>'),
-  user: svg('<circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/>'),
   sun: svg('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>'),
 };
 
@@ -456,4 +455,3 @@ function refrescar() {
 function leave() { if (F && (F.editId || F.extraDe)) F = nuevo(); return true; }
 export const view = { render, refresh: refrescar, leave, roles: ["coord", "demo"] };
 /* para pruebas */
-export const _estado = () => F;

@@ -20,7 +20,7 @@ function valores(x, g) {
   return { nombre: primer(x.nombre), actividad: g.a, dia: flarga(g.f), hora: hrDe(g) || "(horario)", hotel: x.hotel || "el hotel", hab: x.hab || "", coordinador: yo() };
 }
 /* Primer contacto: presentación + itinerario de la semana + pago */
-export function itinerario(v) {
+function itinerario(v) {
   const L = [], extra = [], ing = [];
   v.items.forEach(it => {
     if (it.sal && it.sal.length) {
@@ -33,7 +33,7 @@ export function itinerario(v) {
   if (paxDe(v) > 1 || nDe(v) || sDe(v)) out.push("Para " + paxV(v) + ".");
   return out.join("\n");
 }
-export function txtPago(v) {
+function txtPago(v) {
   const m = v.metodo === "Dinero" ? "en efectivo" : v.metodo === "Tarjeta" ? "con tarjeta" : "por Pix", ep = estadoPago(v), pag = pagadoDe(v);
   if (ep === "cob") return "Total: " + fmt(v.total) + ", pagado " + m + ".";
   if (ep === "par") return "Total: " + fmt(v.total) + ". Pagaste " + fmt(pag) + " " + m + "; quedan " + fmt(r2(v.total - pag)) + ".";

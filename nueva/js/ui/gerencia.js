@@ -12,7 +12,6 @@ export const IC = {
   wifi: svg('<path d="M3 9a14 14 0 0118 0M6 12.5a9.5 9.5 0 0112 0M9.3 16a5 5 0 015.4 0M12 19.5v.01"/><path d="M4 4l16 16"/>'),
 };
 
-export const sesionViva = () => state.ses && state.ses.rol === "gerencia";
 /* pedido de gerencia: devuelve {r} con la respuesta ok, {error} con el motivo, o {offline:true} si no hay red */
 export async function pedir(body) {
   const ses = state.ses;

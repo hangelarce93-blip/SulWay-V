@@ -13,18 +13,3 @@ export function userKey(nombre) {
   return "sw7_" + String(nombre).toLowerCase().normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_") + "_";
 }
-
-export function loadUser(K, storage = def()) {
-  return {
-    ventas: ld(K + "ventas", [], storage),
-    ciclos: ld(K + "ciclos", [], storage),
-    q: ld(K + "q", [], storage),
-    pres: ld(K + "pres", {}, storage),
-    msgs: ld(K + "msgs", {}, storage),
-    salc: ld(K + "salc", null, storage),
-  };
-}
-
-export function saveUser(K, part, storage = def()) {
-  Object.keys(part || {}).forEach(k => sv(K + k, part[k], storage));
-}

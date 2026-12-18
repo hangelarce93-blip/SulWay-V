@@ -49,7 +49,6 @@ export function salir() {
   sv("sw7_sesion", null);
   location.reload();
 }
-state.salir = salir;
 registerView("venta", vender.view);
 registerView("salidas", salidas.view);
 registerView("micontrol", micontrol.view);

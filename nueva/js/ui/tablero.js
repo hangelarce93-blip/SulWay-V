@@ -45,7 +45,6 @@ async function cargar() {
   cargando = false;
   if (res.d) { data = res.d; offline = false; cache.set(CK, data); }
   else { offline = !!res.offline; if (!data) data = cache.get(CK, null); if (!data) { pintarVacio(res.offline); return; } }
-  if (!res.d && !res.offline) offline = false;
   pintar();
 }
 
@@ -68,9 +67,8 @@ const sk = n => '<div class="gr-sk" aria-hidden="true">' + Array.from({ length: 
 
 function tile1() {
   const gs = data.order.map(g => [g, data.groups[g]]);
-  const riesgoT = lista().filter(bajo).length;
   const tv = gs.reduce((s, [, r]) => s + (r.kpis ? +r.kpis.vendido || 0 : 0), 0), tp = gs.reduce((s, [, r]) => s + (r.kpis && r.kpis.pax != null ? +r.kpis.pax : 0), 0), tt = gs.reduce((s, [, r]) => s + tkDe(r), 0);
-  const L = lista();
+  const L = lista(), riesgoT = L.filter(bajo).length;
   let h = head(IC.users, "Grupos en curso", "gr_grupos", pl(gs.length, "grupo", "grupos") + " en destino");
   h += '<div class="gr-fig"><div><b>' + fmt(tv) + "</b><small>Vendido esta semana</small></div><div><b>" + num(tp) + "</b><small>Pasajeros</small></div><div><b>" + num(tt) + "</b><small>Tickets</small></div><div class=\"gr-rk" + (riesgoT ? " warn" : "") + "\"><b>" + riesgoT + "</b><small>Salidas en riesgo</small></div></div>";
   if (!gs.length) return h + vacio("Todavía no hay grupos con ventas.");
@@ -212,4 +210,3 @@ function render(el) {
 }
 
 export const view = { render, refresh: () => {}, roles: ["gerencia"] };
-export { render };
