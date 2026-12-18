@@ -5,7 +5,7 @@ import { go } from "../app.js";
 import { esc, info, stagger } from "./dom.js";
 import { fmt, hora, dia, fcorta, paxTxt } from "../core/fmt.js";
 import { esGrupal } from "../core/salidas.js";
-import { IC, pedir, cache, pl, num } from "./gerencia.js";
+import { IC, pedir, cache, pl, num, queVendio } from "./gerencia.js";
 
 const CK = "sw9_tablero";
 const GEN = "General";
@@ -87,14 +87,9 @@ function tile1() {
       '<span class="gr-c gr-cp"><b>' + num(r.kpis && r.kpis.pax) + "</b><small>Pax</small></span>" +
       '<span class="gr-c gr-ct"><b>' + num(tkDe(r)) + "</b><small>Tickets</small></span>" +
       '<span class="gr-chev">' + IC.chev + "</span></button>" +
-      '<div class="gr-gd" id="gr-d' + i + '"' + (op ? "" : " hidden") + "><h3>Qué vendió cada uno</h3>" + detalle(r) + "</div></div>";
+      '<div class="gr-gd" id="gr-d' + i + '"' + (op ? "" : " hidden") + "><h3>Qué vendió cada uno</h3>" + ((r.coord || []).length ? queVendio(r) : vacio("Sin ventas todavía.")) + "</div></div>";
   });
   return h + "</div>";
-}
-function detalle(r) {
-  if (!(r.coord || []).length) return vacio("Sin ventas todavía.");
-  const lst = L => L && L.length ? L.map(e => esc(e.n) + " ×" + e.c).join(" · ") : "—";
-  return r.coord.map(x => '<div class="gr-cd"><div class="gr-cdh"><b>' + esc(x.n) + "</b><span>" + fmt(x.vendido) + '</span></div><p><span class="gr-k">Excursiones ' + num(x.exN) + "</span> " + lst(x.ex) + '</p><p><span class="gr-k">Tickets ' + num(x.tkN) + "</span> " + lst(x.tk) + "</p></div>").join("");
 }
 
 const MV = g => '<button type="button" class="btn sm gr-mv" data-mv="' + esc(g) + '">Mover fecha</button>';

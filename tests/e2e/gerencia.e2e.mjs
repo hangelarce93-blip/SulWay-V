@@ -190,3 +190,17 @@ test("en PC la navegación va en el encabezado y no tapa tarjetas", async () => 
     assert.ok((await page.locator('.nav').boundingBox()).y < 10);
   } finally { await close(); }
 });
+
+test("historial: qué vendió cada uno en el período (como renderPanel de v8.3)", async () => {
+  const {page, close} = await abrir();
+  try {
+    await page.click('[data-go="historial"]');
+    await page.waitForSelector('.gr-hist .gr-hk');
+    await page.click('.gr-hist [data-pg="Mundo Andino"]');
+    await page.waitForFunction(() => /Lucas Ferreyra/.test((document.querySelector(".gr-hist .gr-qv") || {}).textContent || ""));
+    const t = await page.locator(".gr-hist .gr-qv").textContent();
+    assert.match(t, /Excursiones 20\s*Mariscal ×14 · Bombinhas en barco ×6/);
+    assert.match(t, /Tickets 15\s*Cristo Luz ×12 · Oceanic Aquarium ×3/);
+    assert.match(await page.locator(".gr-hist").textContent(), /Cada pasajero en cada actividad cuenta 1/);
+  } finally { await close(); }
+});

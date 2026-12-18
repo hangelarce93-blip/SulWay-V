@@ -2,6 +2,8 @@
 import { state } from "../app.js";
 import { post } from "../core/api.js";
 import { ld, sv } from "../core/store.js";
+import { esc } from "./dom.js";
+import { fmt } from "../core/fmt.js";
 
 const svg = d => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + "</svg>";
 export const IC = {
@@ -33,3 +35,8 @@ export async function pedir(body) {
 export const cache = { get: (k, d) => ld(k, d), set: (k, v) => sv(k, v) };
 export const pl = (n, s, p) => n + " " + (n === 1 ? s : p);
 export const num = n => String(Math.round(+n || 0));
+/* qué vendió cada coordinador: excursiones y tickets (port de "Qué vendió cada uno" de renderPanel); lo usan Tablero e Historial */
+export function queVendio(r) {
+  const lst = L => L && L.length ? L.map(e => esc(e.n) + " ×" + e.c).join(" · ") : "—";
+  return (r.coord || []).map(x => '<div class="gr-cd"><div class="gr-cdh"><b>' + esc(x.n) + "</b><span>" + fmt(x.vendido) + '</span></div><p><span class="gr-k">Excursiones ' + num(x.exN) + "</span> " + lst(x.ex) + '</p><p><span class="gr-k">Tickets ' + num(x.tkN) + "</span> " + lst(x.tk) + "</p></div>").join("");
+}

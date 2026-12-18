@@ -2,7 +2,7 @@
    Sin "Sin cobrar" ni comparación con la semana anterior. */
 import { esc, info, stagger } from "./dom.js";
 import { fmt, dm, hora } from "../core/fmt.js";
-import { IC, pedir, cache, pl, num } from "./gerencia.js";
+import { IC, pedir, cache, pl, num, queVendio } from "./gerencia.js";
 
 const CK = "sw9_hist";
 const PER = [[7, "7 días"], [30, "30 días"], [0, "Todo"]];
@@ -30,6 +30,7 @@ function cuerpo(r) {
     '<div class="tile gr-hkk"><small>Comisiones</small><b>' + fmt(k.com || 0) + "</b></div></div>";
   h += '<div class="gr-hg"><section class="tile gr-hc"><h2>Por coordinador</h2>' + (C.length ? bars(C, "vendido", x => fmt(x.vendido), x => x.n, x => pl(x.ventas, "venta", "ventas") + " · comisión " + esc(x.comTxt || "") + ": " + fmt(x.com)) : vacio) + "</section>";
   h += '<section class="tile gr-hc"><h2>Atracciones más vendidas</h2>' + ((r.top || []).length ? bars(r.top, "cant", x => x.cant + " pax", x => x.n, x => fmt(x.monto)) : vacio) + "</section>";
+  h += '<section class="tile gr-hc gr-hw"><h2>Qué vendió cada uno</h2>' + ((r.coord || []).length ? '<div class="gr-qv">' + queVendio(r) + '</div><small class="gr-mut">Cada pasajero en cada actividad cuenta 1.</small>' : vacio) + "</section>";
   h += '<section class="tile gr-hc gr-hw"><h2>Cierres de ciclo recientes</h2>' + ((r.ciclos || []).length ? '<div class="gr-ci">' + r.ciclos.map(c =>
     '<div class="gr-cc"><div class="gr-cch"><span>' + esc(c.vendedor) + "</span><b" + (c.neta < 0 ? ' class="neg"' : "") + ">" + (c.neta < 0 ? "Debía " + fmt(-c.neta) : fmt(c.neta)) + "</b></div><small class=\"gr-mut\">" + dm(c.ini) + " – " + dm(c.fin) + " · Vendido " + fmt(c.vendido) + " · Comisión " + esc(c.comTxt || "") + " " + fmt(c.com) + "</small></div>").join("") + "</div>" : '<p class="gr-empty">Todavía no hay ciclos cerrados.</p>') + "</section></div>";
   return h;
