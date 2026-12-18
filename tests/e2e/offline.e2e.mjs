@@ -36,3 +36,24 @@ test('el manifest declara la app instalable', async () => {
     assert.equal(m.theme_color, '#070d0a');
   } finally { await close(); }
 });
+
+test('gerencia funciona sin internet: Tablero, Historial y Gestión salen del service worker', async () => {
+  const fs = await import('node:fs');
+  const rd = n => JSON.parse(fs.readFileSync(new URL('../fixtures/' + n, import.meta.url), 'utf8'));
+  const PANEL = rd('panel.json');
+  const ger = {sw7_sesion: JSON.stringify({codigo: 'G1', nombre: 'Bianca', rol: 'gerencia', com: null, grupo: ''})};
+  const {page, context, close} = await openApp({sw: true, storage: ger, reducedMotion: true, fixtures: {panel: b => PANEL[b.grupo || '*'] || PANEL['*'], semana: rd('semana.json'), gestion: rd('gestion.json')}});
+  try {
+    await page.waitForFunction(() => navigator.serviceWorker.controller, null, {timeout: 20000});
+    await page.waitForSelector('.gr-bento .tile', {timeout: 15000});
+    await context.setOffline(true);
+    await page.reload();
+    await page.waitForSelector('.gr-bento .tile', {timeout: 15000});
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.gr-bento')).display), 'grid');
+    await page.click('[data-go="historial"]');
+    await page.waitForSelector('.gr-hist', {timeout: 15000});
+    await page.click('[data-go="gestion"]');
+    await page.waitForSelector('.gs-page', {timeout: 15000});
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector('.gs-tabs')).position), 'sticky');
+  } finally { await close(); }
+});

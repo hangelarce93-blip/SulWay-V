@@ -371,6 +371,7 @@ test("Escape cierra solo la hoja de arriba", async () => {
 
 test("sin conexión muestra el aviso y Reintentar, y vuelve al reconectar", async () => {
   const app = await openApp({storage: GER, reducedMotion: true, fixtures: fixtures()});
+  await app.page.waitForSelector(".gr-page"); // las pantallas de gerencia ya bajaron (sin SW en la prueba)
   const corta = r => r.abort("internetdisconnected");
   const esUrl = u => u.href.startsWith(URL_SCRIPT);
   await app.context.route(esUrl, corta); // la ruta nueva gana: la red del Apps Script está caída

@@ -126,3 +126,52 @@ test("si la app no arranca, muestra la barra de error para mandarle a Ángel (co
     assert.match(await page.textContent("#errbar"), /^Error al abrir la app: no se pudo cargar js\/app\.js\. Mandale una captura/);
   } finally { await close(); }
 });
+test("el coordinador nunca baja Tablero, Historial ni Gestión (ni su CSS)", async () => {
+  const {page, close} = await openApp({fixtures: {login: {ok: true, nombre: "Lucas", rol: "coord", com: {tipo: "pct", valor: 10}}, sync: {ok: true}}});
+  const pedidos = [];
+  page.on("request", r => pedidos.push(new URL(r.url()).pathname));
+  try {
+    await page.waitForSelector("#codigo");
+    await page.fill("#codigo", "31072002");
+    await page.click("#entrar");
+    await page.waitForSelector(".nav button");
+    await page.evaluate(() => document.querySelectorAll(".tuto").forEach(t => t.remove()));
+    await page.click("[data-go=salidas]");
+    await page.click("[data-go=micontrol]");
+    await page.click("[data-go=venta]");
+    await page.reload();
+    await page.waitForSelector(".nav button");
+    await page.waitForTimeout(500);
+    const ger = /\/(tablero|historial|gerencia)\.(js|css)$|\/gestion(\/|\.css$)/;
+    assert.ok(pedidos.some(p => /\/vender\.js$/.test(p)), "no se registraron pedidos");
+    assert.deepEqual(pedidos.filter(p => ger.test(p)), []);
+  } finally { await close(); }
+});
+test("la gerencia baja sus pantallas y su CSS al entrar", async () => {
+  const {page, close} = await openApp({storage: {sw7_sesion: JSON.stringify({codigo: "G", nombre: "Bianca", rol: "gerencia"})}});
+  try {
+    await page.waitForSelector(".gr-page");
+    const css = await page.evaluate(() => [...document.styleSheets].map(s => (s.href || "").split("/").pop()));
+    assert.ok(css.includes("gerencia.css") && css.includes("gestion.css"), css.join(","));
+    await page.click("[data-go=gestion]");
+    await page.waitForSelector(".gs-page");
+  } finally { await close(); }
+});
+for (const [qué, archivo] of [["el código", "/js/ui/tablero.js"], ["el CSS", "/css/gestion.css"]]) test("si no llega " + qué + " de las pantallas de gerencia, se avisa y Reintentar las abre", async () => {
+  const {page, context, close} = await openApp();
+  const tab = u => u.pathname.endsWith(archivo);
+  try {
+    await page.waitForSelector("#codigo");
+    await context.route(tab, r => r.abort("failed"));
+    await page.evaluate(() => localStorage.setItem("sw7_sesion", JSON.stringify({codigo: "G", nombre: "Bianca", rol: "gerencia"})));
+    await page.evaluate(() => localStorage.setItem("sw9_tuto_bianca", "1"));
+    await page.reload();
+    await page.waitForSelector("#view >> text=No se pudo abrir esta pantalla");
+    assert.equal(await page.locator("#errbar").count(), 0);
+    await context.unroute(tab);
+    await page.click("#view >> text=Reintentar");
+    await page.waitForSelector(".gr-bento");
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector(".gr-bento")).display), "grid");
+    assert.equal(await page.evaluate(() => [...document.styleSheets].filter(s => /gestion\.css$/.test(s.href || "")).length), 1);
+  } finally { await close(); }
+});

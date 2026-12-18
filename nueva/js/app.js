@@ -10,9 +10,6 @@ import * as intro from "./ui/intro.js";
 import * as vender from "./ui/vender.js";
 import * as salidas from "./ui/salidas.js";
 import * as micontrol from "./ui/micontrol.js";
-import * as tablero from "./ui/tablero.js";
-import * as historial from "./ui/historial.js";
-import * as gestion from "./ui/gestion/index.js";
 
 export const state = { ses: null, COM: null, P: null, CRO: [], HOT: [], ventas: [], ciclos: [], queue: null };
 
@@ -57,9 +54,26 @@ state.salir = salir;
 registerView("venta", vender.view);
 registerView("salidas", salidas.view);
 registerView("micontrol", micontrol.view);
-registerView("tablero", tablero.view);
-registerView("historial", historial.view);
-registerView("gestion", gestion.view);
+
+/* Las pantallas de gerencia (Tablero, Historial, Gestión) y su CSS se bajan solo para la gerencia: el coordinador
+   no las pide nunca. Siguen en el precache del service worker, así que también abren sin internet. */
+const GER_VISTAS = ["tablero", "historial", "gestion"], GER_CSS = ["css/gerencia.css", "css/gestion.css"];
+let gerencia = null, pend = null;
+const css = href => new Promise((ok, no) => {
+  if (document.querySelector('link[href="' + href + '"]')) { ok(); return; }
+  const l = document.createElement("link");
+  l.rel = "stylesheet"; l.href = href; l.onload = () => ok();
+  l.onerror = () => { l.remove(); no(new Error("no llegó " + href)); }; // Reintentar lo vuelve a pedir
+  document.head.appendChild(l);
+});
+function cargarGerencia() {
+  if (!gerencia) {
+    gerencia = Promise.all([import("./ui/tablero.js"), import("./ui/historial.js"), import("./ui/gestion/index.js")].concat(GER_CSS.map(css)))
+      .then(([t, h, g]) => { registerView("tablero", t.view); registerView("historial", h.view); registerView("gestion", g.view); })
+      .catch(e => { gerencia = null; throw e; });
+  }
+  return gerencia;
+}
 
 function expulsar(err) {
   sv("sw7_sesion", null);
@@ -104,6 +118,17 @@ function paint(el, name, params) {
 export function go(name, params) {
   const rol = state.ses && state.ses.rol;
   const v = views[name];
+  if (!v && GER_VISTAS.indexOf(name) >= 0) {
+    if (rol !== "gerencia") return;
+    pend = name;
+    const el = $("view");
+    cargarGerencia().then(() => { if (pend === name && state.ses && state.ses.rol === "gerencia") { pend = null; go(name, params); } }, () => {
+      if (pend !== name || !el || !document.body.contains(el)) return;
+      pend = null;
+      el.innerHTML = '<div class="card empty">No se pudo abrir esta pantalla. Revisá la conexión.<br><button type="button" class="btn sm" data-go="' + name + '">Reintentar</button></div>';
+    });
+    return;
+  }
   if (v && v.roles && rol && v.roles.indexOf(rol) < 0) return;
   /* la pantalla actual puede frenar la salida (cambios sin guardar) o limpiarse al irse, como las pestañas de v8.3 */
   const prev = views[cur];
@@ -203,6 +228,7 @@ function once() {
 export function start(ses) {
   once();
   state.ses = ses;
+  if (ses && ses.rol === "gerencia") cargarGerencia().catch(() => { /* go() avisa en la pantalla */ });
   if (ses) {
     const K = userKey(ses.nombre);
     /* como arrancar de v8.3: comisión, precios y cronograma guardados pasan por mkCom / normP / normCro
@@ -222,10 +248,11 @@ export function start(ses) {
 }
 
 async function boot() {
+  const s = ld("sw7_sesion", null);
+  if (s && s.codigo && s.rol === "gerencia") cargarGerencia().catch(() => { /* go() avisa en la pantalla */ }); // mientras corre el logo
   const intro_ = intro.play();
   try { await Promise.race([Promise.all([document.fonts.load("400 16px Inter"), document.fonts.load("600 16px Inter")]), new Promise(r => setTimeout(r, 1500))]); } catch (e) { /* sigue con la fuente de respaldo */ }
   await intro_;
-  const s = ld("sw7_sesion", null);
   start(s && s.codigo ? s : null);
   window.__swok = true; // ya arrancó: la barra de error de index.html deja de aparecer
 }
