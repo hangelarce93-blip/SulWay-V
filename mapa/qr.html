@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>SulWay · QR del mapa</title>
+<style>
+@font-face{font-family:Montserrat;font-weight:600;src:url(../nueva/fonts/montserrat-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:Montserrat;font-weight:800;src:url(../nueva/fonts/montserrat-latin-800-normal.woff2) format("woff2")}
+html,body{margin:0;min-height:100%;background:#070d0a;color:#eef5f0;font-family:Montserrat,system-ui,sans-serif}
+body{display:grid;place-items:center;min-height:100vh;background:radial-gradient(110% 70% at 10% 0%,rgba(46,158,85,.55),transparent 60%),radial-gradient(90% 60% at 100% 100%,rgba(248,120,8,.45),transparent 60%),#070d0a}
+.tar{text-align:center;padding:28px 22px}
+.logo{width:min(260px,60vw)}
+h1{font-weight:800;font-size:clamp(26px,5vw,44px);margin:14px 0 4px;letter-spacing:.3px}
+h2{font-weight:600;font-size:clamp(15px,2.6vw,22px);margin:0 0 22px;color:#ffd27a}
+#qr{background:#fff;border-radius:28px;padding:18px;display:inline-block;box-shadow:0 20px 60px rgba(0,0,0,.5),0 0 0 6px rgba(251,184,22,.6)}
+#qr svg{display:block;width:min(70vw,58vh,460px);height:auto}
+p{margin:18px 0 0;font-weight:600;color:#a9bbb0;font-size:clamp(13px,2.2vw,18px)}
+a{color:#4cc57c;word-break:break-all}
+@media print{body{background:#fff;color:#000}h2{color:#b45200}p{color:#333}#qr{box-shadow:none;border:4px solid #f87808}}
+</style>
+</head>
+<body>
+<div class="tar">
+  <img class="logo" src="../nueva/img/logo.png" alt="SulWay Turismo Receptivo">
+  <h1>Mapa SulWay</h1>
+  <h2>Beneficios con tu pulsera · Orientación · Paseos</h2>
+  <div id="qr"></div>
+  <p>Escaneá con la cámara del celular<br><a id="link"></a></p>
+</div>
+<script src="lib/qrcode.js"></script>
+<script>
+// qr.html → link de pasajeros · qr.html?demo → link de la demostración
+const base = new URL("./", location.href).href.replace(/qr\.html.*$/, "");
+const link = base + (new URLSearchParams(location.search).has("demo") ? "?demo" : "");
+const q = qrcode(0, "M"); q.addData(link); q.make();
+document.getElementById("qr").innerHTML = q.createSvgTag({cellSize:8, margin:2, scalable:true});
+const a = document.getElementById("link"); a.href = link; a.textContent = link.replace(/^https?:\/\//, "");
+</script>
+</body>
+</html>
