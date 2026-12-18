@@ -1,5 +1,4 @@
 /* Salidas (prefijo .sl-) */
-.sl-page{display:flex;flex-direction:column;gap:var(--s3)}
 .sl-top{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
 .sl-top .seg{flex:1 1 0;min-width:0}
 .sl-top .ii{margin:0}.sl-top .chip{font-size:13px;white-space:nowrap}
@@ -17,13 +16,11 @@
 .sl-head>svg{flex:none;width:18px;height:18px;margin-top:6px;stroke:var(--tx3)}
 .sl-id{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .sl-name{font-family:var(--f-head);font-weight:600;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
-.sl-when{font-size:13px;color:var(--tx2);overflow-wrap:anywhere}
 .sl-when .pill{margin-right:4px}
 .sl-n{flex:none;display:flex;align-items:baseline;gap:4px;font-variant-numeric:tabular-nums}
 .sl-n b{font-size:28px;font-weight:700;line-height:1}
 .sl-n small{font-size:13px;color:var(--tx2)}
 .sl-bar{height:10px}
-.sl-bar.warn>i{background:linear-gradient(90deg,var(--or),var(--am))}
 .sl-min{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600}
 .sl-min svg{width:16px;height:16px;stroke-width:2.2}
 .sl-min.ok{color:var(--g3)}.sl-min.warn{color:var(--am)}

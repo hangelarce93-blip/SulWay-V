@@ -1,7 +1,12 @@
 /* Gerencia: tablero e historial (prefijo .gr-) */
+/* repetidos de Tablero, Historial y Gestión */
+.gr-sl,.gr-tl,.gs-mas{display:flex;flex-direction:column;gap:var(--s3)}
+.gs-page,.gs-body{display:flex;flex-direction:column;gap:var(--s3);min-width:0}
+.gs-list,.gs-crl,.gs-prl,.gs-cfl{display:flex;flex-direction:column;gap:var(--s2)}
+.gr-th2,.gr-ss,.gs-bt{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
+.gr-top,.gs-card-h{display:flex;align-items:center;gap:var(--s3)}
 #view:has(.gr-page){max-width:1280px}
 .gr-page{display:flex;flex-direction:column;gap:var(--s4);min-width:0}
-.gr-top{display:flex;align-items:center;gap:var(--s3)}
 .gr-tt{flex:1;min-width:0}.gr-tt h1{margin:0}
 .gr-nota{margin:2px 0 0;font-size:13px;color:var(--tx2);min-height:19px}
 .gr-off{display:inline-flex;align-items:center;gap:6px;color:var(--am);font-weight:600}
@@ -22,7 +27,6 @@
 .gr-bento>.tile.glass{padding:var(--s4)}
 @media(min-width:1024px){.gr-bento>.tile.glass{padding:var(--s5)}}
 /* encabezado de tarjeta */
-.gr-th2{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
 .gr-th2 h2{margin:0;font-size:17px;display:flex;align-items:center}
 .gr-ic{flex:none;width:34px;height:34px;border-radius:10px;background:rgba(46,158,85,.18);color:var(--g3);display:flex;align-items:center;justify-content:center}
 .gr-ic svg{width:19px;height:19px;stroke-width:1.9}
@@ -77,19 +81,15 @@
  .gr-gb:hover{background:rgba(255,255,255,.03)}
 }
 /* salidas */
-.gr-sl{display:flex;flex-direction:column;gap:var(--s3)}
 .gr-s{background:var(--surf2);border:1px solid var(--line);border-left:4px solid var(--line2);border-radius:14px;padding:var(--s3) var(--s4);display:flex;flex-direction:column;gap:6px}
 .gr-s.ok{border-left-color:var(--g2)}.gr-s.bajo{border-left-color:var(--am)}
 .gr-st{display:flex;justify-content:space-between;align-items:flex-start;gap:var(--s3)}
 .gr-sn{display:flex;flex-direction:column;min-width:0}.gr-sn b{font-weight:600;font-size:15.5px;overflow-wrap:anywhere}
 .gr-sn small{font-size:12.5px;color:var(--tx2);overflow-wrap:anywhere}
 .gr-sp{white-space:nowrap;text-align:right}.gr-sp b{font-size:26px;font-weight:700;line-height:1}.gr-sp small{font-size:13px;color:var(--tx2);margin-left:3px}
-.gr-bar.warn>i{background:linear-gradient(90deg,var(--or),var(--am))}
-.gr-ss{display:flex;align-items:center;gap:var(--s2);flex-wrap:wrap}
 .gr-por{font-size:12.5px;color:var(--tx2);overflow-wrap:anywhere}
 .gr-mv{margin-left:auto;min-height:36px;flex:none}
 /* tickets */
-.gr-tl{display:flex;flex-direction:column;gap:var(--s3)}
 .gr-tk{background:var(--surf2);border:1px solid var(--line);border-radius:14px;padding:var(--s3) var(--s4);display:flex;flex-direction:column;gap:6px}
 .gr-tkh{display:flex;justify-content:space-between;align-items:baseline;gap:var(--s3)}
 .gr-tkh>b{font-family:var(--f-head);font-weight:600;font-size:15.5px;overflow-wrap:anywhere;min-width:0}

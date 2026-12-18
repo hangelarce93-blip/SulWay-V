@@ -22,6 +22,7 @@
 .pill.ok{background:rgba(76,197,124,.16);color:var(--g3)}.pill.warn{background:rgba(251,184,22,.16);color:var(--am)}.pill.bad{background:rgba(255,122,102,.16);color:var(--red)}
 .bar{height:8px;border-radius:4px;background:var(--surf2);overflow:hidden}
 .bar>i{display:block;height:100%;border-radius:4px;background:linear-gradient(90deg,var(--g2),var(--g3))}
+.bar.warn>i{background:linear-gradient(90deg,var(--or),var(--am))}
 .ii{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-left:6px;padding:0;border-radius:50%;border:1px solid var(--line2);background:transparent;color:var(--tx2);font-size:13px;line-height:1;cursor:pointer;vertical-align:middle}
 .empty{color:var(--tx2);text-align:center;padding:var(--s6) var(--s4)}
 .muted{color:var(--tx2)}
@@ -91,3 +92,7 @@ input.bad,textarea.bad,.bad>.chip{border-color:var(--red)}
 .it.lk .ck{color:var(--am);border-color:var(--am)}
 .it.esp{border-color:rgba(248,120,8,.6)}.it.esp .d:first-of-type{color:var(--or)}
 .it.nq{opacity:.55}.it.nf:not(.on){opacity:.85}
+/* columnas, filas y texto chico que repetían varias pantallas */
+.mc-lista,.sl-page{display:flex;flex-direction:column;gap:var(--s3)}
+.mc-q,.mc-cc,.vd-fl{display:flex;flex-direction:column;gap:var(--s2)}
+.mc-sub,.sl-when{font-size:13px;color:var(--tx2);overflow-wrap:anywhere}

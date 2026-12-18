@@ -13,7 +13,6 @@
 .vd-ban:empty{display:none}
 .vd-content{display:flex;flex-direction:column;gap:var(--s3);min-width:0}
 .vd-content>*{min-width:0}
-.vd-fl{display:flex;flex-direction:column;gap:var(--s2)}
 .vd-lbl{font-size:13px;font-weight:600;color:var(--tx2)}.vd-lbl.vd-sp,.vd-lbl2.vd-sp{margin-top:var(--s3)}
 .vd-lbl2{display:flex;align-items:center;justify-content:space-between;gap:var(--s2)}
 .chip.vd-pend{min-height:32px;padding:0 var(--s3);font-size:12.5px;line-height:1;white-space:nowrap;flex:none}
