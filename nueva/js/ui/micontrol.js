@@ -4,7 +4,7 @@ import { state, salir, go } from "../app.js";
 import { esc, toast, sheet, info, stagger, svg, ICONS } from "./dom.js";
 import { sv, userKey } from "../core/store.js";
 import { stats, estadoPago, pagadoDe, comis, comVenta, comCiclo, comTxt, comCorto, faltanDatos, paxDe, aDe, nDe, sDe } from "../core/negocio.js";
-import { fmt, r2, dia, dm, hora, hoyISO, fcorta, paxTxt } from "../core/fmt.js";
+import { fmt, r2, dia, dm, hora, hoyISO, fcorta, paxTxt, pl } from "../core/fmt.js";
 import { fmtTel } from "../core/tel.js";
 import { uid, enviarVenta, leerFaltantes, guardarFaltantes } from "./envio.js";
 import * as vender from "./vender.js";
@@ -27,7 +27,6 @@ const IC = {
 const K = () => userKey(state.ses.nombre);
 let vista = "ciclo", page = null;
 const find = id => state.ventas.find(x => x.id === id);
-const pl = (n, s, p) => n + " " + (n === 1 ? s : p);
 const viva = () => page && document.body.contains(page);
 
 /* port de enviarCiclo / guardarLocal */

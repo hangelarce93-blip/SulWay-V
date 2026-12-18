@@ -27,7 +27,6 @@ export async function pedir(body) {
   } catch (e) { return { offline: true }; }
 }
 export const cache = { get: (k, d) => ld(k, d), set: (k, v) => sv(k, v) };
-export const pl = (n, s, p) => n + " " + (n === 1 ? s : p);
 export const num = n => String(Math.round(+n || 0));
 /* qué vendió cada coordinador: excursiones y tickets (port de "Qué vendió cada uno" de renderPanel); lo usan Tablero e Historial */
 export function queVendio(r) {

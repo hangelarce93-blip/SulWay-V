@@ -3,9 +3,9 @@
    Datos: panel {dias:-1, grupo:"*"} para la lista de grupos, panel por grupo (como PC de v8.3) y semana. */
 import { go } from "../app.js";
 import { esc, info, stagger } from "./dom.js";
-import { fmt, hora, dia, fcorta, paxTxt } from "../core/fmt.js";
+import { fmt, hora, dia, fcorta, paxTxt, pl } from "../core/fmt.js";
 import { esGrupal } from "../core/salidas.js";
-import { IC, pedir, cache, pl, num, queVendio } from "./gerencia.js";
+import { IC, pedir, cache, num, queVendio } from "./gerencia.js";
 
 const CK = "sw9_tablero";
 const GEN = "General";

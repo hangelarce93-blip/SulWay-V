@@ -43,6 +43,8 @@ export function nrm(s) {
 }
 export const primer = n => String(n || "").trim().split(/\s+/)[0] || "";
 
+export const pl = (n, s, p) => n + " " + (n === 1 ? s : p);
+
 export function paxTxt(A, N, S) {
   const s = [];
   if (A) s.push(A + (A === 1 ? " adulto" : " adultos"));

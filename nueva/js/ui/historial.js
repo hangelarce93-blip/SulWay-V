@@ -2,8 +2,8 @@
    atracciones, qué vendió cada uno, tickets con su monto y ciclos cerrados.
    Sin "Sin cobrar" ni comparación con la semana anterior. */
 import { esc, info, stagger } from "./dom.js";
-import { fmt, dm, hora } from "../core/fmt.js";
-import { IC, pedir, cache, pl, num, queVendio } from "./gerencia.js";
+import { fmt, dm, hora, pl } from "../core/fmt.js";
+import { IC, pedir, cache, num, queVendio } from "./gerencia.js";
 
 const CK = "sw9_hist";
 const PER = [[7, "7 días"], [30, "30 días"], [0, "Todo"]];

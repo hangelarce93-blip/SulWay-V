@@ -5,7 +5,7 @@ import { esc, toast, sheet } from "./dom.js";
 import { ld, sv, userKey } from "../core/store.js";
 import { DEFMSG, croDe, paxDe, aDe, nDe, sDe, estadoPago, pagadoDe } from "../core/negocio.js";
 import { fmtTel } from "../core/tel.js";
-import { fmt, r2, p2, fISO, flarga, hoyISO, primer, paxTxt, DIAS } from "../core/fmt.js";
+import { fmt, r2, p2, fISO, flarga, hoyISO, primer, paxTxt, pl, DIAS } from "../core/fmt.js";
 
 /* horario de salida elegido a mano (clave del grupo); lo comparten Salidas y los mensajes, como shora de v8.3 */
 export const shora = {};
@@ -104,7 +104,7 @@ export function abrir({ tipo, L, g, solo, su }) {
       try { w = window.open(url, "_blank"); } catch (err) { /* bloqueado: se navega */ }
       if (!w) location.href = url;
       st.sent++;
-      if (bulk && !ult) { st.i++; pint(); } else { const n = st.sent; h.close(); if (bulk) toast("Listo: " + n + (n === 1 ? " mensaje" : " mensajes")); }
+      if (bulk && !ult) { st.i++; pint(); } else { const n = st.sent; h.close(); if (bulk) toast("Listo: " + pl(n, "mensaje", "mensajes")); }
     };
   }
   pint();
