@@ -13,6 +13,8 @@ import { ld, sv } from "./store.js";
 export const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbxD7jTrou1VXLDD0JHYqxvt4-GhwwNRmHpg8rmeEdWfXCs_AlaBM19-2p07gp2iAm7R/exec";
 export const DEMO = URL_SCRIPT.indexOf("PEGAR_AQUI") === 0;
 const RECHAZOS = ["autorizacion", "justificacion", "motivo", "permiso", "datos"];
+/* rechazos que se resuelven con una autorización nueva de la gerencia: el código viejo se borra de la cola */
+export const PIDE_AUT = ["autorizacion", "permiso"];
 const ACC = { venta: "guardar", ciclo: "ciclo" };
 
 const pedido = body => ({ method: "POST", headers: { "Content-Type": "text/plain" }, body: JSON.stringify(body) });
@@ -140,7 +142,7 @@ export function createQueue({ K, getSession, fetchImpl, onExpel, onChange, onRep
             if (err === "codigo" || err === "vencido") { if (onExpel) onExpel(err); return; }
             if (RECHAZOS.indexOf(err) < 0) { if (falla(it, h, err || "respuesta")) continue; return; } // desconocido: reintentar luego
             cuenta(clave(it), h, null);
-            cambiar(it, h, x => { x.err = err; x.errTs = Date.now(); });
+            cambiar(it, h, x => { x.err = err; x.errTs = Date.now(); if (PIDE_AUT.indexOf(err) >= 0) delete x.auth; });
             continue;
           }
           if (onReply) { try { onReply(it, r); } catch (e) { /* el hook no debe trabar la cola */ } }
@@ -152,10 +154,16 @@ export function createQueue({ K, getSession, fetchImpl, onExpel, onChange, onRep
     return run;
   }
 
-  function retry(id) {
+  /* auth: autorización nueva para lo rechazado por PIDE_AUT (viaja solo codigo y motivo, como en v8.3) */
+  function retry(id, auth) {
     const q = leer();
     let hit = false;
-    q.forEach(x => { if (x.id === id && x.err) { delete x.err; delete x.errTs; propio(x); cuenta(clave(x), null, null); hit = true; } });
+    q.forEach(x => {
+      if (x.id !== id || !x.err) return;
+      delete x.err; delete x.errTs;
+      if (auth) x.auth = { codigo: auth.codigo, motivo: auth.motivo };
+      propio(x); cuenta(clave(x), null, null); hit = true;
+    });
     if (hit) save(q);
     return hit;
   }

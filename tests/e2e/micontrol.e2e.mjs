@@ -164,6 +164,33 @@ test("si el código vence con una hoja abierta, la hoja se cierra con la expulsi
   } finally { await close(); }
 });
 
+test("rechazo por autorización: el código se borra de la cola y Reintentar lo vuelve a pedir antes de mandar", async () => {
+  const v = vta("v1", "María Pérez", {editada: true, autorizo: "Bianca"});
+  const {page, calls, close} = await abrir({ventas: [v], q: [{tipo: "venta", id: "v1", codigo: "A1", venta: v, auth: {codigo: "31072002", motivo: "Corrige el hotel"}}],
+    fixtures: {guardar: b => b.auth && b.auth.codigo === "12345" ? {ok: true} : {ok: false, error: "autorizacion"}, autorizar: b => b.auth.codigo === "12345" ? {ok: true, nombre: "Carlos"} : {ok: false}}});
+  try {
+    const guardar = () => calls.filter(c => c.accion === "guardar");
+    await page.waitForFunction(() => /No se pudo subir: María Pérez\s*falta la autorización/.test(document.querySelector("#mc-q").textContent));
+    const q = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), K + "q");
+    assert.equal(q[0].err, "autorizacion");
+    assert.equal("auth" in q[0], false, "el código de gerencia no queda guardado");
+    assert.equal(guardar().length, 1);
+    await page.click("[data-retry]");
+    await page.waitForSelector(".sheet #acod");
+    await page.click(".sheet [data-x]");
+    await page.waitForTimeout(300);
+    assert.equal(guardar().length, 1, "sin autorizar no se manda");
+    assert.match(await page.textContent("#mc-q"), /No se pudo subir: María Pérez/);
+    await page.click("[data-retry]");
+    await page.fill("#acod", "12345");
+    await page.fill("#amot", "Lo vio Carlos");
+    await page.click("#ovy");
+    await page.waitForFunction(k => JSON.parse(localStorage.getItem(k)).length === 0, K + "q");
+    assert.deepEqual(guardar().map(c => c.auth), [{codigo: "31072002", motivo: "Corrige el hotel"}, {codigo: "12345", motivo: "Lo vio Carlos"}]);
+    assert.ok(!/No se pudo subir/.test(await page.textContent("#mc-q")));
+  } finally { await close(); }
+});
+
 test("cancelar exige motivo", async () => {
   const {page, calls, close} = await abrir();
   try {

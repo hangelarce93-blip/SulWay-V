@@ -60,7 +60,7 @@ test("un rechazado no bloquea a los siguientes", async () => {
   assert.deepEqual(q.items().map(x => x.id), ["a"]);
 });
 test("editar y volver a subir reemplaza, limpia err y conserva auth", async () => {
-  let reply = { ok: false, error: "autorizacion" };
+  let reply = { ok: false, error: "datos" };
   const q = mk(() => res(reply));
   await q.push({ tipo: "venta", id: "v4", venta: { n: 1 }, auth: { codigo: "9", motivo: "m" } });
   assert.equal(q.failed().length, 1);
@@ -70,6 +70,34 @@ test("editar y volver a subir reemplaza, limpia err y conserva auth", async () =
   assert.equal(q.items()[0].venta.n, 2);
   assert.deepEqual(q.items()[0].auth, { codigo: "9", motivo: "m" });
   assert.equal(q.items()[0].err, "datos"); // re-rechazado por el server, no heredado
+});
+for (const e of ["autorizacion", "permiso"]) {
+  test("rechazo '" + e + "': el código de gerencia se borra de la cola guardada (hay que volver a autorizar)", async () => {
+    const mem = fakeStorage();
+    const q = mk(replyFetch({ ok: false, error: e }), {}, mem);
+    await q.push({ tipo: "venta", id: "a", venta: { id: "a" }, auth: { codigo: "9", motivo: "m" } });
+    assert.equal(guardada(mem)[0].err, e);
+    assert.equal("auth" in guardada(mem)[0], false);
+    escribir(mem, []); // si otra copia la borra, vuelve sin el código
+    assert.equal("auth" in q.items()[0], false);
+    assert.ok(!/"9"/.test(JSON.stringify(mem._m)), "el código no queda en el celular");
+  });
+}
+test("un rechazo de otro tipo conserva la autorización", async () => {
+  const q = mk(replyFetch({ ok: false, error: "datos" }));
+  await q.push({ tipo: "venta", id: "a", venta: {}, auth: { codigo: "9", motivo: "m" } });
+  assert.deepEqual(q.failed()[0].auth, { codigo: "9", motivo: "m" });
+});
+test("retry con una autorización nueva la manda con el envío (solo codigo y motivo)", async () => {
+  const sent = [];
+  let reply = { ok: false, error: "autorizacion" };
+  const q = mk((u, o) => { sent.push(JSON.parse(o.body)); return res(reply); });
+  await q.push({ tipo: "venta", id: "a", venta: { id: "a" }, auth: { codigo: "9", motivo: "m" } });
+  reply = { ok: true };
+  assert.equal(q.retry("a", { codigo: "7", motivo: "otra vez", nombre: "Bianca" }), true);
+  await q.flush();
+  assert.deepEqual(sent[1].auth, { codigo: "7", motivo: "otra vez" });
+  assert.equal(q.items().length, 0);
 });
 test("reemplazo sin enviar no tiene err", async () => {
   const mem = fakeStorage();

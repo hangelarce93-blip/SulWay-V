@@ -8,6 +8,7 @@ import { fmtTel } from "../core/tel.js";
 import { uid, enviarVenta, leerFaltantes, guardarFaltantes, camposFaltantes } from "./envio.js";
 import * as vender from "./vender.js";
 import { pedirAut } from "./auth.js";
+import { PIDE_AUT } from "../core/api.js";
 import * as mensajes from "./mensajes.js";
 import * as tutorial from "./tutorial.js";
 
@@ -69,6 +70,21 @@ function pintarCola() {
   });
   if (fall.length) h += '<p class="hint mc-help">Si sigue fallando, <a href="' + WA_OFICINA + '" target="_blank" rel="noopener">escribile a la oficina</a>.</p>';
   el.innerHTML = h;
+}
+/* Reintentar: lo rechazado por falta de autorización o permiso ya no guarda el código de la gerencia, así que se vuelve
+   a pedir antes de mandarlo; lo demás se manda de nuevo tal cual */
+async function reintentar(id) {
+  const it = state.queue && state.queue.failed().find(x => x.id === id);
+  if (!it) return;
+  let auth = null;
+  if (PIDE_AUT.indexOf(it.err) >= 0) {
+    const que = it.tipo === "ciclo" ? "el cierre de ciclo" : "el cambio de " + ((it.venta && it.venta.nombre) || "la venta");
+    auth = await pedirAut("Autorizar " + que, "La oficina no lo aceptó sin autorización. Para volver a subirlo hace falta el código de Bianca, Belén o Carlos.");
+    if (!auth || !state.queue) return;
+  }
+  state.queue.retry(id, auth);
+  state.queue.flush();
+  repintar();
 }
 /* cambio de la cola: solo se repinta el aviso y se compensa el scroll si estaba por encima de lo que se ve */
 let quiet = false;
@@ -302,7 +318,7 @@ function onClick(e) {
   const d = b.dataset;
   if (d.v) { vista = d.v; repintar(); return; }
   if (b.id === "mc-back") { go("venta"); return; }
-  if (d.retry) { if (state.queue) { state.queue.retry(d.retry); state.queue.flush(); } repintar(); return; }
+  if (d.retry) { reintentar(d.retry); return; }
   if (b.id === "mc-cerrar") { cerrarCiclo(); return; }
   if (b.id === "mc-tuto") { tutorial.show(state.ses, { force: true }); return; }
   if (b.id === "mc-salir") { salir(); return; }
