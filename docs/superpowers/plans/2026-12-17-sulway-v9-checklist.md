@@ -6,6 +6,18 @@ Referencia: v8.3 = `index.html` de la raíz (sin tocar). v9 = `nueva/`. Autorida
 
 Estados: ✅ equivalente · 🔁 cambiado a propósito (sección de la spec) · ❌ faltaba o estaba roto → corregido (F#) · ❓ decisión pendiente (dos opciones abajo) · — código muerto en v8.3.
 
+## Resumen
+
+170 filas (funciones y acciones de v8.3). Una fila puede llevar dos marcas (por ejemplo "✅ / 🔁").
+
+| Estado | Filas |
+|---|---|
+| ✅ equivalente | 125 |
+| 🔁 cambiado a propósito | 32 |
+| ❌ faltaba → corregido | 11 filas, 8 correcciones (F1–F8) |
+| ❓ decisión pendiente | 8 filas, 3 decisiones (D1–D3) |
+| — código muerto en v8.3 | 1 |
+
 ## Cómo se verificó
 
 1. **Lectura de los dos códigos**, función por función (lista completa de funciones y manejadores de v8.3 sacada del script).
@@ -20,17 +32,17 @@ Estados: ✅ equivalente · 🔁 cambiado a propósito (sección de la spec) · 
 | v8.3 | v9 | Estado |
 |---|---|---|
 | Pantalla de carga `#splash` (1,1 s; se quita a los 4 s) | `js/ui/intro.js`: logo ≤ 1 s, una vez por día | 🔁 §4.3 |
-| `window.onerror` → barra roja "Error al abrir la app… Mandale una captura de esto a Ángel" | no existía | ❌ → F8 |
+| `window.onerror` → barra roja "Error al abrir la app… Mandale una captura de esto a Ángel" | `index.html` (script clásico) hasta que `app.js` `boot` pone `__swok`; antes no existía | ❌ → F8 corregido |
 | Tema claro/oscuro (`sw_tema`, `aplicarTema`, ⚙️ "Modo oscuro") | solo oscuro (`css/tokens.css`) | 🔁 §4.1 |
 | Polyfills (`matches`, `closest`, `find`…) | no hacen falta | 🔁 §6.7 |
 | Logo y QR Pix en base64 | `img/logo.png`, `img/qr-pix.png` | 🔁 §6.5 |
 | `ld` / `sv` | `js/core/store.js` `ld`/`sv` | ✅ |
 | `K = "sw7_"+slug(nombre)+"_"` | `store.js` `userKey` (misma fórmula) | ✅ §6.1 |
-| `arrancar`: `COM = mkCom(ses.com) \|\| 10 %` | `js/app.js` `start`: usaba `ses.com` sin `mkCom` | ❌ → F1 |
-| `arrancar`: `P = normP(sw7_precios) \|\| DEF` | `app.js` `start` (sin `normP`) + `vender.js` cae en `DEF` | ❌ → F1 |
-| `arrancar`: `CRO = normCro(sw7_crof, local)` (semana por defecto si no hay fechas) | `app.js` `start`: leía `sw7_crof` crudo | ❌ → F1 |
+| `arrancar`: `COM = mkCom(ses.com) \|\| 10 %` | `js/app.js` `start` (antes usaba `ses.com` sin `mkCom`) | ❌ → F1 corregido |
+| `arrancar`: `P = normP(sw7_precios) \|\| DEF` | `app.js` `start` con `normP` (antes crudo) + `vender.js` cae en `DEF` | ❌ → F1 corregido |
+| `arrancar`: `CRO = normCro(sw7_crof, local)` (semana por defecto si no hay fechas) | `app.js` `start`: `normCro(sw7_crof, false)` (F1); sin la semana por defecto inventada | ❌ → F1 corregido / ❓ D3 |
 | `arrancar`: carga `ventas`, `ciclos`, `q`, `pres`, `msgs`, `salc` | `app.js` `start`, `ui/salidas.js`, `ui/mensajes.js` | ✅ §6.1 |
-| `arrancar`: borra los presentes de más de 10 días (`K+"pres"`) | no se borraban | ❌ → F1 |
+| `arrancar`: borra los presentes de más de 10 días (`K+"pres"`) | `core/salidas.js` `podarPres` en `app.js` `start` (antes no se borraban) | ❌ → F1 corregido |
 | Pestañas por rol (coord: Vender/Ventas/Salidas; gerencia: Panel/Semana/Tickets/Gestión) | `app.js` `NAV`: coord Vender/Salidas + "Mi control"; gerencia Tablero/Historial/Gestión | 🔁 §4.4, §4.5 |
 | `arrancar`: `flush()` + `sincronizar()` al entrar | `app.js` `start` | ✅ |
 | `arrancar` (gerencia): precarga Gestión a los 2,5 s | el Tablero ya pide `gestion`; Gestión pide al abrir | 🔁 §4.5 |
@@ -43,10 +55,10 @@ Estados: ✅ equivalente · 🔁 cambiado a propósito (sección de la spec) · 
 | `expulsar` (código inactivo / vencido) | `app.js` `expulsar` | ✅ |
 | Encabezado: logo, nombre, punto de estado (y "v8.3") | `app.js` `build` (sin número de versión) | ✅ |
 | `dot` coordinador: "N por subir" / "Guardado en la nube" / "Sin internet" | `app.js` `dot` (+ "N sin subir · revisá") | ✅ / 🔁 §6.2 |
-| `dot` gerencia: "Conectado" / "Sin internet" | decía "Guardado en la nube" | ❌ → F7 |
+| `dot` gerencia: "Conectado" / "Sin internet" | `app.js` `dot` (antes decía "Guardado en la nube") | ❌ → F7 corregido |
 | `go(v)`: cambia de pantalla y sube al principio | `app.js` `go` | ✅ |
-| Salir de Vender editando/agregando → se limpia el formulario | v9 conservaba el modo edición (y podía pisar un pago marcado después) | ❌ → F5 |
-| Salir de Gestión con precios sin guardar → "Tenés precios sin guardar en Gestión" | v9 los descartaba sin avisar | ❌ → F4 |
+| Salir de Vender editando/agregando → se limpia el formulario | `vender.js` `leave` (antes conservaba el modo edición y podía pisar un pago marcado después) | ❌ → F5 corregido |
+| Salir de Gestión con precios sin guardar → "Tenés precios sin guardar en Gestión" | `gestion/index.js` `leave` + `app.js` `go` (también comisiones sin guardar); antes los descartaba sin avisar | ❌ → F4 corregido |
 | `pintarAv12`: aviso de las 12 (martes a sábado antes de las 12) | `vender.js` `av12` (en el paso Pago) | ✅ |
 
 ## 1. Vender
@@ -129,8 +141,8 @@ Estados: ✅ equivalente · 🔁 cambiado a propósito (sección de la spec) · 
 | Lista: Hoy/Mañana/Ya salió, pax, presentes | `tile` | ✅ |
 | `drawDetalle`: hoja hotel/coordinador/pax, conteo con barra, horario, mensaje a todos, compartir, lista por hotel, presentes, WhatsApp, regalo, "sin teléfono" | `pintarDetalle` (+ completar datos §4.4) | ✅ |
 | Marcar presente (`pres`, `pkey`) | igual (misma clave) | ✅ |
-| Horario de salida (`shora`) compartido con el mensaje | dos `shora` separados (Salidas y mensaje) | ❌ → F3 |
-| WhatsApp individual: el día de la salida abre "No te vemos" | abría "Recordatorio" | ❌ → F2 |
+| Horario de salida (`shora`) compartido con el mensaje | `mensajes.js` `shora`, usado también por `salidas.js` (antes dos separados) | ❌ → F3 corregido |
+| WhatsApp individual: el día de la salida abre "No te vemos" | `salidas.js` → `mensajes.abrir` sin tipo (antes abría "Recordatorio") | ❌ → F2 corregido |
 | Mensaje a todos con teléfono ("Recordatorio") | `#sl-all`, `data-wa` | ✅ |
 | Compartir lista (`navigator.share` / portapapeles) | `compartir` | ✅ |
 | `textoLista` | `textoLista` (mismo texto) | ✅ |
@@ -184,7 +196,7 @@ Estados: ✅ equivalente · 🔁 cambiado a propósito (sección de la spec) · 
 | KPI Sin cobrar | Tablero sin pagos pendientes (§4.5); Historial tampoco | 🔁 §4.5 / ❓ D1 |
 | KPI Comisiones, Pasajeros, Excursiones vendidas | Historial (pasajeros también en el Tablero) | ✅ |
 | Por coordinador: ventas, cobrado, sin cobrar, comisión | Historial "Por coordinador" (ventas y comisión) | ✅ / ❓ D1 |
-| Qué vendió cada uno (excursiones y tickets) | Tablero: esta semana, por grupo. Historial: faltaba | ❌ → F6 |
+| Qué vendió cada uno (excursiones y tickets) | Tablero (esta semana, por grupo) e Historial (período y grupo elegidos), `gerencia.js` `queVendio`; en Historial faltaba | ❌ → F6 corregido |
 | Atracciones más vendidas | Historial | ✅ |
 | Cierres de ciclo recientes (vendido, sin cobrar, comisión, neta) | Historial (sin "Sin cobrar") | ✅ / ❓ D1 |
 | Sin conexión / no se pudo cargar | con los últimos datos guardados + Reintentar | ✅ |
@@ -259,14 +271,14 @@ Estados: ✅ equivalente · 🔁 cambiado a propósito (sección de la spec) · 
 
 | F# | Qué faltaba | Arreglo | Prueba | Commit |
 |---|---|---|---|---|
-| F1 | Datos guardados sin normalizar al entrar (comisión, precios, cronograma) y presentes viejos sin borrar | pendiente | pendiente | — |
-| F2 | WhatsApp individual el día de la salida no abría "No te vemos" | pendiente | pendiente | — |
-| F3 | Horario de salida no compartido entre Salidas y el mensaje | pendiente | pendiente | — |
-| F4 | Salir de Gestión descartaba precios sin guardar | pendiente | pendiente | — |
-| F5 | Salir de Vender no cerraba el modo edición/agregado | pendiente | pendiente | — |
-| F6 | Historial sin "Qué vendió cada uno" | pendiente | pendiente | — |
-| F7 | Estado de conexión de gerencia decía "Guardado en la nube" | pendiente | pendiente | — |
-| F8 | Sin aviso cuando la app no abre (`window.onerror`) | pendiente | pendiente | — |
+| F1 | Datos guardados sin normalizar al entrar (comisión, precios, cronograma) y presentes viejos sin borrar | `app.js` `start`: `mkCom`, `normP`, `normCro(…, false)`; `core/salidas.js` `podarPres` | unit `salidas.test.mjs` "podarPres borra los presentes de más de 10 días…"; e2e `entrada.e2e.mjs` "al entrar normaliza lo guardado como v8.3…" | 2e27fbf |
+| F2 | WhatsApp individual el día de la salida no abría "No te vemos" | `ui/salidas.js`: `mensajes.abrir` sin tipo (elige "No te vemos" el día de la salida, "Recordatorio" otro día) | e2e `salidas.e2e.mjs` "WhatsApp a un pasajero: el día de la salida abre 'No te vemos'…" | 9b81c58 |
+| F3 | Horario de salida no compartido entre Salidas y el mensaje | `ui/mensajes.js` exporta `shora`; `ui/salidas.js` usa el mismo | e2e `salidas.e2e.mjs` "el horario de salida es uno solo para la salida y sus mensajes…" | 3782800 |
+| F4 | Salir de Gestión descartaba precios (y comisiones) sin guardar | `app.js` `go` respeta `leave() === false`; `gestion/index.js` `leave` avisa y se queda | e2e `gestion.e2e.mjs` "salir de Gestión con precios o comisiones sin guardar avisa y no los pierde…" | ea137fa |
+| F5 | Salir de Vender no cerraba el modo edición/agregado | `ui/vender.js` `leave` vuelve a una venta nueva si estaba editando o agregando | e2e `vender.e2e.mjs` "salir de Vender editando o agregando limpia el formulario…" | 21c5fd6 |
+| F6 | Historial sin "Qué vendió cada uno" | `ui/gerencia.js` `queVendio` (compartido con el Tablero); `ui/historial.js` tarjeta ancha + `css/gerencia.css` `.gr-qv` | e2e `gerencia.e2e.mjs` "historial: qué vendió cada uno en el período…" | d800339 |
+| F7 | Estado de conexión de gerencia decía "Guardado en la nube" | `app.js` `dot`: gerencia ve "Conectado" / "Sin internet" | e2e `shell.e2e.mjs` "gerencia no guarda nada en el celular: la barra dice Conectado o Sin internet…" | ad4438b |
+| F8 | Sin aviso cuando la app no abre (`window.onerror`) | `index.html`: script clásico con la barra de v8.3 (errores de sintaxis, módulos que no cargan, fallas al arrancar; `nomodule` para navegadores viejos); `app.js` `boot` pone `__swok` | e2e `shell.e2e.mjs` "si la app no arranca, muestra la barra de error para mandarle a Ángel…" | 0e7757b |
 
 ## Decisiones pendientes (❓)
 
@@ -277,6 +289,36 @@ Estados: ✅ equivalente · 🔁 cambiado a propósito (sección de la spec) · 
   - Opción A: dejarlo así.
   - Opción B: agregar al Historial un bloque "Tickets" del período elegido (total, monto, por tipo de ticket).
 
+- **D3 · Semana de salidas por defecto antes del primer sync.** En v8.3, `arrancar` usa `normCro(sw7_crof, true)`: si no hay fechas guardadas (primer ingreso sin internet, o un grupo con cronograma vacío), inventa una semana con `croIni()` y `CRO_DEF`, y Vender/Salidas muestran esas fechas como si fueran reales. La v9 normaliza lo guardado (F1) pero no inventa la semana: sin cronograma, Salidas queda vacío y Vender marca las excursiones como "Sin fecha esta semana · tocá para cargarla igual", hasta que llega el `sync`.
+  - Opción A: dejarlo así (no mostrar fechas que nadie cargó; el `sync` trae las reales en segundos).
+  - Opción B: portar la semana por defecto de v8.3 (`normCro(…, true)`), aceptando que en el primer ingreso sin internet aparezcan fechas inventadas.
+
 ## Medición (paso 3)
 
-Pendiente.
+Primer ingreso con el navegador limpio (Playwright, Chromium, 390 px, service worker habilitado), entrando con código y pasando el tutorial; se cuentan los bytes que sirve el servidor local (archivos sin comprimir) y se estima gzip nivel 9 por archivo (GitHub Pages comprime HTML, CSS y JS; PNG y WOFF2 ya vienen comprimidos). Script: `page.on('response')` y conteo del lado del servidor, que coinciden salvo las respuestas que ya sirve el service worker desde su caché.
+
+| | Coordinador | Gerencia | v8.3 |
+|---|---|---|---|
+| Lo que pide la página para la primera pantalla (cada archivo una vez, con `sw.js` e Inter 400/600) | 374.634 B (366 KB) · gzip ≈ 202 KB | igual | 260.294 B (254 KB) · gzip ≈ 131 KB |
+| Lo mismo sin fuentes | 326.518 B (319 KB) · gzip ≈ 155 KB | igual | 254 KB (las fuentes van en base64 dentro) |
+| Precache del service worker (vuelve a bajar todo con `cache: "reload"`) | 512.806 B (501 KB) | igual | — |
+| **Total transferido en el primer ingreso** (página + precache) | **887.440 B (867 KB)** · gzip ≈ 538 KB | igual | 254 KB · gzip ≈ 131 KB |
+| Total sin fuentes | 729.152 B (712 KB) · gzip ≈ 384 KB | igual | — |
+| Bytes distintos de `nueva/` (cada archivo una vez) | 512.703 B (501 KB) | igual | 254 KB |
+| Segunda visita | 2.282 B (solo `sw.js`) | igual | 254 KB (sin service worker) |
+
+Coordinador y gerencia bajan lo mismo: `app.js` importa todas las vistas, así que el coordinador también baja Tablero, Historial y Gestión (≈ 60 KB de JS y 22 KB de CSS sin comprimir) y viceversa.
+
+**No se cumple "< 254 KB" en el primer ingreso**: la primera pantalla pide 366 KB sin comprimir (≈ 202 KB con gzip, contra ≈ 131 KB de v8.3 con gzip), y el precache suma 501 KB más. A partir de la segunda visita v9 baja ≈ 2 KB contra 254 KB de v8.3. Lo que más pesa:
+
+- `img/logo.png` 66 KB (RGBA 438×211); el logo de v8.3 era un PNG con paleta de 27,5 KB (558×277). Se pide en la primera pantalla.
+- `img/icon-512.png` 60 KB y `img/icon-192.png` 12,6 KB, solo en el precache; optimizados sin pérdida quedan en 42,5 KB y 9,3 KB.
+- Las cinco fuentes WOFF2 (110 KB); la primera pantalla usa Inter 400 y 600 (48 KB), el resto llega por el precache.
+- El precache vuelve a bajar los archivos que la página acaba de pedir, porque usa `cache: "reload"` para no guardar copias viejas del caché HTTP de GitHub Pages.
+
+No se cambió nada por esto en el paso 3. Opciones para decidir (se pueden combinar):
+
+- Logo con paleta o en WebP: ≈ 40 KB menos en la primera pantalla.
+- Cargar Tablero, Historial y Gestión solo para la gerencia (`import()` por rol): ≈ 80 KB menos sin comprimir en la primera pantalla del coordinador (el precache igual los baja para usar sin internet).
+- Íconos optimizados sin pérdida: ≈ 21 KB menos en el precache.
+- Aceptar el número: el costo es una sola vez y desde la segunda visita se baja casi nada.
