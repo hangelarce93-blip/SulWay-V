@@ -276,5 +276,7 @@ if ("serviceWorker" in navigator) {
     recargada = true;
     location.reload();
   });
-  navigator.serviceWorker.register("sw.js").catch(() => { /* sin SW la app sigue funcionando con red */ });
+  /* después de load: la instalación (unos 45 archivos) no compite con el primer pintado ni con la primera sincronización */
+  const registrar = () => navigator.serviceWorker.register("sw.js").catch(() => { /* sin SW la app sigue funcionando con red */ });
+  if (document.readyState === "complete") registrar(); else addEventListener("load", registrar);
 }
