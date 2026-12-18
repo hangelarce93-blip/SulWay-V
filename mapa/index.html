@@ -102,6 +102,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 @keyframes cae{from{opacity:0;transform:translateY(-30px) rotate(-45deg)}to{opacity:1;transform:rotate(-45deg)}}
 .yo{width:20px;height:20px;border-radius:50%;background:#2a8cf5;border:3px solid #fff;box-shadow:0 0 0 0 rgba(42,140,245,.6);animation:late 1.8s infinite}
 @keyframes late{to{box-shadow:0 0 0 22px rgba(42,140,245,0)}}
+.mk .msello{position:absolute;top:-10px;right:-14px;width:24px;height:24px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
+.mk .msello svg,.lsello svg{width:100%;height:100%;display:block}
+.lsello{display:inline-block;width:18px;height:18px;vertical-align:-3px;margin-right:6px}
+#lista .rec{color:var(--tx);opacity:.85;font-style:italic}
+.fsello{display:flex;align-items:center;gap:12px;margin:12px 0 4px;padding:10px 12px;border-radius:16px;background:rgba(10,90,42,.35);border:1px solid rgba(251,184,22,.4)}
+.fsello svg{width:54px;height:54px;flex:none}
+.fsello b{display:block;font:800 15px var(--fh);color:#ffd27a}
+.fsello span{font-size:13px;color:var(--tx2)}
+#ficha .frec{font-style:italic;color:var(--tx);font-size:15px}
 /* ficha del lugar */
 #ficha{position:fixed;z-index:20;left:8px;right:8px;bottom:calc(var(--sb) + 8px);max-width:520px;margin:0 auto;border-radius:24px;overflow:hidden;transform:translateY(120%);transition:transform .45s cubic-bezier(.2,.9,.2,1);background:var(--glass2)}
 #ficha.ver{transform:none}
@@ -185,7 +194,7 @@ button{font:inherit;color:inherit;cursor:pointer}
     <div id="chips"></div>
     <h4 id="tLista">Lugares</h4>
     <ul id="lista"></ul>
-    <div id="pie"><img src="../nueva/img/logo.png" alt=""><span>Beneficios mostrando tu pulsera o voucher SulWay</span></div>
+    <div id="pie"><img src="../nueva/img/logo.png" alt=""><span>Buscá el sello <b>SulWay Asociado</b> en la entrada y mostrá tu pulsera</span></div>
   </div>
 </section>
 
@@ -223,16 +232,16 @@ const AVENIDAS = [
 ];
 /* Locales de EJEMPLO: solo se ven con ?demo en el link. Nombres inventados. */
 const DEMO = [
-  {nombre:"Bar de la Playa", tipo:"bar", lat:-26.99039, lng:-48.630054, beneficio:"10% en tragos con la pulsera", horario:"Todos los días, 17:00 a 02:00", info:"Rua 1910, a media cuadra de la Atlântica"},
-  {nombre:"Barbería Central", tipo:"servicio", lat:-26.988419, lng:-48.635544, beneficio:"15% en el corte de pelo", horario:"Lunes a sábado, 09:00 a 20:00", info:"Av. Central"},
-  {nombre:"Heladería Atlântica", tipo:"comida", lat:-26.991485, lng:-48.629005, beneficio:"Una bocha extra de regalo", horario:"Todos los días, 12:00 a 00:00", info:"Av. Atlântica, frente al mar"},
-  {nombre:"Café Brasil", tipo:"gratis", lat:-26.989539, lng:-48.632865, beneficio:"Baño sin obligación de consumir", horario:"Todos los días, 07:00 a 20:00", info:"Rua 1170, cerca de Av. Brasil"},
-  {nombre:"Tienda de Ropa", tipo:"compras", lat:-26.987868, lng:-48.637014, beneficio:"5% en compras", horario:"Lunes a sábado, 09:00 a 21:00", info:"Av. Central"},
-  {nombre:"Pizzería del Centro", tipo:"comida", lat:-26.992246, lng:-48.630865, beneficio:"Postre de cortesía", horario:"Todos los días, 18:00 a 00:00", info:"Rua 2000"},
-  {nombre:"Escuela de Surf", tipo:"servicio", lat:-26.99325, lng:-48.628723, beneficio:"20% en la primera clase", horario:"Todos los días, 08:00 a 18:00", info:"Rua 2400, cerca de la playa"},
-  {nombre:"Farmacia 24 h", tipo:"util", lat:-26.989191, lng:-48.634256, beneficio:"10% en protector solar", horario:"Abierta las 24 horas", info:"Rua 900"},
-  {nombre:"Chopería Sul", tipo:"bar", lat:-26.989746, lng:-48.631942, beneficio:"2x1 en chopp de 18:00 a 20:00", horario:"Todos los días, 17:00 a 01:00", info:"Rua 1400"},
-  {nombre:"Açaí da Praia", tipo:"comida", lat:-26.990696, lng:-48.631957, beneficio:"Topping de regalo", horario:"Todos los días, 10:00 a 23:00", info:"Rua 1650"}
+  {nombre:"Casa da Feijoada", tipo:"experiencia", lat:-26.989539, lng:-48.632865, recomienda:"La feijoada y la moqueca más caseras del centro", beneficio:"10% con la pulsera", horario:"Todos los días, 11:30 a 16:00", info:"Rua 1170, cerca de Av. Brasil"},
+  {nombre:"Caipirinha & Cachaça", tipo:"experiencia", lat:-26.99039, lng:-48.630054, recomienda:"Más de 50 cachaças y la caipirinha bien hecha", beneficio:"10% en tragos", horario:"Todos los días, 17:00 a 02:00", info:"Rua 1910, a media cuadra de la Atlântica"},
+  {nombre:"Samba no Pé", tipo:"experiencia", lat:-26.989746, lng:-48.631942, recomienda:"Samba y pagode en vivo, ambiente 100% brasileño", beneficio:"Entrada sin cargo hasta las 22:00", horario:"Jueves a domingo, 20:00 a 03:00", info:"Rua 1400"},
+  {nombre:"Rodízio Gaúcho", tipo:"experiencia", lat:-26.992246, lng:-48.630865, recomienda:"Rodízio de carnes con picanha a la brasa", beneficio:"Postre de cortesía", horario:"Todos los días, 12:00 a 23:00", info:"Rua 2000"},
+  {nombre:"Pastel & Caldo de Cana", tipo:"experiencia", lat:-26.988419, lng:-48.635544, recomienda:"El clásico de feria: pastel recién hecho y jugo de caña", beneficio:"Caldo de cana de regalo con tu pastel", horario:"Todos los días, 09:00 a 20:00", info:"Av. Central"},
+  {nombre:"Forró da Praia", tipo:"experiencia", lat:-26.99325, lng:-48.628723, recomienda:"Música en vivo y clase de forró para principiantes", beneficio:"15% en la consumición", horario:"Viernes y sábados, 21:00 a 03:00", info:"Rua 2400, cerca de la playa"},
+  {nombre:"Açaí da Praia", tipo:"comida", lat:-26.990696, lng:-48.631957, recomienda:"Açaí cremoso con frutas, como lo toman acá", beneficio:"Topping de regalo", horario:"Todos los días, 10:00 a 23:00", info:"Rua 1650"},
+  {nombre:"Sorveteria Tropical", tipo:"comida", lat:-26.991485, lng:-48.629005, recomienda:"Helados de frutas brasileñas: cupuaçu, graviola, maracujá", beneficio:"Una bocha extra de regalo", horario:"Todos los días, 12:00 a 00:00", info:"Av. Atlântica, frente al mar"},
+  {nombre:"Barbería Central", tipo:"servicio", lat:-26.987868, lng:-48.637014, recomienda:"Atención rápida y de confianza", beneficio:"15% en el corte de pelo", horario:"Lunes a sábado, 09:00 a 20:00", info:"Av. Central"},
+  {nombre:"Café Brasil", tipo:"gratis", lat:-26.989191, lng:-48.634256, recomienda:"Café brasileño y pão de queijo recién horneado", beneficio:"Baño sin obligación de consumir", horario:"Todos los días, 07:00 a 20:00", info:"Rua 900"}
 ];
 const DEMO_COORDS = [
   {nombre:"Angelinho", whatsapp:"5547996197402"},
@@ -249,9 +258,11 @@ const SVG = {
   atractivo:'<path d="M12 2.5l2.9 6 6.6.9-4.8 4.6 1.2 6.5L12 17.4l-5.9 3.1 1.2-6.5L2.5 9.4l6.6-.9z" fill="currentColor"/>',
   sulway:'<circle cx="12" cy="11" r="4.5" fill="currentColor"/><path d="M3 18c4-3 14-3 18 0" stroke="currentColor" stroke-width="2.4" fill="none" stroke-linecap="round"/>',
   compras:'<path d="M5 8h14l-1.2 12H6.2z" fill="currentColor"/><path d="M9 10V7a3 3 0 0 1 6 0v3" stroke="currentColor" stroke-width="2" fill="none" stroke-linecap="round"/>',
+  experiencia:'<path d="M9 18V5l11-2v13" stroke="currentColor" stroke-width="2.2" fill="none" stroke-linejoin="round"/><circle cx="6.5" cy="18" r="2.8" fill="currentColor"/><circle cx="17.5" cy="16" r="2.8" fill="currentColor"/>',
   util:'<path d="M12 5v14M5 12h14" stroke="currentColor" stroke-width="3" stroke-linecap="round"/>'
 };
 const TIPOS = {
+  experiencia:{txt:"Experiencias brasileñas", c:"#009c3b"},
   buffet:{txt:"Buffets", c:"#f87808"}, comida:{txt:"Comida", c:"#e2453a"}, bar:{txt:"Bares", c:"#d63384"},
   servicio:{txt:"Servicios", c:"#2b8fd6"}, gratis:{txt:"Gratis con pulsera", c:"#22a35a"}, atractivo:{txt:"Atractivos", c:"#e0a100"},
   compras:{txt:"Compras", c:"#8e3fa8"}, sulway:{txt:"SulWay", c:"#0a5a2a"}, util:{txt:"Útiles", c:"#5f6b72"}
@@ -340,12 +351,18 @@ function dist(a, b){
 const fmt = m => m < 1000 ? `${Math.round(m/10)*10} m` : `${(m/1000).toFixed(1).replace(".", ",")} km`;
 const aPie = m => `${Math.max(1, Math.round(m/75))} min`;
 
+/* Local asociado: tiene el sello SulWay en la puerta */
+const esSocio = p => !!p.demo || p.asociado === true || ["experiencia","comida","bar","servicio","gratis"].includes(p.tipo);
+const SELLO = `<svg class="sello" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="57" fill="#fbb816"/><circle cx="60" cy="60" r="49" fill="#0a5a2a"/>
+<path d="M36 58a24 24 0 0 1 48 0z" fill="#fbb816"/><path d="M22 62c22-12 54-12 76 0" stroke="#f87808" stroke-width="6" fill="none" stroke-linecap="round"/>
+<text x="60" y="84" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="17" fill="#fff">SulWay</text>
+<text x="60" y="100" text-anchor="middle" font-family="Montserrat,sans-serif" font-weight="800" font-size="9.5" letter-spacing="1.5" fill="#fbb816">ASOCIADO</text></svg>`;
 function cargar(lista){
   PUNTOS = lista.filter(p => p && TIPOS[p.tipo] && isFinite(p.lat) && isFinite(p.lng));
   PUNTOS.forEach((p, i) => {
-    const el = document.createElement("div"); const socio = !!p.demo || ["comida","bar","servicio","gratis","compras"].includes(p.tipo);
+    const el = document.createElement("div"); const socio = esSocio(p);
     el.className = "mk" + (socio ? " socio" : ""); el.style.setProperty("--c", TIPOS[p.tipo].c);
-    el.innerHTML = `<div class="pin" style="animation-delay:${(i*70)}ms">${icoSvg(p.tipo)}</div><span class="nom">${esc(p.nombre)}</span>`;
+    el.innerHTML = `<div class="pin" style="animation-delay:${(i*70)}ms">${icoSvg(p.tipo)}</div>${socio ? `<span class="msello">${SELLO}</span>` : ""}<span class="nom">${esc(p.nombre)}</span>`;
     el.onclick = e => { e.stopPropagation(); abrirFicha(i); };
     p.marca = new maplibregl.Marker({element:el, anchor:"bottom"}).setLngLat([+p.lng, +p.lat]);
   });
@@ -359,18 +376,19 @@ function pintar(){
   const vis = PUNTOS.filter(p => activos.has(p.tipo));
   PUNTOS.forEach(p => activos.has(p.tipo) ? p.marca.addTo(mapa) : p.marca.remove());
   if (yo){ vis.forEach(p => p.d = dist(yo, p)); vis.sort((a, b) => a.d - b.d); }
+  else vis.sort((a, b) => esSocio(b) - esSocio(a));
   $("pCant").textContent = `(${vis.length})`;
   $("tLista").textContent = yo ? "Del más cerca al más lejos" : "Lugares";
   $("lista").innerHTML = vis.map(p => `<li data-i="${PUNTOS.indexOf(p)}">
     ${fotoOk(p.foto) ? `<img class="foto" src="${p.foto}" alt="">` : ico(p.tipo)}
-    <div style="min-width:0"><b>${esc(p.nombre)}${p.demo ? '<span class="tag">EJEMPLO</span>' : ""}</b>${p.beneficio ? `<span class="ben">${esc(p.beneficio)}</span>` : ""}${p.horario ? `<small>${esc(p.horario)}</small>` : ""}</div>
+    <div style="min-width:0"><b>${esSocio(p) ? '<span class="lsello">' + SELLO + "</span>" : ""}${esc(p.nombre)}${p.demo ? '<span class="tag">EJEMPLO</span>' : ""}</b>${p.recomienda ? `<small class="rec">${esc(p.recomienda)}</small>` : ""}${p.beneficio ? `<span class="ben">🎁 ${esc(p.beneficio)}</span>` : ""}</div>
     ${yo ? `<span class="dist">${fmt(p.d)}<br>${aPie(p.d)}</span>` : ""}</li>`).join("") || `<li><small>No hay lugares con estos filtros.</small></li>`;
   if (yo){
     const bf = PUNTOS.filter(p => p.tipo === "buffet").map(p => ({p, d:dist(yo, p)})).sort((a, b) => a.d - b.d)[0];
     $("pCerca").textContent = bf ? `Buffet a ~${fmt(bf.d)}` : "Te encontramos";
   } else {
-    const socios = PUNTOS.filter(p => p.demo || ["comida","bar","servicio","gratis","compras"].includes(p.tipo)).length;
-    $("pCerca").textContent = socios ? `${socios} lugares con beneficio` : "Tocá ➤ para ubicarte";
+    const socios = PUNTOS.filter(esSocio).length;
+    $("pCerca").textContent = socios ? `${socios} locales asociados` : "Tocá ➤ para ubicarte";
   }
 }
 function abrirHoja(si){ $("hoja").classList.toggle("abierta", si); $("tir").setAttribute("aria-expanded", si); if (si) cerrarFicha(); }
@@ -395,6 +413,8 @@ function abrirFicha(i){
     <div class="fc">${ico(p.tipo)}
       <h3>${esc(p.nombre)}${p.demo ? '<span class="tag">EJEMPLO</span>' : ""}</h3>
       <div class="cat">${esc(TIPOS[p.tipo].txt)}${yo ? " · " + fmt(dist(yo, p)) + " · " + aPie(dist(yo, p)) + " a pie" : ""}</div>
+      ${esSocio(p) ? `<div class="fsello">${SELLO}<div><b>Local asociado SulWay</b><span>Buscá este sello en la entrada y mostrá tu pulsera.</span></div></div>` : ""}
+      ${p.recomienda ? `<p class="frec">“${esc(p.recomienda)}”</p>` : ""}
       ${p.beneficio ? `<div class="ben">🎁 ${esc(p.beneficio)}</div>` : ""}
       ${p.horario ? `<p>🕒 ${esc(p.horario)}</p>` : ""}${p.info ? `<p>📍 ${esc(p.info)}</p>` : ""}
       <div class="acc"><button class="bb pri" type="button" id="fPie">🚶 Ir a pie</button>
@@ -458,7 +478,7 @@ function carrusel(){
   const ps = proximaSalida();
   cart = [{k:"Bienvenidos", t:"Tu mapa en Balneário", s:"Beneficios mostrando tu pulsera SulWay"}];
   if (ps) cart.push({k:"🚌 Próxima salida", t:ps.t, s:ps.s});
-  PUNTOS.forEach((p, i) => { if (p.tipo === "atractivo" || p.demo) cart.push({k:p.demo ? "🎁 Asociado" : "★ Atractivo", t:p.nombre, s:p.beneficio || "", i}); });
+  PUNTOS.forEach((p, i) => { if (p.tipo === "atractivo" || p.demo) cart.push({k:p.demo ? "Recomendado SulWay" : "★ Atractivo", t:p.nombre, s:p.demo ? (p.recomienda || p.beneficio || "") : (p.beneficio || ""), i}); });
   $("carr").innerHTML = cart.map(c => `<div class="it"><small>${esc(c.k)}</small><b>${esc(c.t)}</b><span>${esc(c.s)}</span></div>`).join("");
   ci = 0; mostrarCart();
 }
@@ -551,7 +571,7 @@ mapa.on("load", async () => {
   setTimeout(() => {
     $("intro").classList.add("fuera");
     mapa.flyTo({...VISTA, duration:5200, curve:1.3, essential:true});
-    mapa.once("moveend", () => { nombres(); if (DEMO_ON) aviso("Así se ve el mapa con los locales asociados.", false, 4000); });
+    mapa.once("moveend", () => { nombres(); if (DEMO_ON) aviso("Lugares que conocemos y recomendamos, con beneficio para tu pulsera.", false, 4500); });
   }, 900);
 });
 setTimeout(() => $("intro").classList.add("fuera"), 9000);   // por si el mapa tarda
