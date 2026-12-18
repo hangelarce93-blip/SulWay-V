@@ -13,7 +13,8 @@ import * as micontrol from "./ui/micontrol.js";
 
 export const state = { ses: null, COM: null, P: null, CRO: [], HOT: [], ventas: [], ciclos: [], queue: null };
 
-/* Una vista es { render, roles, refresh?, cola?, leave?, load? }. Sin refresh/cola no hacen nada.
+/* Una vista es { render, roles, refresh?, cola?, leave?, load?, ocupado? }. Sin refresh/cola no hacen nada.
+   ocupado() dice si hay algo a medio hacer en esa pantalla (aunque no esté a la vista): una versión nueva no recarga encima.
    Con load (devuelve una promesa) la vista todavía no está: go() la espera, avisa "Cargando…" y, si falla, ofrece Reintentar. */
 const views = {};
 export function registerView(name, def) { views[name] = Object.assign({ refresh() {}, cola() {} }, def); }
@@ -350,14 +351,27 @@ async function boot() {
 }
 boot();
 
+/* algo a medio hacer: una venta a medio cargar (o precios sin guardar en Gestión), una hoja abierta o la cola enviando */
+const ocupada = () => Object.keys(views).some(n => views[n].ocupado && views[n].ocupado()) ||
+  !!document.querySelector(".sov") || !!(state.queue && state.queue.enviando());
+
 if ("serviceWorker" in navigator) {
-  // Recarga una sola vez cuando una versión nueva toma el control; no en la primera instalación.
+  /* Cuando una versión nueva toma el control, recarga una sola vez (no en la primera instalación). Si hay algo a medio
+     hacer, espera: recarga cuando la app pasa a segundo plano o queda quieta un minuto, y ya sin nada en curso. */
   const yaControlada = !!navigator.serviceWorker.controller;
-  let recargada = false;
-  navigator.serviceWorker.addEventListener("controllerchange", () => {
-    if (!yaControlada || recargada) return;
+  let pendiente = false, recargada = false, toque = Date.now();
+  const recargarVersion = () => {
+    if (!pendiente || recargada || ocupada()) return;
     recargada = true;
     location.reload();
+  };
+  navigator.serviceWorker.addEventListener("controllerchange", () => {
+    if (!yaControlada || pendiente) return;
+    pendiente = true;
+    if (!ocupada()) { recargarVersion(); return; }
+    ["pointerdown", "keydown", "input"].forEach(t => addEventListener(t, () => { toque = Date.now(); }, { capture: true, passive: true }));
+    document.addEventListener("visibilitychange", () => { if (document.hidden) recargarVersion(); });
+    setInterval(() => { if (document.hidden || Date.now() - toque > 60000) recargarVersion(); }, 3000);
   });
   /* después de load: la instalación (unos 45 archivos) no compite con el primer pintado ni con la primera sincronización */
   const registrar = () => navigator.serviceWorker.register("sw.js").catch(() => { /* sin SW la app sigue funcionando con red */ });

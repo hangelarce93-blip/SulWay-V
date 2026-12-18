@@ -160,5 +160,5 @@ export function createQueue({ K, getSession, fetchImpl, onExpel, onChange, onRep
     return hit;
   }
 
-  return { push, flush, retry, revisar: () => { leer(); }, items: () => leer(), failed: () => leer().filter(x => x.err) };
+  return { push, flush, retry, revisar: () => { leer(); }, items: () => leer(), failed: () => leer().filter(x => x.err), enviando: () => !!sending };
 }

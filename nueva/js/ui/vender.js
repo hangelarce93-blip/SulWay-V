@@ -33,6 +33,9 @@ const P = () => F.P;
 const hotels = () => state.HOT || [];
 const hasLock = () => Object.keys(F.lock).length > 0 || F.keep.length > 0;
 const ocupado = () => Object.keys(F.sel).length > 0 || !!F.editId || !!F.extraDe;
+/* hay una venta a medio cargar (algo escrito o elegido): una versión nueva no recarga encima */
+const enCurso = () => !!F && (ocupado() || F.step > 1 || F.A !== 1 || F.N > 0 || F.S > 0 || !!F.hotelSel || F.otro ||
+  [F.nombre, F.hab, F.tel, F.hotelOtro].some(x => String(x).trim()));
 const vigente = x => !x.esp || !x.hasta || x.hasta >= hoyISO();
 const hotelVal = () => F.otro ? F.hotelOtro.trim() : F.hotelSel;
 const pIt = (x, i) => precioItem(x, { A: F.A, N: F.N, S: F.S }, F.lock[i], F.custom[i]);
@@ -446,5 +449,5 @@ function refrescar() {
 /* al irse de Vender, una edición o un "agregar actividades" a medias se descarta (como las pestañas de v8.3):
    así no se guarda después una edición vieja encima de un pago marcado en Mi control */
 function leave() { if (F && (F.editId || F.extraDe)) F = nuevo(); return true; }
-export const view = { render, refresh: refrescar, leave, roles: ["coord", "demo"] };
+export const view = { render, refresh: refrescar, leave, ocupado: enCurso, roles: ["coord", "demo"] };
 /* para pruebas */

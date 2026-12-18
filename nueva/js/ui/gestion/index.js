@@ -90,4 +90,5 @@ function leave() {
 }
 
 /* sin refresh: un sync no repinta Gestión, hay formularios en edición */
-export const view = { render, leave, roles: ["gerencia"] };
+/* precios o comisiones sin guardar: una versión nueva no recarga encima */
+export const view = { render, leave, ocupado: () => viva() && (S.dirty || S.dirtyC), roles: ["gerencia"] };
