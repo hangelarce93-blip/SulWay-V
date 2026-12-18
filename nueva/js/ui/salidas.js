@@ -4,9 +4,9 @@ import { state } from "../app.js";
 import { esc, toast, sheet, info, stagger, svg, ICONS } from "./dom.js";
 import { ld, sv } from "../core/store.js";
 import { post, DEMO } from "../core/api.js";
-import { croDe, paxDe, normCro } from "../core/negocio.js";
+import { croDe, paxDe, normCro, faltanDatos } from "../core/negocio.js";
 import { misEntradas, grupos, cuenta, pkey, buckets, faltantes } from "../core/salidas.js";
-import { K, leerFaltantes, guardarFaltantes } from "./envio.js";
+import { K, leerFaltantes, guardarFaltantes, camposFaltantes } from "./envio.js";
 import { lunesISO, flarga, cap, nrm, hora, paxTxt } from "../core/fmt.js";
 import * as mensajes from "./mensajes.js";
 
@@ -77,6 +77,14 @@ function repintar() {
   scrollTo(0, y);
 }
 
+/* botón "N sin teléfono · M sin habitación" (vacío si no falta nada); warn = ámbar, si no gris */
+function missBtn(f, k, warn) {
+  const partes = [];
+  if (f.tel) partes.push(f.tel + " sin teléfono");
+  if (f.hab) partes.push(f.hab + " sin habitación");
+  return partes.length ? '<button type="button" class="sl-miss ' + (warn ? "warn" : "mut") + '" data-m="' + esc(k) + '">' + IC.alert + "<span>" + partes.join(" · ") + "</span>" + IC.chev + "</button>" : "";
+}
+
 /* ---------- lista ---------- */
 function tile(g, quien, pasada) {
   const V = g.V, c = cuenta({ L: V }, pres), tot = total(g), f = faltantes({ L: V });
@@ -97,10 +105,7 @@ function tile(g, quien, pasada) {
   if (c.ok) sub.push(c.ok + " presentes");
   if (sub.length) h += '<div class="sl-sub">' + esc(sub.join(" · ")) + "</div>";
   if (!pasada) {
-    const partes = [];
-    if (f.tel) partes.push(f.tel + " sin teléfono");
-    if (f.hab) partes.push(f.hab + " sin habitación");
-    if (partes.length) h += '<button type="button" class="sl-miss ' + (hoyMan ? "warn" : "mut") + '" data-m="' + esc(g.k) + '">' + IC.alert + "<span>" + partes.join(" · ") + "</span>" + IC.chev + "</button>";
+    h += missBtn(f, g.k, hoyMan);
     const n = conTel(V).length;
     if (n) h += '<button type="button" class="btn pri sl-wa" data-wa="' + esc(g.k) + '">' + IC.wa + "WhatsApp a todos (" + n + ")</button>";
   }
@@ -164,12 +169,7 @@ function pintarDetalle(g, warn) {
     '<label class="sl-hr">Sale <input type="time" id="sl-hr" value="' + esc(g.h) + '" aria-label="Horario de salida"></label></div>' +
     '<div class="bar"><i style="width:' + (c.t ? Math.round(c.ok * 100 / c.t) : 0) + '%"></i></div><p class="hint">Tocá el cuadrito de cada pasajero cuando está en el grupo.</p>' +
     (g.min ? '<div class="sl-minrow ' + (ok ? "ok" : "warn") + '"><span>Mínimo para salir</span><b>' + (ok ? IC.check + "Cumplido · " + tot + " / " + g.min : tot + " / " + g.min + " · faltan " + (g.min - tot)) + "</b></div>" : "") + "</div>";
-  if (f.tel || f.hab) {
-    const partes = [];
-    if (f.tel) partes.push(f.tel + " sin teléfono");
-    if (f.hab) partes.push(f.hab + " sin habitación");
-    h += '<button type="button" class="sl-miss ' + (warn ? "warn" : "mut") + '" data-m="' + esc(g.k) + '">' + IC.alert + "<span>" + partes.join(" · ") + "</span>" + IC.chev + "</button>";
-  }
+  h += missBtn(f, g.k, warn);
   h += '<div class="sl-acts"><button type="button" class="btn pri" id="sl-all"' + (con ? "" : " disabled") + ">" + IC.wa + "Mensaje a todos (" + con + ')</button><button type="button" class="btn" id="sl-share">' + IC.share + "Compartir lista</button></div>";
   const by = {};
   L.forEach((x, i) => { x._i = i; (by[x.hotel || "Sin hotel"] = by[x.hotel || "Sin hotel"] || []).push(x); });
@@ -207,17 +207,14 @@ function abrirFaltantes(k) {
   const g = armar().find(z => z.k === k);
   if (!g) return;
   const vistos = {}, P = [];
-  g.V.forEach(x => { if (vistos[x.id]) return; vistos[x.id] = 1; if (!String(x.tel || "").trim() || !String(x.hab || "").trim()) P.push(x); });
+  g.V.forEach(x => { if (vistos[x.id]) return; vistos[x.id] = 1; const d = faltanDatos(x); if (d.tel || d.hab) P.push(x); });
   if (!P.length) return;
   let h = "<h2>Datos que faltan</h2><p class=\"muted\">" + esc(g.a) + " · " + esc(cap(flarga(g.f))) + "</p>";
   P.forEach((x, i) => {
-    const mio = x.vend === yo(), sinT = !String(x.tel || "").trim(), sinH = !String(x.hab || "").trim();
+    const mio = x.vend === yo();
     h += '<div class="sl-fm" data-id="' + esc(x.id) + '"><b>' + esc(x.nombre) + '</b><small class="muted">' + esc(x.hotel || "Sin hotel") + " · " + esc(paxTxt(x.A, x.N, x.S)) + "</small>";
     if (!mio) h += '<p class="hint">Lo completa ' + esc(x.vend) + ".</p>";
-    else {
-      if (sinT) h += '<label class="sl-lb">Teléfono<input type="tel" inputmode="tel" autocomplete="off" data-f="tel" placeholder="Ej. 47 99980338" aria-label="Teléfono de ' + esc(x.nombre) + '"></label><p class="hint err" data-e="tel" hidden></p>';
-      if (sinH) h += '<label class="sl-lb">Habitación<input type="text" autocomplete="off" data-f="hab" placeholder="Ej: 304" aria-label="Habitación de ' + esc(x.nombre) + '"></label>';
-    }
+    else h += camposFaltantes(faltanDatos(x), "sl-lb", x.nombre);
     h += "</div>";
   });
   const hay = P.some(x => x.vend === yo());

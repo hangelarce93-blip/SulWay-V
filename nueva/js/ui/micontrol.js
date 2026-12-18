@@ -6,7 +6,7 @@ import { sv } from "../core/store.js";
 import { stats, estadoPago, pagadoDe, comis, comVenta, comCiclo, comTxt, comCorto, faltanDatos, paxDe, aDe, nDe, sDe } from "../core/negocio.js";
 import { fmt, r2, dia, dm, hora, hoyISO, fcorta, paxTxt, pl } from "../core/fmt.js";
 import { fmtTel } from "../core/tel.js";
-import { K, uid, enviarVenta, leerFaltantes, guardarFaltantes } from "./envio.js";
+import { K, uid, enviarVenta, leerFaltantes, guardarFaltantes, camposFaltantes } from "./envio.js";
 import * as vender from "./vender.js";
 import { pedirAut } from "./auth.js";
 import * as mensajes from "./mensajes.js";
@@ -28,11 +28,12 @@ let vista = "ciclo", page = null;
 const find = id => state.ventas.find(x => x.id === id);
 const viva = () => page && document.body.contains(page);
 
-/* port de enviarCiclo / guardarLocal */
-const enviarCiclo = c => { if (state.queue) state.queue.push({ tipo: "ciclo", id: c.id, ciclo: JSON.parse(JSON.stringify(c)) }); };
-function guardarLocal(v, msg) {
+const WA_OFICINA = "https://wa.me/554799980338";
+
+/* port de guardarLocal (auth: la autorización que viaja con la venta, si la hay) */
+function guardarLocal(v, msg, auth) {
   sv(K() + "ventas", state.ventas);
-  enviarVenta(v);
+  enviarVenta(v, auth);
   repintar();
   if (msg) toast(msg);
 }
@@ -67,7 +68,7 @@ function pintarCola() {
     const nom = it.tipo === "ciclo" ? "cierre de ciclo" : (it.venta && it.venta.nombre) || "venta";
     h += '<div class="note am mc-note mc-fail"><span class="ic">' + IC.alert + '</span><span class="grow">No se pudo subir: ' + esc(nom) + "<small>" + (MOTIVO[it.err] || "error del servidor") + '</small></span><button type="button" class="btn sm" data-retry="' + esc(it.id) + '">Reintentar</button></div>';
   });
-  if (fall.length) h += '<p class="hint mc-help">Si sigue fallando, <a href="https://wa.me/554799980338" target="_blank" rel="noopener">escribile a la oficina</a>.</p>';
+  if (fall.length) h += '<p class="hint mc-help">Si sigue fallando, <a href="' + WA_OFICINA + '" target="_blank" rel="noopener">escribile a la oficina</a>.</p>';
   el.innerHTML = h;
 }
 /* cambio de la cola: solo se repinta el aviso y se compensa el scroll si estaba por encima de lo que se ve */
@@ -131,10 +132,12 @@ function pintarLista() {
 
 /* ---------- acciones de venta ---------- */
 const editable = v => v && !v.cicloId && !v.anulada;
-function pagoRestante(id) { const v = find(id); if (!editable(v)) return; v.cobrado = true; v.pagado = v.total; guardarLocal(v, "Pagó todo"); }
-function toggleComp(id) { const v = find(id); if (!editable(v)) return; v.comp = !v.comp; guardarLocal(v, v.comp ? "Comprobante recibido" : "Comprobante: no recibido"); }
-function toggleMo(id, k) { const v = find(id); if (!editable(v)) return; const it = v.items[k]; it.mo = !it.mo; guardarLocal(v, it.mo ? "Regalo entregado" : "Regalo: falta entregar"); }
-function toggleDone(id, k) { const v = find(id); if (!editable(v)) return; const it = v.items[k]; it.done = !it.done; guardarLocal(v, it.done ? "Actividad realizada" : "Marca quitada"); }
+/* cambia una venta editable y la guarda; fn devuelve el aviso */
+function mutar(id, fn) { const v = find(id); if (!editable(v)) return; guardarLocal(v, fn(v)); }
+const pagoRestante = id => mutar(id, v => { v.cobrado = true; v.pagado = v.total; return "Pagó todo"; });
+const toggleComp = id => mutar(id, v => { v.comp = !v.comp; return v.comp ? "Comprobante recibido" : "Comprobante: no recibido"; });
+const toggleMo = (id, k) => mutar(id, v => { const it = v.items[k]; it.mo = !it.mo; return it.mo ? "Regalo entregado" : "Regalo: falta entregar"; });
+const toggleDone = (id, k) => mutar(id, v => { const it = v.items[k]; it.done = !it.done; return it.done ? "Actividad realizada" : "Marca quitada"; });
 
 function pagoOv(id) {
   const v = find(id); if (!editable(v)) return;
@@ -142,7 +145,7 @@ function pagoOv(id) {
   let sp = est;
   const s = sheet("<h2>Pago de " + esc(v.nombre) + '</h2><p class="muted">Total ' + fmt(v.total) + '</p>' +
     '<div class="seg" id="mc-opg" role="group" aria-label="Estado del pago">' +
-    ["cob:Pagó todo", "par:Pagó una parte", "pen:No pagó todavía"].map(x => { const [k, t] = x.split(":"); return '<button type="button" class="chip' + (est === k ? " on" : "") + '" data-p="' + k + '">' + t + "</button>"; }).join("") + "</div>" +
+    [["cob", "Pagó todo"], ["par", "Pagó una parte"], ["pen", "No pagó todavía"]].map(([k, t]) => '<button type="button" class="chip' + (est === k ? " on" : "") + '" data-p="' + k + '">' + t + "</button>").join("") + "</div>" +
     '<input id="mc-opm" type="number" inputmode="decimal" step="0.01" placeholder="¿Cuánto pagó? R$" value="' + (est === "par" ? pagadoDe(v) : "") + '"' + (est === "par" ? "" : " hidden") + ">" +
     '<div class="msg-bt"><button type="button" class="btn ghost" data-x>Volver</button><button type="button" class="btn pri" data-ok>Guardar</button></div>');
   const q = s.q;
@@ -181,10 +184,7 @@ async function reactivar(id) {
   const w = find(id);
   if (!a || !w || w.cicloId) return;
   w.anulada = false; w.motivo = ""; w.autorizo = a.nombre;
-  sv(K() + "ventas", state.ventas);
-  enviarVenta(w, a);
-  repintar();
-  toast("Venta reactivada (autorizó " + a.nombre + ")");
+  guardarLocal(w, "Venta reactivada (autorizó " + a.nombre + ")", a);
 }
 
 /* teléfono y/o habitación que faltan: misma carga que en Salidas, para una sola venta */
@@ -193,8 +193,7 @@ function completar(id) {
   const fd = faltanDatos(v);
   if (!fd.tel && !fd.hab) return;
   let h = "<h2>Datos que faltan</h2><p class=\"muted\">" + esc(v.nombre) + "</p>";
-  if (fd.tel) h += '<label class="mc-lb">Teléfono<input type="tel" inputmode="tel" autocomplete="off" data-f="tel" placeholder="Ej. 47 99980338"></label><p class="hint err" data-e="tel" hidden></p>';
-  if (fd.hab) h += '<label class="mc-lb">Habitación<input type="text" autocomplete="off" data-f="hab" placeholder="Ej: 304"></label>';
+  h += camposFaltantes(fd, "mc-lb");
   h += '<div class="msg-bt"><button type="button" class="btn ghost" data-x>Cancelar</button><button type="button" class="btn pri" data-ok>Guardar</button></div>';
   const s = sheet(h), q = s.q;
   q("[data-ok]").onclick = () => {
@@ -229,7 +228,7 @@ function cerrarCiclo() {
     state.ciclos.unshift(c);
     sv(K() + "ciclos", state.ciclos);
     quiet = true;
-    try { A.forEach(v => { v.cicloId = c.id; enviarVenta(v); }); enviarCiclo(c); } finally { quiet = false; }
+    try { A.forEach(v => { v.cicloId = c.id; enviarVenta(v); }); if (state.queue) state.queue.push({ tipo: "ciclo", id: c.id, ciclo: JSON.parse(JSON.stringify(c)) }); } finally { quiet = false; }
     sv(K() + "ventas", state.ventas);
     repintar();
     const e = page.querySelector("#mc-ciclos"); if (e && e.scrollIntoView) e.scrollIntoView({ block: "start" });
@@ -238,7 +237,7 @@ function cerrarCiclo() {
 }
 
 function pintarCierre() {
-  const act = abiertas().filter(v => !v.anulada), s = stats(act, state.ciclos, state.COM);
+  const { act, s } = calcCierre();
   page.querySelector("#mc-cierre").innerHTML =
     '<div class="glass mc-cc"><div class="mc-cch"><h2>Cerrar ciclo' + info("cerrar_ciclo") + "</h2></div>" +
     '<p class="muted">' + (act.length ? pl(s.n, "venta abierta", "ventas abiertas") + " · sin cobrar " + fmt(s.pend) + ". Cerrá el ciclo cuando rindas cuentas con la oficina." : "No hay ventas abiertas para cerrar.") + "</p>" +
@@ -339,7 +338,7 @@ function render(el) {
     '<section id="mc-cierre"></section>' +
     '<section id="mc-ciclos"></section>' +
     '<div class="mc-pie"><button type="button" class="btn" id="mc-tuto">' + IC.play + "Ver tutorial</button>" +
-    '<a class="btn" href="https://wa.me/554799980338" target="_blank" rel="noopener">' + IC.wa + "WhatsApp de la oficina</a>" +
+    '<a class="btn" href="' + WA_OFICINA + '" target="_blank" rel="noopener">' + IC.wa + "WhatsApp de la oficina</a>" +
     '<button type="button" class="btn ghost" id="mc-salir">' + IC.out + "Salir</button></div></div>";
   page = el.firstChild;
   page.onclick = onClick;

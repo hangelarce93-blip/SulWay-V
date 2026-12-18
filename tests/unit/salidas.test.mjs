@@ -33,9 +33,8 @@ test("buckets ordena por fecha y hora", () => {
 
 test("ticket con fecha es grupal, sin fecha individual", () => {
   const cro = [{a:"Cristo Luz",f:"2026-12-19",h:"18:00"}];
-  assert.equal(esGrupal({n:"Cristo Luz",c:"I"}, cro), true);
-  assert.equal(esGrupal({n:"Oceanic Aquarium",c:"I"}, cro), false);
-  assert.equal(esGrupal({n:"Mariscal",c:"E"}, []), true);
+  assert.equal(esGrupal("Cristo Luz", cro), true);
+  assert.equal(esGrupal("Oceanic Aquarium", cro), false);
 });
 
 test("anuladas no cuentan", () => {

@@ -5,7 +5,7 @@ import { go } from "../app.js";
 import { esc, info, stagger } from "./dom.js";
 import { ld, sv } from "../core/store.js";
 import { fmt, hora, dia, fcorta, paxTxt, pl } from "../core/fmt.js";
-import { esGrupal } from "../core/salidas.js";
+import { esGrupal, porFechaHora } from "../core/salidas.js";
 import { IC, pedir, num, queVendio, croDeGD } from "./gerencia.js";
 
 const CK = "sw9_tablero";
@@ -50,7 +50,7 @@ async function cargar() {
 }
 
 /* ---------- derivados ---------- */
-const lista = () => (data.semana.lista || []).slice().sort((a, b) => a.f < b.f ? -1 : a.f > b.f ? 1 : (a.h || "99") < (b.h || "99") ? -1 : (a.h || "99") > (b.h || "99") ? 1 : 0);
+const lista = () => (data.semana.lista || []).slice().sort(porFechaHora);
 const gDe = x => x.g || GEN;
 const croDeGrupo = g => {
   const full = croDeGD(data.cro, g);
@@ -117,7 +117,7 @@ function porCoord() {
     (r.coord || []).forEach(x => {
       const c = C[x.n] || (C[x.n] = { n: x.n, G: {}, I: {}, g: 0, i: 0 });
       (x.tk || []).forEach(e => {
-        const gr = esGrupal({ c: "I", n: e.n }, cro), M = gr ? c.G : c.I;
+        const gr = esGrupal(e.n, cro), M = gr ? c.G : c.I;
         M[e.n] = (M[e.n] || 0) + e.c;
         if (gr) c.g += e.c; else c.i += e.c;
       });

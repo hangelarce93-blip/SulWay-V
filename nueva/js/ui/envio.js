@@ -1,6 +1,7 @@
 /* Piezas compartidas por Vender, Salidas y Mi control: id nuevo, envío de una venta a la cola
    (la cola conserva la autorización previa si no llega otra, como v8.3) y carga de teléfono/habitación. */
 import { state } from "../app.js";
+import { esc } from "./dom.js";
 import { normTel } from "../core/tel.js";
 import { userKey } from "../core/store.js";
 
@@ -31,6 +32,13 @@ export function leerFaltantes(el) {
   }
   if (hi && hi.value.trim()) hab = hi.value.trim();
   return { tel, hab };
+}
+
+/* Campos de teléfono y/o habitación que faltan en una venta (f = faltanDatos). cls: clase del <label>; nombre: si va, se usa en el aria-label. */
+export function camposFaltantes(f, cls, nombre) {
+  const al = t => nombre != null ? ' aria-label="' + t + " de " + esc(nombre) + '"' : "";
+  return (f.tel ? '<label class="' + cls + '">Teléfono<input type="tel" inputmode="tel" autocomplete="off" data-f="tel" placeholder="Ej. 47 99980338"' + al("Teléfono") + '></label><p class="hint err" data-e="tel" hidden></p>' : "") +
+    (f.hab ? '<label class="' + cls + '">Habitación<input type="text" autocomplete="off" data-f="hab" placeholder="Ej: 304"' + al("Habitación") + "></label>" : "");
 }
 
 /* aplica lo cargado a la venta y la manda a la cola; true si cambió algo */
