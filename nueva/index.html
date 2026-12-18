@@ -18,5 +18,23 @@
 <link rel="stylesheet" href="css/gestion.css">
 </head><body>
 <div id="app"></div>
+<script>
+/* Si la app no llega a arrancar (archivo roto o que no llega, navegador viejo), en vez de quedar en negro
+   se ve una barra con el error para mandarle a Ángel, como en v8.3. app.js pone __swok al terminar de arrancar. */
+(function () {
+  function bar(m, l) {
+    if (window.__swok) return;
+    try {
+      var e = document.getElementById("errbar");
+      if (!e) { e = document.createElement("div"); e.id = "errbar"; e.setAttribute("role", "alert"); e.style.cssText = "position:fixed;left:0;right:0;bottom:0;z-index:99;background:#b42318;color:#fff;font:13px/1.4 sans-serif;padding:10px 12px;word-break:break-word"; document.body.appendChild(e); }
+      e.textContent = "Error al abrir la app: " + m + (l ? " (línea " + l + ")" : "") + ". Mandale una captura de esto a Ángel. " + navigator.userAgent;
+    } catch (x) { /* nada más que hacer */ }
+  }
+  window.onerror = function (m, u, l) { bar(m, l); };
+  addEventListener("unhandledrejection", function (ev) { var r = ev.reason; bar(r && r.message ? r.message : String(r)); });
+  addEventListener("error", function (ev) { var t = ev.target; if (t && t.tagName === "SCRIPT") bar("no se pudo cargar " + t.getAttribute("src")); }, true);
+})();
+</script>
+<script nomodule>document.getElementById("app").innerHTML = '<p style="padding:24px;color:#fff;font:16px/1.5 sans-serif">Este navegador es muy viejo para SulWay. Actualizá Chrome o Safari y volvé a abrir la app.</p>';</script>
 <script type="module" src="js/app.js"></script>
 </body></html>

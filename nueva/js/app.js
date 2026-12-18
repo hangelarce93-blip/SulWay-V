@@ -227,6 +227,7 @@ async function boot() {
   await intro_;
   const s = ld("sw7_sesion", null);
   start(s && s.codigo ? s : null);
+  window.__swok = true; // ya arrancó: la barra de error de index.html deja de aparecer
 }
 boot();
 

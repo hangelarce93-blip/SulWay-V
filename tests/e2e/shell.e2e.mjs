@@ -107,3 +107,22 @@ test("en celular la navegación sigue abajo", async () => {
     assert.ok(nv.y + nv.height >= 844 - 1 && nv.y > 700);
   } finally { await close(); }
 });
+test("si la app no arranca, muestra la barra de error para mandarle a Ángel (como v8.3)", async () => {
+  const {page, context, close} = await openApp();
+  try {
+    await page.waitForSelector("#codigo");
+    assert.equal(await page.locator("#errbar").count(), 0);
+    const login = u => u.pathname.endsWith("/js/ui/login.js");
+    // un archivo con un error de sintaxis
+    await context.route(login, r => r.fulfill({contentType: "text/javascript", body: "export function render( {"}));
+    await page.reload();
+    await page.waitForSelector("#errbar");
+    assert.match(await page.textContent("#errbar"), /^Error al abrir la app: .+\. Mandale una captura de esto a Ángel\. Mozilla/);
+    // un archivo que no llega
+    await context.unroute(login);
+    await context.route(login, r => r.fulfill({status: 404, body: "no"}));
+    await page.reload();
+    await page.waitForSelector("#errbar");
+    assert.match(await page.textContent("#errbar"), /^Error al abrir la app: no se pudo cargar js\/app\.js\. Mandale una captura/);
+  } finally { await close(); }
+});
