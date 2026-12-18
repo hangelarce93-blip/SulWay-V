@@ -75,6 +75,13 @@ document.addEventListener("click", e => {
   const h = sheet('<p>' + txt + '</p><button class="btn pri" type="button" data-x>Entendido</button>');
 });
 
+// Repinta (fn) y deja el scroll donde estaba: el contenido se reemplaza y la pantalla no salta.
+export function repintarSinSaltar(fn) {
+  const y = scrollY;
+  fn();
+  scrollTo(0, y);
+}
+
 // Entrada escalonada: marca los hijos directos con --i (tope 10); el CSS de .stagger hace el resto.
 export function stagger(el, max = 10) {
   el.classList.add("stagger");

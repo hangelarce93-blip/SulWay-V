@@ -1,7 +1,7 @@
 /* Mi control del coordinador (port de drawVentas / card / cerrarCiclo / drawPagos de v8.3).
    Lo vendido, lo sin cobrar, la comisión, el cierre de ciclo, los ciclos cerrados y atajos. */
 import { state, salir, go } from "../app.js";
-import { esc, toast, sheet, info, stagger, svg, ICONS } from "./dom.js";
+import { esc, toast, sheet, info, stagger, svg, ICONS, repintarSinSaltar } from "./dom.js";
 import { sv } from "../core/store.js";
 import { stats, estadoPago, pagadoDe, comis, comVenta, comCiclo, comTxt, comCorto, faltanDatos, paxDe, aDe, nDe, sDe } from "../core/negocio.js";
 import { fmt, r2, dia, dm, hora, hoyISO, fcorta, paxTxt, pl } from "../core/fmt.js";
@@ -290,10 +290,7 @@ function pintar() {
   pintarKpis(); pintarCola(); pintarLista(); pintarCierre(); pintarCiclos();
 }
 function repintar() {
-  if (!viva()) return;
-  const y = scrollY;
-  pintar();
-  scrollTo(0, y);
+  if (viva()) repintarSinSaltar(pintar);
 }
 
 function onClick(e) {

@@ -1,7 +1,7 @@
 /* Service worker de SulWay v9: app instalable y sin internet. */
 // Si cambia cualquier archivo de nueva/ (o se suma uno), corré: node scripts/sw-stamp.mjs (actualiza BUILD y PRECACHE)
 const VERSION = "v9.0.0";
-const BUILD = "936a61eddb";
+const BUILD = "d4cf38cc99";
 const CACHE = "sulway-" + VERSION + "-" + BUILD;
 const PRECACHE = [
   "./",

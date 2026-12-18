@@ -1,6 +1,6 @@
 /* Gestión de gerencia en cuatro apartados: Coordinadores · Grupos y cronogramas · Precios · Más.
    Cada cambio pide código de gerencia + justificación (port de la Gestión de v8.3). */
-import { esc, toast, stagger } from "../dom.js";
+import { esc, toast, stagger, repintarSinSaltar } from "../dom.js";
 import { S, I, cargar, clone, viva, croVen, limpiarBorradores } from "./base.js";
 import * as coords from "./coords.js";
 import * as grupos from "./grupos.js";
@@ -44,9 +44,8 @@ function pintar(anim) {
     h = (cv.length ? '<div class="note am gs-ven"><span class="ic">' + I.alert + '</span><span class="grow">Sin fechas desde hoy en: ' + cv.map(esc).join(", ") + ". Sus coordinadores no pueden vender excursiones. Cargá la semana.</span>" +
       '<button type="button" class="btn sm" data-a="goven" data-g="' + esc(cv[0]) + '">Cargar</button></div>' : "") + SEC[S.tab].html();
   }
-  const y = scrollY;
-  body.innerHTML = h;
-  if (anim) stagger(body); else { body.classList.remove("stagger"); scrollTo(0, y); }
+  if (anim) { body.innerHTML = h; stagger(body); }
+  else repintarSinSaltar(() => { body.innerHTML = h; body.classList.remove("stagger"); });
 }
 
 async function onClick(e) {

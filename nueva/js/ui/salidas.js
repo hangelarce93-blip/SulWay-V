@@ -1,7 +1,7 @@
 /* Salidas en una sola página: Hoy → Mañana → Próximos días (port de cargarSalidas / drawSalidas /
    drawDetalle de v8.3). Los pasajeros sin teléfono o habitación aparecen igual y se completan acá. */
 import { state } from "../app.js";
-import { esc, toast, sheet, info, stagger, svg, ICONS } from "./dom.js";
+import { esc, toast, sheet, info, stagger, svg, ICONS, repintarSinSaltar } from "./dom.js";
 import { ld, sv } from "../core/store.js";
 import { post, DEMO } from "../core/api.js";
 import { croDe, paxDe, normCro, faltanDatos } from "../core/negocio.js";
@@ -71,10 +71,7 @@ function cargar() {
 
 const viva = () => page && document.body.contains(page);
 function repintar() {
-  if (!viva()) return;
-  const y = scrollY;
-  pintar(false);
-  scrollTo(0, y);
+  if (viva()) repintarSinSaltar(() => pintar(false));
 }
 
 /* botón "N sin teléfono · M sin habitación" (vacío si no falta nada); warn = ámbar, si no gris */
