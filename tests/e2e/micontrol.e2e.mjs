@@ -150,6 +150,20 @@ test("Salir con cambios pendientes de subir sigue bloqueado, con el motivo corre
   } finally { await conRed.close(); }
 });
 
+test("si el código vence con una hoja abierta, la hoja se cierra con la expulsión", async () => {
+  let sync = {ok: true};
+  const {page, close} = await abrir({fixtures: {sync: () => sync}});
+  try {
+    await page.click("[data-c]");
+    await page.waitForSelector(".sov");
+    sync = {ok: false, error: "vencido"};
+    await page.evaluate(() => dispatchEvent(new Event("online")));
+    await page.waitForSelector("#codigo");
+    assert.equal(await page.locator(".sov").count(), 0);
+    assert.match(await page.textContent("#ts"), /venció/);
+  } finally { await close(); }
+});
+
 test("cancelar exige motivo", async () => {
   const {page, calls, close} = await abrir();
   try {

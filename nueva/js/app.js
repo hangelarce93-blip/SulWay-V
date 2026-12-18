@@ -98,10 +98,12 @@ function cargarGerencia() {
 }
 ["tablero", "historial", "gestion"].forEach(n => registerView(n, { roles: ["gerencia"], load: cargarGerencia }));
 
+/* tutorial y hojas abiertas (Pago, Cerrar ciclo, autorización…): con otra sesión o sin sesión quedarían colgadas */
+const cerrarCapas = () => document.querySelectorAll(".tuto, .sov").forEach(t => t.remove());
 /* deja la app en la pantalla de ingreso (la sesión ya no está guardada) */
 function sinSesion(msg) {
   state.ses = null; state.queue = null;
-  document.querySelectorAll(".tuto").forEach(t => t.remove());
+  cerrarCapas();
   build();
   if (msg) toast(msg);
 }
@@ -144,7 +146,7 @@ function leerSesion() {
   if (!guardada && !ses) return false;
   if (!guardada) { sinSesion("Se cerró la sesión"); return true; }
   if (!ses || guardada.codigo !== ses.codigo || guardada.nombre !== ses.nombre) {
-    document.querySelectorAll(".tuto").forEach(t => t.remove());
+    cerrarCapas();
     start(guardada);
     return true;
   }
