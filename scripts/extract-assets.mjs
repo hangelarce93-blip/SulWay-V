@@ -16,6 +16,8 @@ function dataUri(name) {
   return m[1];
 }
 // nueva/img/logo.png es la fuente de verdad (versionado); ya no se regenera desde v8.3.
+// Logo e íconos se recomprimieron después sin pérdida (oxipng + zopfli, mismos píxeles): si los íconos se
+// regeneran acá quedan con los mismos píxeles pero más pesados.
 fs.writeFileSync(path.join(img, 'qr-pix.png'), Buffer.from(dataUri('QR'), 'base64'));
 
 const logoB64 = fs.readFileSync(path.join(img, 'logo.png')).toString('base64');
