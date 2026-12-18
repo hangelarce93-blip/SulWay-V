@@ -91,4 +91,4 @@ function render(el) {
   cargar();
 }
 
-export const view = { render, refresh: () => {}, roles: ["gerencia"] };
+export const view = { render, roles: ["gerencia"] };

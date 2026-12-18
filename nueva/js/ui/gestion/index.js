@@ -90,4 +90,5 @@ function leave() {
   return true;
 }
 
-export const view = { render, leave, refresh() { /* no repinta: hay formularios en edición */ }, roles: ["gerencia"] };
+/* sin refresh: un sync no repinta Gestión, hay formularios en edición */
+export const view = { render, leave, roles: ["gerencia"] };
