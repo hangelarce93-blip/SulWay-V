@@ -2,7 +2,10 @@
    (la cola conserva la autorización previa si no llega otra, como v8.3) y carga de teléfono/habitación. */
 import { state } from "../app.js";
 import { normTel } from "../core/tel.js";
+import { userKey } from "../core/store.js";
 
+/* prefijo de las claves sw7_ del usuario en sesión */
+export const K = () => userKey(state.ses.nombre);
 export const uid = p => (p || "v") + Date.now().toString(36) + Math.random().toString(36).slice(2, 6);
 
 export function enviarVenta(v, auth) {

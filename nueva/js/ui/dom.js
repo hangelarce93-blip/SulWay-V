@@ -19,6 +19,8 @@ export const ICONS = {
   users: svg('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.4 2.7-5.5 6-5.5s6 2.1 6 5.5M16 5.2a3.2 3.2 0 010 5.6M18 14.8c1.7.7 3 2.3 3 5.2"/>'),
 };
 
+export const reducedMotion = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
+
 let tt;
 export function toast(msg) {
   let t = $("ts");

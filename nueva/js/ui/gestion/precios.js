@@ -1,8 +1,8 @@
 /* Precios: lista, precios especiales y comisión por atractivo
    (ports de gsave, nuevaExcursion, nuevoEspecial, qesp y gcsave de v8.3) */
 import { esc, toast, info } from "../dom.js";
-import { fmt, hoyISO, masDias, nrm } from "../../core/fmt.js";
-import { S, I, gsheet, gAut, authDe, gPost, clone, ddmm } from "./base.js";
+import { fmt, hoyISO, masDias, nrm, ddmm } from "../../core/fmt.js";
+import { S, I, gsheet, gAut, authDe, gPost, clone } from "./base.js";
 
 const SUBS = [["lista", "Precios", ""], ["esp", "Especiales", ""], ["com", "Comisiones", " por atractivo"]];
 

@@ -18,6 +18,7 @@ export const dia = ts => { const d = new Date(ts); return d.getFullYear() + "-" 
 export const dm = ts => { const d = new Date(ts); return p2(d.getDate()) + "/" + p2(d.getMonth() + 1); };
 export const hora = ts => { const d = new Date(ts); return p2(d.getHours()) + ":" + p2(d.getMinutes()); };
 export const hoyISO = (now = Date.now()) => dia(now);
+export const ddmm = f => f ? f.slice(8, 10) + "/" + f.slice(5, 7) : "";
 export const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
 
 export function fISO(f) {

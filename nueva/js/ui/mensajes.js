@@ -2,14 +2,14 @@
    Sin costo: abre WhatsApp con el texto escrito. Se muestran en una hoja (sheet). */
 import { state } from "../app.js";
 import { esc, toast, sheet } from "./dom.js";
-import { ld, sv, userKey } from "../core/store.js";
+import { ld, sv } from "../core/store.js";
 import { DEFMSG, croDe, paxDe, aDe, nDe, sDe, estadoPago, pagadoDe } from "../core/negocio.js";
+import { K } from "./envio.js";
 import { fmtTel } from "../core/tel.js";
 import { fmt, r2, p2, fISO, flarga, hoyISO, primer, paxTxt, pl, DIAS } from "../core/fmt.js";
 
 /* horario de salida elegido a mano (clave del grupo); lo comparten Salidas y los mensajes, como shora de v8.3 */
 export const shora = {};
-const K = () => userKey(state.ses.nombre);
 const yo = () => (state.ses && (state.ses.msg || state.ses.nombre)) || "";
 const hrDe = g => shora[g.k] || g.h || "";
 const llenar = (t, V) => t.replace(/\{(\w+)\}/g, (m, k) => V[k] != null ? V[k] : m);
@@ -54,27 +54,26 @@ function valoresSU(v) {
 }
 const ventaDe = x => x && state.ses && x.vend === state.ses.nombre ? state.ventas.find(v => v.id === x.id) : null;
 
-export function abrirPrimer(v) {
+function abrirUno(v, tipo) {
   if (!v || !v.tel) { toast("Esta venta no tiene teléfono"); return; }
-  abrir({ tipo: "pc", g: { k: "pc", a: "", f: hoyISO(), h: "" }, solo: true, L: [{ id: v.id, nombre: v.nombre, hotel: v.hotel, hab: v.hab, tel: v.tel, vend: state.ses.nombre }] });
+  abrir({ tipo, g: { k: tipo, a: "", f: hoyISO(), h: "" }, solo: true, su: tipo === "su", L: [{ id: v.id, nombre: v.nombre, hotel: v.hotel, hab: v.hab, tel: v.tel, vend: state.ses.nombre }] });
 }
-export function abrirSuma(v) {
-  if (!v || !v.tel) { toast("Esta venta no tiene teléfono"); return; }
-  abrir({ tipo: "su", g: { k: "su", a: "", f: hoyISO(), h: "" }, solo: true, su: true, L: [{ id: v.id, nombre: v.nombre, hotel: v.hotel, hab: v.hab, tel: v.tel, vend: state.ses.nombre }] });
-}
+export const abrirPrimer = v => abrirUno(v, "pc");
+export const abrirSuma = v => abrirUno(v, "su");
 
 /* abrir({tipo:"pc"|"su"|"rec"|"nv", L, g, solo?, su?}) */
 export function abrir({ tipo, L, g, solo, su }) {
   if (!L || !L.length) return null;
   const st = { L, i: 0, g, tipo: tipo || (g.f === hoyISO() ? "nv" : "rec"), sent: 0, solo: !!solo, su: !!su };
   const msgs = ld(K() + "msgs", {});
-  const h = sheet("", {});
+  const h = sheet("");
   const body = h.el.querySelector(".sbody");
   function pint() {
     const x = st.L[st.i], bulk = st.L.length > 1, ult = st.i >= st.L.length - 1, vv = ventaDe(x);
     if ((st.tipo === "pc" || st.tipo === "su") && !vv) st.tipo = "rec";
     const pc = st.tipo === "pc", sua = st.tipo === "su";
     const V = sua ? valoresSU(vv) : pc ? valoresPC(vv) : valores(x, g);
+    const keys = sua ? ["actividades", "cierre", "coordinador", "nombre"] : pc ? ["itinerario", "pago", "coordinador", "hotel", "nombre"] : ["dia", "hora", "actividad", "coordinador", "hotel", "nombre"];
     const tpl = sua ? (msgs.__su || DEFMSG.su) : pc ? (msgs.__pc || DEFMSG.pc) : plantilla(msgs, g.a, st.tipo);
     const seg = (t, lbl) => '<button type="button" class="chip' + (st.tipo === t ? " on" : "") + '" data-t="' + t + '">' + lbl + "</button>";
     body.innerHTML = '<h2 class="msg-h">WhatsApp a ' + esc(x.nombre) + (bulk ? ' <span class="muted">(' + (st.i + 1) + " de " + st.L.length + ")</span>" : "") + "</h2>" +
@@ -89,9 +88,7 @@ export function abrir({ tipo, L, g, solo, su }) {
     if ($("#mh")) $("#mh").onchange = function () { shora[g.k] = this.value; g.h = this.value; pint(); };
     $("#msv").onclick = () => {
       let t = $("#mt").value;
-      const V2 = sua ? valoresSU(vv) : pc ? valoresPC(vv) : valores(x, g);
-      (sua ? ["actividades", "cierre", "coordinador", "nombre"] : pc ? ["itinerario", "pago", "coordinador", "hotel", "nombre"] : ["dia", "hora", "actividad", "coordinador", "hotel", "nombre"])
-        .forEach(k => { if (V2[k] && V2[k].length > 1) t = t.split(V2[k]).join("{" + k + "}"); });
+      keys.forEach(k => { if (V[k] && V[k].length > 1) t = t.split(V[k]).join("{" + k + "}"); });
       if (sua) { msgs.__su = t; toast("Texto guardado"); }
       else if (pc) { msgs.__pc = t; toast("Primer contacto guardado"); }
       else { msgs[g.a] = msgs[g.a] || {}; msgs[g.a][st.tipo] = t; toast("Texto guardado para " + g.a); }

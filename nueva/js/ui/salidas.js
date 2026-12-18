@@ -2,11 +2,11 @@
    drawDetalle de v8.3). Los pasajeros sin teléfono o habitación aparecen igual y se completan acá. */
 import { state } from "../app.js";
 import { esc, toast, sheet, info, stagger, svg, ICONS } from "./dom.js";
-import { ld, sv, userKey } from "../core/store.js";
+import { ld, sv } from "../core/store.js";
 import { post, DEMO } from "../core/api.js";
 import { croDe, paxDe, normCro } from "../core/negocio.js";
 import { misEntradas, grupos, cuenta, pkey, buckets, faltantes } from "../core/salidas.js";
-import { leerFaltantes, guardarFaltantes } from "./envio.js";
+import { K, leerFaltantes, guardarFaltantes } from "./envio.js";
 import { lunesISO, flarga, cap, nrm, hora, paxTxt } from "../core/fmt.js";
 import * as mensajes from "./mensajes.js";
 
@@ -17,7 +17,6 @@ const IC = {
   share: svg('<path d="M12 15V4M8 8l4-4 4 4M5 13v6a1 1 0 001 1h12a1 1 0 001-1v-6"/>'),
 };
 
-const K = () => userKey(state.ses.nombre);
 const yo = () => state.ses.nombre;
 let mode = "mios", sdet = null, pastOpen = false, sOff = false, SALC = null, pres = {}, page = null;
 const shora = mensajes.shora;

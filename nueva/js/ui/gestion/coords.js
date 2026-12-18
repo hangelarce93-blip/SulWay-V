@@ -1,8 +1,8 @@
 /* Coordinadores: alta, comisión, apagar y reactivar (ports de altaCoordinador, comisionCoordinador, goff y reactivarCoordinador) */
 import { esc, toast, info } from "../dom.js";
-import { hoyISO, masDias } from "../../core/fmt.js";
+import { hoyISO, masDias, ddmm } from "../../core/fmt.js";
 import { comTxt } from "../../core/negocio.js";
-import { S, I, gsheet, gAut, authDe, gPost, ddmm } from "./base.js";
+import { S, I, gsheet, gAut, authDe, gPost } from "./base.js";
 
 const CTAB = '<p class="hint" id="gs-ctab" hidden>Cobra lo que diga la tabla de Precios → Comisión por atractivo: por atractivo y por edad, en R$ o en %.</p>';
 const segTipo = t => '<div class="seg gs-seg" id="gs-tip">' +

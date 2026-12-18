@@ -3,9 +3,10 @@
    Datos: panel {dias:-1, grupo:"*"} para la lista de grupos, panel por grupo (como PC de v8.3) y semana. */
 import { go } from "../app.js";
 import { esc, info, stagger } from "./dom.js";
+import { ld, sv } from "../core/store.js";
 import { fmt, hora, dia, fcorta, paxTxt, pl } from "../core/fmt.js";
 import { esGrupal } from "../core/salidas.js";
-import { IC, pedir, cache, num, queVendio } from "./gerencia.js";
+import { IC, pedir, num, queVendio, croDeGD } from "./gerencia.js";
 
 const CK = "sw9_tablero";
 const GEN = "General";
@@ -15,7 +16,7 @@ const viva = () => page && document.body.contains(page);
 
 /* ---------- datos ---------- */
 async function pedirTodo() {
-  const prev = cache.get(CK, null);
+  const prev = ld(CK, null);
   const [all, sem, ges] = await Promise.all([pedir({ accion: "panel", dias: -1, grupo: "*" }), pedir({ accion: "semana" }), pedir({ accion: "gestion" })]);
   if (all.offline || sem.offline) return { offline: true };
   if (!all.r || !sem.r) return { error: true };
@@ -43,8 +44,8 @@ async function cargar() {
   const res = await pedirTodo();
   if (t !== tok || !viva()) return;
   cargando = false;
-  if (res.d) { data = res.d; offline = false; cache.set(CK, data); }
-  else { offline = !!res.offline; if (!data) data = cache.get(CK, null); if (!data) { pintarVacio(res.offline); return; } }
+  if (res.d) { data = res.d; offline = false; sv(CK, data); }
+  else { offline = !!res.offline; if (!data) data = ld(CK, null); if (!data) { pintarVacio(res.offline); return; } }
   pintar();
 }
 
@@ -52,8 +53,8 @@ async function cargar() {
 const lista = () => (data.semana.lista || []).slice().sort((a, b) => a.f < b.f ? -1 : a.f > b.f ? 1 : (a.h || "99") < (b.h || "99") ? -1 : (a.h || "99") > (b.h || "99") ? 1 : 0);
 const gDe = x => x.g || GEN;
 const croDeGrupo = g => {
-  const c = data.cro, full = c && ((c.cronos && c.cronos[g]) || (g === GEN ? c.cronograma : null));
-  if (full && full.length) return full.map(x => ({ a: x.a, f: x.f, h: x.h }));
+  const full = croDeGD(data.cro, g);
+  if (full.length) return full.map(x => ({ a: x.a, f: x.f, h: x.h }));
   return (data.semana.lista || []).filter(x => gDe(x) === g).map(x => ({ a: x.a, f: x.f, h: x.h }));
 };
 const tkDe = r => (r.coord || []).reduce((s, x) => s + (+x.tkN || 0), 0);
@@ -184,7 +185,7 @@ function pintarVacio(off) {
 }
 
 function render(el) {
-  data = cache.get(CK, null); offline = false; cargando = true;
+  data = ld(CK, null); offline = false; cargando = true;
   el.innerHTML = '<div class="gr-page" id="gr-page"><div class="gr-top"><div class="gr-tt"><h1>Tablero</h1><p id="gr-nota" class="gr-nota"></p></div>' +
     '<button type="button" class="btn sm gr-rf" id="gr-ref" aria-label="Actualizar">' + IC.refresh + "<span>Actualizar</span></button></div>" +
     '<div class="bento gr-bento"><section class="tile lg glass gr-a" id="gr-t1" aria-busy="true">' + sk(4) + '</section><section class="tile md glass gr-b" id="gr-t2" aria-busy="true">' + sk(5) + '</section><section class="tile md glass gr-c3" id="gr-t3" aria-busy="true">' + sk(4) + '</section><section class="tile md glass gr-d" id="gr-t4" aria-busy="true">' + sk(3) + "</section></div></div>";

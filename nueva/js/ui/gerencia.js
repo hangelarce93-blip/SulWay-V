@@ -1,7 +1,6 @@
 /* Piezas compartidas de Tablero e Historial (gerencia): íconos, pedidos al servidor y datos guardados */
 import { state } from "../app.js";
 import { post } from "../core/api.js";
-import { ld, sv } from "../core/store.js";
 import { esc, svg, ICONS } from "./dom.js";
 import { fmt } from "../core/fmt.js";
 
@@ -25,7 +24,8 @@ export async function pedir(body) {
     return { r };
   } catch (e) { return { offline: true }; }
 }
-export const cache = { get: (k, d) => ld(k, d), set: (k, v) => sv(k, v) };
+/* cronograma de un grupo dentro de lo que devuelve gestion (General usa `cronograma`) */
+export const croDeGD = (GD, g) => (GD && ((GD.cronos && GD.cronos[g]) || (g === "General" ? GD.cronograma : null))) || [];
 export const num = n => String(Math.round(+n || 0));
 /* qué vendió cada coordinador: excursiones y tickets (port de "Qué vendió cada uno" de renderPanel); lo usan Tablero e Historial */
 export function queVendio(r) {

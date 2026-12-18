@@ -2,11 +2,11 @@
    Lo vendido, lo sin cobrar, la comisión, el cierre de ciclo, los ciclos cerrados y atajos. */
 import { state, salir, go } from "../app.js";
 import { esc, toast, sheet, info, stagger, svg, ICONS } from "./dom.js";
-import { sv, userKey } from "../core/store.js";
+import { sv } from "../core/store.js";
 import { stats, estadoPago, pagadoDe, comis, comVenta, comCiclo, comTxt, comCorto, faltanDatos, paxDe, aDe, nDe, sDe } from "../core/negocio.js";
 import { fmt, r2, dia, dm, hora, hoyISO, fcorta, paxTxt, pl } from "../core/fmt.js";
 import { fmtTel } from "../core/tel.js";
-import { uid, enviarVenta, leerFaltantes, guardarFaltantes } from "./envio.js";
+import { K, uid, enviarVenta, leerFaltantes, guardarFaltantes } from "./envio.js";
 import * as vender from "./vender.js";
 import { pedirAut } from "./auth.js";
 import * as mensajes from "./mensajes.js";
@@ -24,7 +24,6 @@ const IC = {
   out: svg('<path d="M10 4H6a1 1 0 00-1 1v14a1 1 0 001 1h4M15 8l4 4-4 4M19 12H9"/>'),
 };
 
-const K = () => userKey(state.ses.nombre);
 let vista = "ciclo", page = null;
 const find = id => state.ventas.find(x => x.id === id);
 const viva = () => page && document.body.contains(page);

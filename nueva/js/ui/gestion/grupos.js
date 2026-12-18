@@ -1,15 +1,16 @@
 /* Grupos y cronogramas: grupos, sus coordinadores y la semana de cada uno
    (ports de grupoNuevo, ggsave, ggdel, copiarCrono, correrFechas, semana siguiente y gcro de v8.3) */
 import { esc, toast, info } from "../dom.js";
-import { fISO, masDias } from "../../core/fmt.js";
+import { fISO, masDias, ddmm } from "../../core/fmt.js";
 import { semanaSig } from "../../core/negocio.js";
-import { S, I, gsheet, gAut, authDe, gPost, gNames, croNota, ddmm } from "./base.js";
+import { S, I, gsheet, gAut, authDe, gPost, gNames, croNota, borrador } from "./base.js";
+import { croDeGD } from "../gerencia.js";
 
 const nota = c => { const n = croNota(c); return esc(n.txt) + (n.warn ? ' <span class="gs-warn">' + I.alert + esc(n.warn) + "</span>" : ""); };
 const miembros = () => S.gm[S.GG] || (S.gm[S.GG] = ((((S.GD.grupos || []).find(x => x.g === S.GG)) || {}).coords || []).slice());
 const lista = () => {
   const GD = S.GD, g = S.GG;
-  return S.cros[g] || (S.cros[g] = ((GD.cronos && GD.cronos[g]) || (g === "General" ? GD.cronograma : null) || []).map(c => ({ a: c.a, f: c.f, h: c.h, min: c.min || "" })));
+  return S.cros[g] || (S.cros[g] = borrador(croDeGD(GD, g)));
 };
 
 export function html() {
@@ -131,8 +132,8 @@ function copiar() {
   const gl = gNames().filter(g => g !== S.GG);
   const h = gsheet("<h2>Copiar cronograma</h2><p class=\"muted\">Trae las excursiones, fechas y horas de otro grupo a <b>" + esc(S.GG) + '</b>. Después corrés las fechas y guardás.</p><select class="gs-sel" id="gs-cs">' + gl.map(g => '<option value="' + esc(g) + '">' + esc(g) + "</option>").join("") + '</select><div class="msg-bt"><button type="button" class="btn ghost" data-x>Cancelar</button><button type="button" class="btn pri" id="gs-ok">Copiar</button></div>');
   h.el.querySelector("#gs-ok").onclick = () => {
-    const g = h.el.querySelector("#gs-cs").value, src = (S.GD.cronos && S.GD.cronos[g]) || (g === "General" ? S.GD.cronograma : null) || [];
-    S.cros[S.GG] = src.map(c => ({ a: c.a, f: c.f, h: c.h, min: c.min || "" }));
+    const g = h.el.querySelector("#gs-cs").value, src = croDeGD(S.GD, g);
+    S.cros[S.GG] = borrador(src);
     h.close(); S.repintar(); toast("Copiado de " + g + ": ajustá las fechas y guardá");
   };
 }

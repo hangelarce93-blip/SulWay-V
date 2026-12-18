@@ -1,12 +1,12 @@
 /* Vender en 3 pasos (port de la venta de v8.3: guardar, etiquetaDia, etiquetaPrecio, pedirPasada,
    pedirAut, editar, agregarA). El estado del formulario vive en F: sobrevive a refresh() y a los pasos. */
 import { state, go } from "../app.js";
-import { uid, enviarVenta } from "./envio.js";
-import { $, esc, toast, sheet, info, stagger, svg, ICONS } from "./dom.js";
-import { ld, sv, userKey } from "../core/store.js";
-import { DEF, acts, croDe, salio, dispAct, dispItem, precioItem, aDe, nDe, sDe, paxDe, estadoPago, pagadoDe } from "../core/negocio.js";
+import { K, uid, enviarVenta } from "./envio.js";
+import { $, esc, toast, sheet, info, stagger, svg, ICONS, reducedMotion } from "./dom.js";
+import { ld, sv } from "../core/store.js";
+import { DEF, acts, croDe, salio, dispAct, dispItem, precioItem, precioNi as ni, precioMy as my, aDe, nDe, sDe, paxDe, estadoPago, pagadoDe } from "../core/negocio.js";
 import { normTel, fmtTel, pais } from "../core/tel.js";
-import { fmt, r2, hoyISO, masDias, fISO, fcorta, nrm, cap, D3, DIAS, paxTxt, primer } from "../core/fmt.js";
+import { fmt, r2, hoyISO, masDias, fISO, fcorta, ddmm, nrm, cap, D3, DIAS, paxTxt, primer } from "../core/fmt.js";
 import * as mensajes from "./mensajes.js";
 import { pedirAut } from "./auth.js";
 
@@ -21,8 +21,6 @@ const IC = {
 
 /* ---------- estado del formulario ---------- */
 let F = null;
-const K = () => userKey(state.ses.nombre);
-const reduce = () => matchMedia("(prefers-reduced-motion: reduce)").matches;
 const pcDefault = () => !state.ses || ld(K() + "pc", true) !== false;
 
 function nuevo() {
@@ -44,10 +42,8 @@ function total() {
   F.keep.forEach(k => { t += k.p; });
   return r2(t);
 }
-const ni = x => x.ni != null ? x.ni : x.a;
-const my = x => x.my != null ? x.my : x.a;
 const fechaAct = ac => { const c = croDe(state.CRO, ac); return (c && c.f) || ""; };
-const cuando = c => { const t = hoyISO(); return c.f === t ? "Hoy" : c.f === masDias(t, 1) ? "Mañana" : DIAS[c.d] + " " + c.f.slice(8, 10) + "/" + c.f.slice(5, 7); };
+const cuando = c => { const t = hoyISO(); return c.f === t ? "Hoy" : c.f === masDias(t, 1) ? "Mañana" : DIAS[c.d] + " " + ddmm(c.f); };
 
 /* ---------- etiquetas (port de etiquetaDia / etiquetaPrecio) ---------- */
 function etiquetaDia(x, i) {
@@ -59,7 +55,7 @@ function etiquetaDia(x, i) {
   }
   const c = a.map(ac => croDe(state.CRO, ac));
   if (a.length === 1) return { t: cuando(c[0]) + (c[0].h ? " · " + c[0].h : ""), ic: "cal", cls: "" };
-  return { t: c.map(z => cap(D3[z.d]) + " " + z.f.slice(8, 10) + "/" + z.f.slice(5, 7)).join(" + "), ic: "cal", cls: "" };
+  return { t: c.map(z => cap(D3[z.d]) + " " + ddmm(z.f)).join(" + "), ic: "cal", cls: "" };
 }
 function precioTxt(x, i) {
   if (F.lock[i] !== undefined) return { main: fmt(F.lock[i]), sub: "" };
@@ -104,7 +100,7 @@ function step1() {
 /* ---------- paso 2: qué compró ---------- */
 function itemBtn(x, i) {
   const on = !!F.sel[i], lk = F.lock[i] !== undefined, nf = !on && !dispItem(state.CRO, x), ed = etiquetaDia(x, i), pr = precioTxt(x, i);
-  const dd = x.esp ? "Especial hasta " + (x.hasta ? x.hasta.slice(8, 10) + "/" + x.hasta.slice(5, 7) : "") : x.d;
+  const dd = x.esp ? "Especial hasta " + ddmm(x.hasta) : x.d;
   const meta = [];
   if (dd) meta.push('<small class="d">' + (x.esp ? '<i class="ic">' + IC.star + "</i>" : "") + esc(dd) + "</small>");
   if (x.g) meta.push('<small class="d"><i class="ic">' + IC.gift + "</i>" + esc(x.g) + "</small>");
@@ -254,7 +250,7 @@ function avisar(f, step) {
   F.step = step;
   paintStep(ir);
   toast("Falta: " + f.join(", "));
-  if (R) { const b = R.content.querySelector(".bad"); if (b && b.scrollIntoView) b.scrollIntoView({ block: "center", behavior: reduce() ? "auto" : "smooth" }); }
+  if (R) { const b = R.content.querySelector(".bad"); if (b && b.scrollIntoView) b.scrollIntoView({ block: "center", behavior: reducedMotion() ? "auto" : "smooth" }); }
 }
 function siguiente() {
   if (F.step === 1) { const f = validar1(); if (f.length) return avisar(f, 1); return setStep(2); }
@@ -279,7 +275,7 @@ function guardar() {
   if (edit) { v.editada = true; v.autorizo = auth && auth.nombre; }
   const su = !edit && !!F.extraDe, mandar = !edit && !su && F.pc;
   if (su) v.suma = F.extraDe;
-  const h = hotelVal();
+  const h = v.hotel;
   if (h && !state.HOT.some(x => nrm(x) === nrm(h))) { state.HOT.push(h); sv("sw7_hot", state.HOT); }
   sv(K() + "ventas", state.ventas);
   enviarVenta(v, auth);
@@ -385,9 +381,9 @@ function onClick(e) {
   }
   if (k === "pax") {
     if (hasLock()) { toast("Hay excursiones ya realizadas: la cantidad no se cambia"); return; }
-    const x = b.dataset.x, tot = F.A + F.N + F.S;
-    if (x === "A+") F.A = Math.min(F.A + 1, 40); if (x === "N+") F.N = Math.min(F.N + 1, 40); if (x === "S+") F.S = Math.min(F.S + 1, 40);
-    if (tot > 1) { if (x === "A-" && F.A > 0) F.A--; if (x === "N-" && F.N > 0) F.N--; if (x === "S-" && F.S > 0) F.S--; }
+    const z = b.dataset.x[0], mas = b.dataset.x[1] === "+", tot = F.A + F.N + F.S;
+    if (mas) F[z] = Math.min(F[z] + 1, 40);
+    else if (tot > 1 && F[z] > 0) F[z]--;
     ["A", "N", "S"].forEach(z => { R.content.querySelector('[data-n="' + z + '"]').textContent = F[z]; });
     return paintTot();
   }
@@ -436,10 +432,7 @@ function render(el, params) {
   const mk = c => { const d = document.createElement("div"); d.className = c; el.appendChild(d); return d; };
   R = { bar: mk("vd-bar"), ban: mk("vd-ban"), content: mk("vd-content"), tot: mk("vd-tot glass") };
   if (!el._vd) { el._vd = 1; el.addEventListener("click", onClick); el.addEventListener("change", onChange); el.addEventListener("input", onInput); }
-  R.bar.innerHTML = barHtml(); R.ban.innerHTML = banner();
-  R.content.innerHTML = F.step === 1 ? step1() : F.step === 2 ? step2() : step3();
-  stagger(R.content);
-  paintTot();
+  paintStep(true);
 }
 
 /* sync/refresh: no se repinta el formulario (foco, texto y "Más opciones" quedan); solo se ponen al día

@@ -115,8 +115,8 @@ export function dispAct(cro, a, now = Date.now()) { const c = croDe(cro, a); ret
 export function dispItem(cro, x, now = Date.now()) { return acts(x).every(a => dispAct(cro, a, now)); }
 
 /* precios: Adulto, Niño (ni) y Mayor de 60 (my) */
-const precioNi = x => x.ni != null ? x.ni : x.a;
-const precioMy = x => x.my != null ? x.my : x.a;
+export const precioNi = x => x.ni != null ? x.ni : x.a;
+export const precioMy = x => x.my != null ? x.my : x.a;
 export function precioItem(x, { A, N, S }, lockP, customP) {
   if (lockP !== undefined) return lockP;
   if (x.q) return customP || 0;

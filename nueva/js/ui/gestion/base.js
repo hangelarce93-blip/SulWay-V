@@ -1,7 +1,7 @@
 /* Gestión: estado compartido, pedidos autorizados e íconos (port de gPost, gAut y cargarGestion de v8.3) */
 import { toast, sheet, svg, ICONS } from "../dom.js";
 import { pedirAut } from "../auth.js";
-import { pedir } from "../gerencia.js";
+import { pedir, croDeGD } from "../gerencia.js";
 import { normP } from "../../core/negocio.js";
 import { hoyISO, fISO, nrm, DIAS, hora } from "../../core/fmt.js";
 
@@ -32,6 +32,8 @@ export const viva = () => S.page && document.body.contains(S.page);
 /* nombres de grupo, con General primero */
 export const gNames = () => ["General"].concat(((S.GD && S.GD.grupos) || []).map(x => x.g));
 export const clone = o => JSON.parse(JSON.stringify(o));
+/* copia editable de un cronograma */
+export const borrador = L => L.map(c => ({ a: c.a, f: c.f, h: c.h, min: c.min || "" }));
 
 export function limpiarBorradores() { S.cros = {}; S.gm = {}; }
 
@@ -51,7 +53,7 @@ export async function cargar(conservar) {
     if (conservar) {
       const pg = prev.GD, ex = g => g === "General" || (x.r.grupos || []).some(z => z.g === g), kept = [];
       const norm = L => JSON.stringify((L || []).map(c => ({ a: String(c.a), f: c.f || "", h: c.h || "", min: String(c.min || "") })));
-      const srvCro = g => (pg && pg.cronos && pg.cronos[g]) || (g === "General" && pg ? pg.cronograma : null) || [];
+      const srvCro = g => croDeGD(pg, g);
       const srvGm = g => (((pg && pg.grupos) || []).find(z => z.g === g) || {}).coords || [];
       /* solo sobrevive un borrador distinto de lo que el servidor tenía antes de recargar */
       Object.keys(prev.cros).forEach(g => { if (g !== conservar.grupo && ex(g) && norm(prev.cros[g]) !== norm(srvCro(g))) { S.cros[g] = prev.cros[g]; kept.push(g); } });
@@ -101,4 +103,3 @@ export function croNota(c) {
   const base = d ? DIAS[d.getDay()] + (c.f < t || (c.f === t && c.h && c.h <= hora(Date.now())) ? " · ya pasó" : "") : "Sin fecha esta semana";
   return { txt: base, warn: n ? "no coincide con ninguna excursión de Precios" : "" };
 }
-export const ddmm = f => f ? f.slice(8, 10) + "/" + f.slice(5, 7) : "";

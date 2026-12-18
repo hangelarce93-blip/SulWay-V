@@ -3,7 +3,8 @@
    Sin "Sin cobrar" ni comparación con la semana anterior. */
 import { esc, info, stagger } from "./dom.js";
 import { fmt, dm, hora, pl } from "../core/fmt.js";
-import { IC, pedir, cache, num, queVendio } from "./gerencia.js";
+import { ld, sv } from "../core/store.js";
+import { IC, pedir, num, queVendio } from "./gerencia.js";
 
 const CK = "sw9_hist";
 const PER = [[7, "7 días"], [30, "30 días"], [0, "Todo"]];
@@ -61,7 +62,7 @@ function pintar(r, grupos, t, off) {
 
 async function cargar() {
   const t = ++tok, key = dias + "|" + grupo;
-  const C = cache.get(CK, { g: [], d: {} });
+  const C = ld(CK, { g: [], d: {} });
   const hit = memo[key] || C.d[key];
   if (hit) pintar(hit.r, C.g, hit.t, false);
   else page.querySelector("#gh-body").innerHTML = '<div class="gr-sk" aria-hidden="true"><i style="--w:90%"></i><i style="--w:75%"></i><i style="--w:82%"></i></div>';
@@ -69,7 +70,7 @@ async function cargar() {
   if (t !== tok || !viva()) return;
   if (res.r) {
     const r = res.r, grupos = (r.grupos || []).length ? r.grupos : C.g, ent = { t: Date.now(), r };
-    memo[key] = ent; C.g = grupos; C.d[key] = ent; cache.set(CK, C);
+    memo[key] = ent; C.g = grupos; C.d[key] = ent; sv(CK, C);
     pintar(r, grupos, ent.t, false);
   } else if (hit) pintar(hit.r, C.g, hit.t, !!res.offline);
   else page.querySelector("#gh-body").innerHTML = '<p class="gr-empty">' + (res.offline ? "No hay conexión y todavía no hay datos guardados." : "No se pudo cargar.") + '</p><button type="button" class="btn sm" data-retry>Reintentar</button>';

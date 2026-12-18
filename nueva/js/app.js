@@ -1,4 +1,4 @@
-import { $, esc, toast, stagger, svg } from "./ui/dom.js";
+import { $, esc, toast, stagger, svg, reducedMotion } from "./ui/dom.js";
 import { ld, sv, userKey } from "./core/store.js";
 import { createQueue, post, DEMO } from "./core/api.js";
 import { normP, normCro, mkCom, comTxt, HOT_DEF } from "./core/negocio.js";
@@ -92,6 +92,7 @@ function setCom(c) {
   return cambio;
 }
 const CICLO_K = ["tipo", "valor", "n", "exc", "vendido", "cobrado", "pend", "com", "neta"];
+const mezclarCiclo = (lc, rc) => CICLO_K.forEach(k => { if (rc[k] != null) lc[k] = rc[k]; });
 /* respuesta del servidor a un envío de la cola (port del then de flush de v8.3) */
 function onReply(it, r) {
   const ses = state.ses;
@@ -100,7 +101,7 @@ function onReply(it, r) {
   let tocoCiclo = false;
   if (it.tipo === "ciclo" && r.ciclo) {
     const lc = state.ciclos.find(c => c.id === r.ciclo.id);
-    if (lc) { CICLO_K.forEach(k => { if (r.ciclo[k] != null) lc[k] = r.ciclo[k]; }); sv(userKey(ses.nombre) + "ciclos", state.ciclos); tocoCiclo = true; }
+    if (lc) { mezclarCiclo(lc, r.ciclo); sv(userKey(ses.nombre) + "ciclos", state.ciclos); tocoCiclo = true; }
   }
   if ((cambio || tocoCiclo) && cur !== "venta") refresh();
 }
@@ -148,8 +149,9 @@ export function go(name, params) {
   el.dataset.view = name; el.dataset.params = JSON.stringify(params || {});
   document.querySelectorAll("[data-go]").forEach(b => b.classList.toggle("on", b.dataset.go === name));
   const draw = () => paint(el, name, params);
-  if (document.startViewTransition && !matchMedia("(prefers-reduced-motion: reduce)").matches) document.startViewTransition(draw);
-  else { draw(); if (!matchMedia("(prefers-reduced-motion: reduce)").matches) { el.classList.remove("enter"); void el.offsetWidth; el.classList.add("enter"); } }
+  const quieto = reducedMotion();
+  if (document.startViewTransition && !quieto) document.startViewTransition(draw);
+  else { draw(); if (!quieto) { el.classList.remove("enter"); void el.offsetWidth; el.classList.add("enter"); } }
   scrollTo(0, 0);
 }
 
@@ -216,7 +218,7 @@ function sincronizar() {
       r.ciclos.forEach(rc => {
         const lc = state.ciclos.find(c => c.id === rc.id);
         if (!lc) state.ciclos.push(rc);
-        else if (rc.tipo) ["tipo", "valor", "n", "exc", "vendido", "cobrado", "pend", "com", "neta"].forEach(k => { if (rc[k] != null) lc[k] = rc[k]; });
+        else if (rc.tipo) mezclarCiclo(lc, rc);
       });
       state.ciclos.sort((a, b) => b.fin - a.fin); sv(K + "ciclos", state.ciclos);
     }
