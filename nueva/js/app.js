@@ -105,6 +105,9 @@ export function go(name, params) {
   const rol = state.ses && state.ses.rol;
   const v = views[name];
   if (v && v.roles && rol && v.roles.indexOf(rol) < 0) return;
+  /* la pantalla actual puede frenar la salida (cambios sin guardar) o limpiarse al irse, como las pestañas de v8.3 */
+  const prev = views[cur];
+  if (cur && cur !== name && prev && prev.leave && prev.leave(name) === false) return;
   cur = name; curParams = params;
   const el = $("view");
   if (!el) return;

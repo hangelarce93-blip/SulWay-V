@@ -433,3 +433,25 @@ test("capturas", {skip: !process.env.SHOT}, async () => {
     await shot(pc.page, 't11-grupos-pc.png');
   } finally { await pc.close(); }
 });
+
+test("salir de Gestión con precios o comisiones sin guardar avisa y no los pierde (como v8.3)", async () => {
+  const {page, close} = await abrir();
+  try {
+    await tab(page, "precios");
+    await page.fill('[data-gi="0"][data-k="a"]', "110");
+    await page.click('[data-go="tablero"]');
+    assert.match(await toastTxt(page), /Tenés precios sin guardar en Gestión/);
+    assert.ok(await page.isVisible(".gs-page"), "sigue en Gestión");
+    assert.equal(await page.inputValue('[data-gi="0"][data-k="a"]'), "110");
+    assert.equal(await page.getAttribute('[data-go="gestion"]', "class"), "on");
+    // comisiones por atractivo sin guardar: tampoco deja salir
+    await page.click('[data-a="psave"]');
+    await autorizar(page);
+    await page.waitForFunction(() => document.querySelector('[data-a="psave"]').disabled);
+    await page.click('[data-sub="com"]');
+    await page.fill('[data-gc="0"][data-g2="a"]', "11");
+    await page.click('[data-go="historial"]');
+    assert.match(await toastTxt(page), /comisiones sin guardar/);
+    assert.ok(await page.isVisible(".gs-page"));
+  } finally { await close(); }
+});

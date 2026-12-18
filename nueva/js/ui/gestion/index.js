@@ -82,4 +82,12 @@ function render(el, params) {
   cargar();
 }
 
-export const view = { render, refresh() { /* no repinta: hay formularios en edición */ }, roles: ["gerencia"] };
+/* salir de Gestión con cambios sin guardar: se avisa y no se sale (v8.3 lo hacía con los precios) */
+function leave() {
+  if (!viva()) return true;
+  if (S.dirty) { toast("Tenés precios sin guardar en Gestión"); return false; }
+  if (S.dirtyC) { toast("Tenés comisiones sin guardar en Gestión: tocá Guardar comisiones"); return false; }
+  return true;
+}
+
+export const view = { render, leave, refresh() { /* no repinta: hay formularios en edición */ }, roles: ["gerencia"] };
