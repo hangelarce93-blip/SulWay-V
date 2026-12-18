@@ -34,10 +34,9 @@
 .gr-empty{color:var(--tx2);margin:var(--s3) 0;text-align:center;padding:var(--s4) 0}
 .gr-mut{color:var(--tx2);font-size:12.5px}
 .gr-th2 .ii{margin-left:2px}
-/* esqueleto */
+/* esqueleto: pulsa la opacidad (la del "Cargando…", vload en components.css), no repinta el fondo */
 .gr-sk{display:flex;flex-direction:column;gap:var(--s3);padding:var(--s2) 0}
-.gr-sk i{display:block;height:44px;width:var(--w,90%);border-radius:12px;background:linear-gradient(90deg,rgba(255,255,255,.04),rgba(255,255,255,.10),rgba(255,255,255,.04));background-size:200% 100%;animation:grsh 1.4s ease-in-out infinite}
-@keyframes grsh{from{background-position:200% 0}to{background-position:-200% 0}}
+.gr-sk i{display:block;height:44px;width:var(--w,90%);border-radius:12px;background:rgba(255,255,255,.07);animation:vload 1.4s ease-in-out infinite alternate}
 /* cifras */
 .gr-fig{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:var(--s3);padding:var(--s3) 0;border-top:1px solid var(--line);border-bottom:1px solid var(--line)}
 .gr-fig div{min-width:0}
