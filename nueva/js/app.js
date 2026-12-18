@@ -31,6 +31,7 @@ const ICON = {
   gear: svg('<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'),
 };
 let cur = null, curParams;
+/* por qué no subió el último envío: "red" (sin internet) o "servidor" (respondió con un error); false si no falló */
 let lastErr = false;
 
 export function dot() {
@@ -40,7 +41,11 @@ export function dot() {
   let cls = "dot", txt;
   if (DEMO) { cls = "dot pen"; txt = "Modo prueba"; }
   else if (fail) { cls = "dot err"; txt = fail + " sin subir · revisá"; }
-  else if (n) { cls = "dot " + (lastErr || !navigator.onLine ? "err" : "pen"); txt = n + " por subir"; }
+  else if (n) {
+    const sinRed = !navigator.onLine || lastErr === "red";
+    cls = "dot " + (sinRed || lastErr ? "err" : "pen");
+    txt = n + " por subir" + (sinRed ? " · sin internet" : lastErr ? " · error del servidor" : "");
+  }
   else if (!navigator.onLine) { cls = "dot err"; txt = "Sin internet"; }
   else txt = state.ses.rol === "gerencia" ? "Conectado" : "Guardado en la nube"; // gerencia no guarda nada en el celular (como v8.3)
   d.className = cls; t.textContent = txt;
@@ -325,7 +330,8 @@ export function start(ses) {
     sv(K + "pres", podarPres(ld(K + "pres", {})));
     state.ventas = ld(K + "ventas", []);
     state.ciclos = ld(K + "ciclos", []);
-    state.queue = createQueue({ K, getSession: () => state.ses, onExpel: expulsar, onChange: () => { lastErr = false; dot(); if (views[cur]) views[cur].cola(); }, onReply, onServerError: () => { lastErr = true; dot(); } });
+    state.queue = createQueue({ K, getSession: () => state.ses, onExpel: expulsar, onChange: () => { lastErr = false; dot(); if (views[cur]) views[cur].cola(); }, onReply,
+      onServerError: () => { lastErr = "servidor"; dot(); }, onNetError: () => { lastErr = "red"; dot(); } });
     leerDatos(); // lo que está en la cola y otra copia sacó de la lista vuelve a verse
   }
   build();

@@ -8,11 +8,11 @@ const vta = (id, nombre, extra = {}) => Object.assign({
   id, ts: Date.now(), nombre, hotel: "Ilha da Madeira", hab: "304", tel: "554799980338", A: 2, N: 0, S: 0, total: 200, cobrado: false, pagado: 50, metodo: "Pix", anulada: false, cicloId: null,
   items: [{n: "Mariscal", p: 200}]}, extra);
 
-async function abrir({ventas, ciclos, q, fixtures = {}, viewport, storage = {}, dsf} = {}) {
+async function abrir({ventas, ciclos, q, fixtures = {}, viewport, storage = {}, dsf, netFail} = {}) {
   const st = Object.assign({[K + "ventas"]: JSON.stringify(ventas || [vta("v1", "María Pérez")])}, COORD, storage);
   if (ciclos) st[K + "ciclos"] = JSON.stringify(ciclos);
   if (q) st[K + "q"] = JSON.stringify(q);
-  const app = await openApp({storage: st, viewport, reducedMotion: true, deviceScaleFactor: dsf,
+  const app = await openApp({storage: st, viewport, reducedMotion: true, deviceScaleFactor: dsf, netFail,
     fixtures: Object.assign({sync: {ok: true}, guardar: {ok: true}, ciclo: {ok: true}}, fixtures)});
   await app.page.waitForSelector('[data-go="micontrol"]');
   await app.page.click('[data-go="micontrol"]');
@@ -57,6 +57,47 @@ test("venta rechazada se ve y se reintenta", async () => {
     await page.click("[data-retry]");
     await page.waitForFunction(() => !/No se pudo subir/.test(document.body.textContent));
     await page.waitForFunction(k => JSON.parse(localStorage.getItem(k)).length === 0, K + "q");
+  } finally { await close(); }
+});
+
+test("error del servidor: punto rojo con el motivo; a la 3.ª falla queda en Mi control con Reintentar y la cola sigue", async () => {
+  const v1 = vta("v1", "María Pérez"), v2 = vta("v2", "Juan Gómez");
+  let roto = true;
+  const {page, calls, close} = await abrir({ventas: [v1, v2], q: [{tipo: "venta", id: "v1", codigo: "A1", venta: v1}, {tipo: "venta", id: "v2", codigo: "A1", venta: v2}],
+    fixtures: {guardar: b => roto && b.venta.id === "v1" ? {ok: false, error: "Exception: TypeError"} : {ok: true}}});
+  try {
+    const intentos = () => calls.filter(c => c.accion === "guardar" && c.venta.id === "v1").length;
+    await until(() => intentos() === 1);
+    await page.waitForFunction(() => document.getElementById("dt").textContent === "2 por subir · error del servidor");
+    assert.equal(await page.getAttribute("#dot", "class"), "dot err");
+    assert.ok(!/No se pudo subir/.test(await page.textContent("#mc-q")), "todavía no está marcada");
+    for (const n of [2, 3]) { await page.evaluate(() => dispatchEvent(new Event("online"))); await until(() => intentos() === n); }
+    await page.waitForFunction(() => /No se pudo subir: María Pérez\s*error del servidor/.test(document.querySelector("#mc-q").textContent));
+    await until(() => calls.some(c => c.accion === "guardar" && c.venta.id === "v2"));
+    await page.waitForFunction(() => document.getElementById("dt").textContent === "1 sin subir · revisá");
+    const q = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), K + "q");
+    assert.deepEqual(q.map(x => [x.id, x.err]), [["v1", "servidor"]], "nunca se descarta");
+    await page.evaluate(() => dispatchEvent(new Event("online")));
+    await page.waitForTimeout(300);
+    assert.equal(intentos(), 3, "marcada: no se manda sola");
+    roto = false;
+    await page.click("[data-retry]");
+    await page.waitForFunction(k => JSON.parse(localStorage.getItem(k)).length === 0, K + "q");
+    await page.waitForFunction(() => document.getElementById("dt").textContent === "Guardado en la nube");
+  } finally { await close(); }
+});
+
+test("sin red con señal (fetch falla): punto rojo 'sin internet' y nunca se marca", async () => {
+  const v1 = vta("v1", "María Pérez");
+  const {page, calls, close} = await abrir({ventas: [v1], q: [{tipo: "venta", id: "v1", codigo: "A1", venta: v1}], netFail: true});
+  try {
+    await page.waitForFunction(() => document.getElementById("dt").textContent === "1 por subir · sin internet");
+    assert.equal(await page.getAttribute("#dot", "class"), "dot err");
+    for (let i = 0; i < 4; i++) { const n = calls.length; await page.evaluate(() => dispatchEvent(new Event("online"))); await until(() => calls.length > n); }
+    await page.waitForTimeout(200);
+    assert.ok(!/No se pudo subir/.test(await page.textContent("#mc-q")));
+    const q = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), K + "q");
+    assert.equal(q.length, 1); assert.equal("err" in q[0], false);
   } finally { await close(); }
 });
 

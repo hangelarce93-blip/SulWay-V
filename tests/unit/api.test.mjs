@@ -109,7 +109,7 @@ test("sin sesión no encola", async () => {
   await q.push({ tipo: "venta", id: "x", venta: {} });
   assert.equal(q.items().length, 0);
 });
-test("respuesta no ok desconocida o vacía se trata como red", async () => {
+test("una sola respuesta desconocida, vacía o que no es JSON no marca la venta: se reintenta", async () => {
   for (const reply of [{ ok: false, error: "boom" }, { ok: false }, null]) {
     const q = mk(() => res(reply));
     await q.push({ tipo: "venta", id: "t1", venta: {} });
@@ -237,4 +237,82 @@ test("la cola guarda solo los campos de v8.3 (más err/errTs): la huella y lo su
   await q2.push({ tipo: "venta", id: "b", venta: { id: "b" } });
   assert.deepEqual(Object.keys(guardada(mem)[0]).sort(), ["codigo", "id", "tipo", "venta"]);
   assert.ok(Object.keys(mem._m).every(k => k === Q || k.startsWith("sw9_")), Object.keys(mem._m).join());
+});
+
+/* ---- error del servidor (I1): avisa, y a las 3 fallas seguidas marca "servidor" y sigue con lo demás ---- */
+const vueltas = async (q, n) => { for (let i = 0; i < n; i++) await q.flush(); };
+test("error del servidor: avisa con el motivo y a la 3.ª falla seguida la marca 'servidor'; la cola sigue y no se descarta", async () => {
+  const mem = fakeStorage(), errs = [], sent = [];
+  const q = mk((u, o) => { const b = JSON.parse(o.body); sent.push(b.venta.id); return res(b.venta.id === "a" ? { ok: false, error: "boom" } : { ok: true }); },
+    { onServerError: e => errs.push(e) }, mem);
+  await q.push({ tipo: "venta", id: "a", venta: { id: "a" } }); // falla 1
+  await q.push({ tipo: "venta", id: "b", venta: { id: "b" } }); // falla 2 (b espera detrás de a)
+  assert.deepEqual(sent, ["a", "a"]);
+  assert.equal(q.failed().length, 0);
+  await q.flush(); // falla 3: se marca y sale b
+  assert.deepEqual(sent, ["a", "a", "a", "b"]);
+  assert.deepEqual(q.items().map(x => x.id), ["a"]);
+  assert.equal(q.failed()[0].err, "servidor");
+  assert.equal(typeof q.failed()[0].errTs, "number");
+  assert.deepEqual(errs, ["boom", "boom", "boom"]);
+  await q.flush(); assert.equal(sent.length, 4, "marcada: no se vuelve a mandar sola");
+});
+for (const [qué, fetchImpl] of [
+  ["una respuesta que no es JSON (página de error)", () => Promise.resolve({ json: () => Promise.reject(new SyntaxError("<html>")) })],
+  ["una respuesta vacía", () => res(null)],
+  ["ok:false sin motivo", () => res({ ok: false })],
+]) test(qué + " cuenta como error del servidor", async () => {
+  const errs = [];
+  const q = mk(fetchImpl, { onServerError: e => errs.push(e) });
+  await q.push({ tipo: "venta", id: "a", venta: {} });
+  await vueltas(q, 2);
+  assert.equal(errs.length, 3);
+  assert.equal(q.failed()[0].err, "servidor");
+});
+test("sin red (fetch tira) nunca se marca: reintento simple y aviso de sin internet", async () => {
+  const net = [], srv = [];
+  const q = mk(sinRed, { onNetError: () => net.push(1), onServerError: e => srv.push(e) });
+  await q.push({ tipo: "venta", id: "a", venta: {} });
+  await vueltas(q, 5);
+  assert.equal(q.failed().length, 0); assert.equal(q.items().length, 1);
+  assert.equal(net.length, 6); assert.equal(srv.length, 0);
+});
+test("la racha se corta si se edita, al reintentar o si llega una respuesta conocida", async () => {
+  let reply = { ok: false, error: "boom" };
+  const q = mk(() => res(reply));
+  await q.push({ tipo: "venta", id: "a", venta: { n: 1 } });
+  await q.flush(); // 2 fallas
+  await q.push({ tipo: "venta", id: "a", venta: { n: 2 } }); // editada: cuenta de nuevo (1)
+  await q.flush(); // 2
+  assert.equal(q.failed().length, 0);
+  await q.flush(); // 3
+  assert.equal(q.failed()[0].err, "servidor");
+  q.retry("a");
+  await vueltas(q, 2);
+  assert.equal(q.failed().length, 0, "Reintentar vuelve a dar 3 intentos");
+  reply = { ok: false, error: "datos" }; await q.flush(); // rechazo conocido
+  q.retry("a"); reply = { ok: false, error: "boom" };
+  await vueltas(q, 2);
+  assert.equal(q.failed().length, 0);
+});
+test("la cuenta de fallas queda guardada (sw9_) y sigue al abrir la app de nuevo", async () => {
+  const mem = fakeStorage();
+  const f = () => res({ ok: false, error: "boom" });
+  const q = mk(f, {}, mem);
+  await q.push({ tipo: "venta", id: "a", venta: {} });
+  await q.flush();
+  const q2 = mk(f, {}, mem);
+  await q2.flush();
+  assert.equal(q2.failed()[0].err, "servidor");
+  assert.ok(Object.keys(mem._m).every(k => k === "sw7_lucas_q" || k.startsWith("sw9_")));
+});
+test("después de un envío que sale bien, la cuenta de la venta se borra", async () => {
+  const mem = fakeStorage();
+  let reply = { ok: false, error: "boom" };
+  const q = mk(() => res(reply), {}, mem);
+  await q.push({ tipo: "venta", id: "a", venta: {} });
+  await q.flush();
+  reply = { ok: true }; await q.flush();
+  assert.equal(q.items().length, 0);
+  assert.ok(!/venta\|a/.test(mem._m.sw9_lucas_cola || ""), mem._m.sw9_lucas_cola);
 });
