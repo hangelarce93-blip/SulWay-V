@@ -43,6 +43,18 @@ test("sesión gerencia: tres pestañas y Salir", async () => {
     assert.equal(await page.textContent("#salir"), "Salir");
   } finally { await close(); }
 });
+test("gerencia no guarda nada en el celular: la barra dice Conectado o Sin internet (como v8.3)", async () => {
+  const {page, context, close} = await openApp({storage: {sw7_sesion: JSON.stringify({codigo: "G", nombre: "Bianca", rol: "gerencia"})}});
+  try {
+    await page.waitForSelector(".nav button");
+    assert.equal(await page.textContent("#dt"), "Conectado");
+    await context.setOffline(true);
+    await page.waitForFunction(() => document.getElementById("dt").textContent === "Sin internet");
+    assert.match(await page.getAttribute("#dot", "class"), /err/);
+    await context.setOffline(false);
+    await page.waitForFunction(() => document.getElementById("dt").textContent === "Conectado");
+  } finally { await close(); }
+});
 test("el fondo con malla se ve (esquina superior izquierda distinta de la base)", async () => {
   const {page, close} = await openApp({viewport: {width: 360, height: 740}, storage: {sw7_sesion: JSON.stringify({codigo: "A1", nombre: "Lucas Fernández de la Vega Larga", rol: "coord"})}});
   try {

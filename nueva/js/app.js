@@ -44,7 +44,7 @@ export function dot() {
   else if (fail) { cls = "dot err"; txt = fail + " sin subir · revisá"; }
   else if (n) { cls = "dot " + (lastErr || !navigator.onLine ? "err" : "pen"); txt = n + " por subir"; }
   else if (!navigator.onLine) { cls = "dot err"; txt = "Sin internet"; }
-  else txt = "Guardado en la nube";
+  else txt = state.ses.rol === "gerencia" ? "Conectado" : "Guardado en la nube"; // gerencia no guarda nada en el celular (como v8.3)
   d.className = cls; t.textContent = txt;
 }
 
