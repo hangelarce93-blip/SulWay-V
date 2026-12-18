@@ -34,3 +34,19 @@ test('el precache revalida con el servidor (no-cache): 304 si no cambió, nunca 
   assert.match(src, /new Request\(u, \{ cache: "no-cache" \}\)/);
   assert.doesNotMatch(src, /cache: "reload"/);
 });
+
+test('activate borra solo las cachés viejas de SulWay: el origen github.io lo comparten otros sitios del dueño', async () => {
+  const vm = await import('node:vm');
+  const CACHE = 'sulway-' + src.match(/const VERSION = "([^"]+)"/)[1] + '-' + src.match(/const BUILD = "([0-9a-f]+)"/)[1];
+  const on = {}, borradas = [];
+  const keys = ['sulway-v9.0.0-0123456789', 'otro-sitio-v1', 'workbox-precache-v2-https://x/', CACHE, 'sulway-v8-x', 'SulWay-mayúscula'];
+  vm.runInNewContext(src, {
+    self: {addEventListener: (t, f) => { on[t] = f; }, skipWaiting: async () => {}, clients: {claim: async () => {}}, location: {origin: 'https://x'}},
+    caches: {keys: async () => keys, delete: async k => { borradas.push(k); return true; }},
+    URL, Request: class {}, fetch: () => {},
+  });
+  let p;
+  on.activate({waitUntil: x => { p = x; }});
+  await p;
+  assert.deepEqual(borradas.sort(), ['sulway-v8-x', 'sulway-v9.0.0-0123456789']);
+});
