@@ -242,7 +242,8 @@ test("pagó el restante, comprobante y faltan datos", async () => {
     assert.equal(g.venta.tel, "554799980338");
     assert.equal(g.venta.comp, true);
     assert.equal(g.venta.cobrado, true);
-    assert.match(await kpi(page, "Sin cobrar"), /R\$ 0$/);
+    assert.match(await kpi(page, "Pendientes"), /R\$ 0$/);
+    assert.match(await page.locator(".mc-k").filter({hasText: "Pendientes"}).locator(".mc-ks").textContent(), /^Nada sin cobrar$/);
   } finally { await close(); }
 });
 
@@ -292,7 +293,8 @@ test("pago parcial desde el cuadro de pago", async () => {
     const g = calls.find(c => c.accion === "guardar");
     assert.equal(g.venta.pagado, 60);
     assert.equal(g.venta.cobrado, false);
-    assert.match(await kpi(page, "Sin cobrar"), /R\$ 140/);
+    assert.match(await kpi(page, "Pendientes"), /R\$ 140/);
+    assert.equal(await page.locator(".mc-k").filter({hasText: "Pendientes"}).locator(".mc-ks").textContent(), "1 venta sin cobrar");
   } finally { await close(); }
 });
 

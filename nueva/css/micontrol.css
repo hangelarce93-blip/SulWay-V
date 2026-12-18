@@ -7,7 +7,7 @@
 .mc-k small{display:block;font-size:12.5px;color:var(--tx2);line-height:1.25;min-height:32px;padding-right:26px}
 .mc-k small .ii{position:absolute;top:8px;right:8px;margin:0;width:24px;height:24px;font-size:12px}
 .mc-k b{font-size:19px;font-weight:700;line-height:1.15;white-space:nowrap}.mc-k b.long{font-size:16px}.mc-k b.xl{font-size:14px}
-.mc-k.warn b{color:var(--am)}.mc-k.neg b{color:var(--red)}
+.mc-ks{font-size:12px;color:var(--tx2);line-height:1.2}.mc-k.warn b{color:var(--am)}.mc-k.neg b{color:var(--red)}
 .mc-q:empty{display:none}
 .mc-note{margin:0}.mc-note .btn{flex:none;color:var(--tx);border-color:rgba(251,184,22,.5)}
 .mc-note .ic svg{width:18px;height:18px}

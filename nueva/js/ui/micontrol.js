@@ -1,5 +1,5 @@
 /* Mi control del coordinador (port de drawVentas / card / cerrarCiclo / drawPagos de v8.3).
-   Lo vendido, lo sin cobrar, la comisión, el cierre de ciclo, los ciclos cerrados y atajos. */
+   Lo vendido, lo pendiente (sin cobrar), la comisión, el cierre de ciclo, los ciclos cerrados y atajos. */
 import { state, salir, go, guardarLista } from "../app.js";
 import { esc, toast, sheet, info, stagger, svg, ICONS, repintarSinSaltar } from "./dom.js";
 import { stats, estadoPago, pagadoDe, comis, comVenta, comCiclo, comTxt, comCorto, faltanDatos, paxDe, aDe, nDe, sDe } from "../core/negocio.js";
@@ -47,12 +47,13 @@ function visibles() {
 
 /* ---------- KPIs ---------- */
 function pintarKpis() {
-  const L = visibles().filter(v => !v.anulada), s = stats(L, state.ciclos, state.COM);
+  const L = visibles().filter(v => !v.anulada), s = stats(L, state.ciclos, state.COM), np = L.filter(v => estadoPago(v) !== "cob").length;
   const k = x => { const n = fmt(x).length; return "<b" + (n > 12 ? ' class="xl"' : n > 10 ? ' class="long"' : "") + ">" + fmt(x) + "</b>"; };
   page.querySelector("#mc-kpi").innerHTML =
     '<div class="tile mc-k"><small>Vendido (' + s.n + ')</small>' + k(s.vend) + "</div>" +
     '<div class="tile mc-k"><small>Cobrado</small>' + k(s.cobr) + "</div>" +
-    '<div class="tile mc-k' + (s.pend > 0 ? " warn" : "") + '"><small>Sin cobrar' + info("rendir") + "</small>" + k(s.pend) + "</div>" +
+    '<div class="tile mc-k' + (s.pend > 0 ? " warn" : "") + '"><small>Pendientes' + info("rendir") + "</small>" + k(s.pend) +
+      '<span class="mc-ks">' + (np ? pl(np, "venta", "ventas") + " sin cobrar" : "Nada sin cobrar") + "</span></div>" +
     '<div class="tile mc-k' + (s.neta < 0 ? " neg" : "") + '"><small>Comisión neta · ' + esc(comCorto(state.COM)) + info("comision") + "</small>" + k(s.neta) + "</div>";
 }
 
@@ -229,7 +230,7 @@ function cerrarCiclo() {
   const sh = sheet("<h2>Cerrar ciclo</h2><p class=\"muted\">" + pl(s.n, "venta", "ventas") + " · " + pl(s.exc, "excursión", "excursiones") + "</p>" +
     '<div class="mc-sumr"><span>Vendido</span><b>' + fmt(s.vend) + "</b></div>" +
     '<div class="mc-sumr"><span>Comisión ' + esc(comTxt(COM)) + "</span><b>" + fmt(s.com) + "</b></div>" +
-    '<div class="mc-sumr"><span>Sin cobrar' + (npend ? " (" + pl(npend, "venta", "ventas") + ")" : "") + "</span><b>− " + fmt(s.pend) + "</b></div>" +
+    '<div class="mc-sumr"><span>Pendientes' + (npend ? " (" + pl(npend, "venta", "ventas") + " sin cobrar)" : "") + "</span><b>− " + fmt(s.pend) + "</b></div>" +
     '<div class="mc-sumr mc-fin ' + (neta < 0 ? "neg" : "ok") + '"><span>' + (neta < 0 ? "Queda debiendo" : "Comisión neta a pagar") + "</span><b>" + fmt(Math.abs(neta)) + "</b></div>" +
     (npend ? '<p class="hint">Hay ventas con pago pendiente o parcial. Si ya las cobraste, volvé y marcalas antes de cerrar.</p>' : "") +
     '<p class="hint">Al confirmar, las ventas quedan cerradas y el saldo vuelve a cero.</p>' +
@@ -294,7 +295,7 @@ function pintarCiclos() {
   h += "<h3>Inventario de pagos</h3>";
   C.forEach(c => {
     h += '<div class="card mc-cic"><div class="mc-cit"><span>' + dm(c.ini) + " – " + dm(c.fin) + "</span><b class=\"" + (c.neta < 0 ? "neg" : "") + '">' + (c.neta < 0 ? "Debía " + fmt(-c.neta) : fmt(c.neta)) + "</b></div>" +
-      '<div class="muted mc-cid">Vendido ' + fmt(c.vendido) + " · Comisión " + esc(comCorto(comCiclo(c))) + " " + fmt(c.com) + " · Sin cobrar " + fmt(c.pend) + " · " + pl(c.n, "venta", "ventas") + " · " + pl(c.exc, "excursión", "excursiones") + "</div></div>";
+      '<div class="muted mc-cid">Vendido ' + fmt(c.vendido) + " · Comisión " + esc(comCorto(comCiclo(c))) + " " + fmt(c.com) + " · Pendientes " + fmt(c.pend) + " · " + pl(c.n, "venta", "ventas") + " · " + pl(c.exc, "excursión", "excursiones") + "</div></div>";
   });
   el.innerHTML = h;
 }
