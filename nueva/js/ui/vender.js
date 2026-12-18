@@ -300,9 +300,8 @@ function pedirPasada(i) {
     const def = c && c.f && c.f <= hoy ? c.f : masDias(hoy, -1);
     t += '<label class="vd-lbl vd-sp" for="pas' + j + '">' + esc(ac) + '</label><input type="date" id="pas' + j + '" value="' + def + '" max="' + hoy + '">';
   });
-  t += '<div class="msg-bt"><button type="button" class="btn ghost" data-x="n">Cancelar</button><button type="button" class="btn pri" data-x="y">Cargar igual</button></div>';
+  t += '<div class="msg-bt"><button type="button" class="btn ghost" data-x>Cancelar</button><button type="button" class="btn pri" data-x="y">Cargar igual</button></div>';
   const h = sheet(t);
-  h.el.querySelector('[data-x="n"]').onclick = h.close;
   h.el.querySelector('[data-x="y"]').onclick = () => {
     const o = {}; let bad = false;
     a.forEach((ac, j) => {

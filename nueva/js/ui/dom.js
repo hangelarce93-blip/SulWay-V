@@ -27,7 +27,7 @@ export function toast(msg) {
   clearTimeout(tt); tt = setTimeout(() => t.classList.remove("on"), 2600);
 }
 
-// Hoja inferior en teléfono, diálogo centrado desde 900 px (CSS).
+// Hoja inferior en teléfono, diálogo centrado desde 900 px (CSS). Los [data-x] vacíos cierran; q() busca dentro de la hoja.
 export function sheet(html, { onClose } = {}) {
   const ov = document.createElement("div");
   ov.className = "sov";
@@ -43,7 +43,9 @@ export function sheet(html, { onClose } = {}) {
   }
   ov.addEventListener("click", e => { if (e.target === ov) close(); });
   document.addEventListener("keydown", onKey);
-  return { el: ov.firstChild, close };
+  const el = ov.firstChild;
+  el.querySelectorAll('[data-x=""]').forEach(b => { b.onclick = close; }); // [data-x] vacío = cancelar/cerrar
+  return { el, close, q: s => el.querySelector(s) };
 }
 
 export const AYUDA = {
@@ -78,7 +80,6 @@ document.addEventListener("click", e => {
   const txt = AYUDA[b.dataset.info];
   if (!txt) return;
   const h = sheet('<p>' + txt + '</p><button class="btn pri" type="button" data-x>Entendido</button>');
-  h.el.querySelector("[data-x]").onclick = h.close;
 });
 
 // Entrada escalonada: marca los hijos directos con --i (tope 10); el CSS de .stagger hace el resto.

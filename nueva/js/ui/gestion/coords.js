@@ -65,16 +65,14 @@ function alta() {
     '<div class="gs-lb">Comisión</div>' + segTipo("pct") + '<input id="gs-val" type="number" inputmode="decimal" step="0.01" placeholder="Porcentaje (ej. 10)">' + CTAB +
     '<p class="hint">Fija: cada persona en cada excursión cuenta 1 (una familia de 3 en Interpraias = 3 excursiones).</p>' +
     '<div class="msg-bt"><button type="button" class="btn ghost" data-x>Cancelar</button><button type="button" class="btn pri" id="gs-ok">Seguir</button></div>');
-  const $$ = s => h.el.querySelector(s);
   usarSegTipo(h.el, o);
-  $$("[data-x]").onclick = h.close;
-  $$("#gs-ok").onclick = async () => {
-    const gr = $$("#gs-gru") ? $$("#gs-gru").value : "", n = $$("#gs-nom").value.trim().replace(/,/g, " "), c = $$("#gs-cod").value.replace(/[^0-9a-z]/gi, ""),
-      v = parseFloat($$("#gs-val").value), d1 = $$("#gs-des").value, d2 = $$("#gs-has").value;
-    if (!n) { $$("#gs-nom").classList.add("bad"); return; }
-    if (!/^\d{8}[a-z]?$/i.test(c)) { $$("#gs-cod").classList.add("bad"); toast("Fecha así: 31072002"); return; }
-    if (o.t !== "tabla" && (!(v >= 0) || (o.t === "pct" && v > 100))) { $$("#gs-val").classList.add("bad"); return; }
-    if (!d1 || !d2 || d2 < d1) { $$("#gs-has").classList.add("bad"); return; }
+  h.q("#gs-ok").onclick = async () => {
+    const gr = h.q("#gs-gru") ? h.q("#gs-gru").value : "", n = h.q("#gs-nom").value.trim().replace(/,/g, " "), c = h.q("#gs-cod").value.replace(/[^0-9a-z]/gi, ""),
+      v = parseFloat(h.q("#gs-val").value), d1 = h.q("#gs-des").value, d2 = h.q("#gs-has").value;
+    if (!n) { h.q("#gs-nom").classList.add("bad"); return; }
+    if (!/^\d{8}[a-z]?$/i.test(c)) { h.q("#gs-cod").classList.add("bad"); toast("Fecha así: 31072002"); return; }
+    if (o.t !== "tabla" && (!(v >= 0) || (o.t === "pct" && v > 100))) { h.q("#gs-val").classList.add("bad"); return; }
+    if (!d1 || !d2 || d2 < d1) { h.q("#gs-has").classList.add("bad"); return; }
     const au = await gAut("Alta de " + n); if (!au) return;
     h.close();
     gPost({ accion: "coordinador", alta: true, nombre: n, nuevoCodigo: c, tipo: o.t, valor: o.t === "tabla" ? 0 : v, desde: d1, hasta: d2, grupo: gr, auth: authDe(au) }, n + " ya puede entrar con su fecha de nacimiento");
@@ -87,12 +85,10 @@ function comision(n) {
   const h = gsheet("<h2>Comisión de " + esc(n) + '</h2><p class="muted">Ahora: ' + esc(comTxt(c)) + ". Vale para todo su ciclo abierto.</p>" + segTipo(c.tipo) +
     '<input id="gs-val" type="number" inputmode="decimal" step="0.01" value="' + (c.tipo === "tabla" ? "" : c.valor) + '">' + CTAB +
     '<div class="msg-bt"><button type="button" class="btn ghost" data-x>Cancelar</button><button type="button" class="btn pri" id="gs-ok">Seguir</button></div>');
-  const $$ = s => h.el.querySelector(s);
   usarSegTipo(h.el, o);
-  $$("[data-x]").onclick = h.close;
-  $$("#gs-ok").onclick = async () => {
-    const v = parseFloat($$("#gs-val").value);
-    if (o.t !== "tabla" && (!(v >= 0) || (o.t === "pct" && v > 100))) { $$("#gs-val").classList.add("bad"); return; }
+  h.q("#gs-ok").onclick = async () => {
+    const v = parseFloat(h.q("#gs-val").value);
+    if (o.t !== "tabla" && (!(v >= 0) || (o.t === "pct" && v > 100))) { h.q("#gs-val").classList.add("bad"); return; }
     const au = await gAut("Comisión de " + n); if (!au) return;
     h.close();
     gPost({ accion: "coordinador", nombre: n, tipo: o.t, valor: o.t === "tabla" ? 0 : v, auth: authDe(au) }, "Comisión de " + n + " actualizada");
@@ -105,11 +101,9 @@ function reactivar(n) {
   const h = gsheet("<h2>Reactivar a " + esc(n) + '</h2><p class="muted">Entra con la misma fecha de nacimiento y sigue con su historial.</p>' +
     (fijo ? "" : '<div class="grid"><label class="gs-lb">Desde<input id="gs-des" type="date" value="' + hoyISO() + '"></label><label class="gs-lb">Hasta<input id="gs-has" type="date" value="' + masDias(hoyISO(), 7) + '"></label></div>') +
     '<div class="msg-bt"><button type="button" class="btn ghost" data-x>Cancelar</button><button type="button" class="btn pri" id="gs-ok">Seguir</button></div>');
-  const $$ = s => h.el.querySelector(s);
-  $$("[data-x]").onclick = h.close;
-  $$("#gs-ok").onclick = async () => {
+  h.q("#gs-ok").onclick = async () => {
     const o = { accion: "coordinador", nombre: n, tipo: c.tipo, valor: c.valor, activo: true, reactivar: true };
-    if (!fijo) { o.desde = $$("#gs-des").value; o.hasta = $$("#gs-has").value; if (!o.desde || !o.hasta || o.hasta < o.desde) { $$("#gs-has").classList.add("bad"); return; } }
+    if (!fijo) { o.desde = h.q("#gs-des").value; o.hasta = h.q("#gs-has").value; if (!o.desde || !o.hasta || o.hasta < o.desde) { h.q("#gs-has").classList.add("bad"); return; } }
     const au = await gAut("Reactivar a " + n); if (!au) return;
     h.close();
     o.auth = authDe(au);

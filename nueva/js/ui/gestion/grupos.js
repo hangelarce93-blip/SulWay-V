@@ -118,11 +118,9 @@ function grupoNuevo() {
   const gl = (S.GD && S.GD.grupos) || [];
   const op = '<option value="">Empezar vacío</option><option value="General">Copiar el de General</option>' + gl.map(x => '<option value="' + esc(x.g) + '">Copiar el de ' + esc(x.g) + "</option>").join("");
   const h = gsheet('<h2>Grupo nuevo</h2><p class="muted">Un grupo es un cronograma semanal propio (por ejemplo CST 15/12) con sus coordinadores.</p><input id="gs-gn" placeholder="Nombre (ej. CST 15/12 o KMB)" autocomplete="off"><label class="gs-lb">Cronograma de partida<select class="gs-sel" id="gs-gc">' + op + '</select></label><div class="msg-bt"><button type="button" class="btn ghost" data-x>Cancelar</button><button type="button" class="btn pri" id="gs-ok">Seguir</button></div>');
-  const $$ = s => h.el.querySelector(s);
-  $$("[data-x]").onclick = h.close;
-  $$("#gs-ok").onclick = async () => {
-    const n = $$("#gs-gn").value.trim().replace(/,/g, " "), c = $$("#gs-gc").value;
-    if (!n) { $$("#gs-gn").classList.add("bad"); return; }
+  h.q("#gs-ok").onclick = async () => {
+    const n = h.q("#gs-gn").value.trim().replace(/,/g, " "), c = h.q("#gs-gc").value;
+    if (!n) { h.q("#gs-gn").classList.add("bad"); return; }
     const au = await gAut("Crear el grupo " + n); if (!au) return;
     h.close();
     gPost({ accion: "grupo", op: "crear", nombre: n, copiarDe: c, auth: authDe(au) }, "Grupo creado: ahora marcá sus coordinadores", () => { S.GG = n; });
@@ -132,7 +130,6 @@ function grupoNuevo() {
 function copiar() {
   const gl = gNames().filter(g => g !== S.GG);
   const h = gsheet("<h2>Copiar cronograma</h2><p class=\"muted\">Trae las excursiones, fechas y horas de otro grupo a <b>" + esc(S.GG) + '</b>. Después corrés las fechas y guardás.</p><select class="gs-sel" id="gs-cs">' + gl.map(g => '<option value="' + esc(g) + '">' + esc(g) + "</option>").join("") + '</select><div class="msg-bt"><button type="button" class="btn ghost" data-x>Cancelar</button><button type="button" class="btn pri" id="gs-ok">Copiar</button></div>');
-  h.el.querySelector("[data-x]").onclick = h.close;
   h.el.querySelector("#gs-ok").onclick = () => {
     const g = h.el.querySelector("#gs-cs").value, src = (S.GD.cronos && S.GD.cronos[g]) || (g === "General" ? S.GD.cronograma : null) || [];
     S.cros[S.GG] = src.map(c => ({ a: c.a, f: c.f, h: c.h, min: c.min || "" }));
@@ -144,7 +141,6 @@ function correr() {
   const L = lista(), fs = L.filter(c => c.f).map(c => c.f).sort();
   if (!fs.length) { toast("No hay fechas para correr"); return; }
   const h = gsheet("<h2>Correr las fechas</h2><p class=\"muted\">Elegí el día en que sale la primera excursión (hoy es el " + ddmm(fs[0]) + '). Todas las demás se corren la misma cantidad de días.</p><input id="gs-cf" type="date" value="' + fs[0] + '"><div class="msg-bt"><button type="button" class="btn ghost" data-x>Cancelar</button><button type="button" class="btn pri" id="gs-ok">Correr</button></div>');
-  h.el.querySelector("[data-x]").onclick = h.close;
   h.el.querySelector("#gs-ok").onclick = () => {
     const nf = h.el.querySelector("#gs-cf").value; if (!nf) return;
     const n = Math.round((fISO(nf) - fISO(fs[0])) / 86400000);

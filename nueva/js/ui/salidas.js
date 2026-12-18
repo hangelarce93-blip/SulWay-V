@@ -225,7 +225,6 @@ function abrirFaltantes(k) {
   h += '<div class="msg-bt"><button type="button" class="btn ghost" data-x>' + (hay ? "Cancelar" : "Cerrar") + "</button>" + (hay ? '<button type="button" class="btn pri" data-ok>Guardar</button>' : "") + "</div>";
   const s = sheet(h);
   const el = s.el;
-  el.querySelector("[data-x]").onclick = s.close;
   const ok = el.querySelector("[data-ok]");
   if (!ok) return;
   ok.onclick = () => {

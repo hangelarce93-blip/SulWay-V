@@ -147,14 +147,13 @@ function pagoOv(id) {
     ["cob:Pagó todo", "par:Pagó una parte", "pen:No pagó todavía"].map(x => { const [k, t] = x.split(":"); return '<button type="button" class="chip' + (est === k ? " on" : "") + '" data-p="' + k + '">' + t + "</button>"; }).join("") + "</div>" +
     '<input id="mc-opm" type="number" inputmode="decimal" step="0.01" placeholder="¿Cuánto pagó? R$" value="' + (est === "par" ? pagadoDe(v) : "") + '"' + (est === "par" ? "" : " hidden") + ">" +
     '<div class="msg-bt"><button type="button" class="btn ghost" data-x>Volver</button><button type="button" class="btn pri" data-ok>Guardar</button></div>');
-  const q = x => s.el.querySelector(x);
+  const q = s.q;
   q("#mc-opg").onclick = e => {
     const b = e.target.closest("[data-p]"); if (!b) return;
     sp = b.dataset.p;
     q("#mc-opg").querySelectorAll("[data-p]").forEach(z => z.classList.toggle("on", z === b));
     q("#mc-opm").hidden = sp !== "par";
   };
-  q("[data-x]").onclick = s.close;
   q("[data-ok]").onclick = () => {
     const m = parseFloat(q("#mc-opm").value);
     if (sp === "par" && !(m > 0 && m < (find(id) || v).total)) { q("#mc-opm").classList.add("bad"); toast("Escribí cuánto pagó (menos que el total)"); return; }
@@ -168,8 +167,7 @@ function cancelar(id) {
   const v = find(id); if (!v || v.cicloId) return;
   const s = sheet("<h2>¿Cancelar la venta de " + esc(v.nombre) + '?</h2><p class="muted">Queda registrada como anulada y se descuenta del total y de la comisión. No hay reembolsos. Para corregirla en vez de cancelarla, usá Editar (pide código).</p>' +
     '<input id="mc-mot" placeholder="Motivo (obligatorio)" autocomplete="off"><div class="msg-bt"><button type="button" class="btn ghost" data-x>Volver</button><button type="button" class="btn mc-dngb" data-ok>Cancelar venta</button></div>');
-  const q = x => s.el.querySelector(x);
-  q("[data-x]").onclick = s.close;
+  const q = s.q;
   q("[data-ok]").onclick = () => {
     const m = q("#mc-mot").value.trim();
     if (m.length < 3) { q("#mc-mot").classList.add("bad"); toast("Escribí el motivo"); return; }
@@ -200,8 +198,7 @@ function completar(id) {
   if (fd.tel) h += '<label class="mc-lb">Teléfono<input type="tel" inputmode="tel" autocomplete="off" data-f="tel" placeholder="Ej. 47 99980338"></label><p class="hint err" data-e="tel" hidden></p>';
   if (fd.hab) h += '<label class="mc-lb">Habitación<input type="text" autocomplete="off" data-f="hab" placeholder="Ej: 304"></label>';
   h += '<div class="msg-bt"><button type="button" class="btn ghost" data-x>Cancelar</button><button type="button" class="btn pri" data-ok>Guardar</button></div>';
-  const s = sheet(h), q = x => s.el.querySelector(x);
-  q("[data-x]").onclick = s.close;
+  const s = sheet(h), q = s.q;
   q("[data-ok]").onclick = () => {
     const d = leerFaltantes(s.el);
     if (!d) return;
@@ -225,7 +222,6 @@ function cerrarCiclo() {
     (npend ? '<p class="hint">Hay ventas con pago pendiente o parcial. Si ya las cobraste, volvé y marcalas antes de cerrar.</p>' : "") +
     '<p class="hint">Al confirmar, las ventas quedan cerradas y el saldo vuelve a cero.</p>' +
     '<div class="msg-bt"><button type="button" class="btn ghost" data-x>Volver</button><button type="button" class="btn pri" data-ok>Confirmar cierre</button></div>');
-  sh.el.querySelector("[data-x]").onclick = sh.close;
   sh.el.querySelector("[data-ok]").onclick = () => {
     /* se recalcula con lo que hay ahora, por si algo cambió mientras estaba la hoja */
     const { A, act: ac, s: t } = calcCierre();

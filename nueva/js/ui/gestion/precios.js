@@ -105,13 +105,11 @@ function nuevaExcursion() {
   const h = gsheet('<h2>Agregar a la lista</h2><input id="gs-an" placeholder="Nombre (ej. Palmas do Arvoredo)" autocomplete="off"><div class="seg gs-seg" id="gs-atp"><button type="button" class="chip on" data-c="E">Excursión</button><button type="button" class="chip" data-c="I">Ingreso</button></div>' +
     '<input id="gs-aa" type="number" inputmode="decimal" step="0.01" placeholder="Adulto R$"><div class="grid"><input id="gs-ani" type="number" inputmode="decimal" step="0.01" placeholder="Niño R$ (opcional)"><input id="gs-amy" type="number" inputmode="decimal" step="0.01" placeholder="+60 R$ (opcional)"></div>' +
     '<p class="hint">Vacío = mismo precio que el adulto. Si es una excursión en grupo, cargale también la fecha en Grupos y cronogramas con el mismo nombre.</p><div class="msg-bt"><button type="button" class="btn ghost" data-x>Volver</button><button type="button" class="btn pri" id="gs-ok">Agregar</button></div>');
-  const $$ = s => h.el.querySelector(s);
-  $$("#gs-atp").onclick = e => { const b = e.target.closest("[data-c]"); if (!b) return; t = b.dataset.c; $$("#gs-atp").querySelectorAll("[data-c]").forEach(z => z.classList.toggle("on", z === b)); };
-  $$("[data-x]").onclick = h.close;
-  $$("#gs-ok").onclick = () => {
-    const n = $$("#gs-an").value.trim(), a = parseFloat($$("#gs-aa").value), ni = $$("#gs-ani").value === "" ? null : parseFloat($$("#gs-ani").value), my = $$("#gs-amy").value === "" ? null : parseFloat($$("#gs-amy").value);
-    if (!n || S.GP.some(x => nrm(x.n) === nrm(n))) { $$("#gs-an").classList.add("bad"); return; }
-    if (!(a > 0)) { $$("#gs-aa").classList.add("bad"); return; }
+  h.q("#gs-atp").onclick = e => { const b = e.target.closest("[data-c]"); if (!b) return; t = b.dataset.c; h.q("#gs-atp").querySelectorAll("[data-c]").forEach(z => z.classList.toggle("on", z === b)); };
+  h.q("#gs-ok").onclick = () => {
+    const n = h.q("#gs-an").value.trim(), a = parseFloat(h.q("#gs-aa").value), ni = h.q("#gs-ani").value === "" ? null : parseFloat(h.q("#gs-ani").value), my = h.q("#gs-amy").value === "" ? null : parseFloat(h.q("#gs-amy").value);
+    if (!n || S.GP.some(x => nrm(x.n) === nrm(n))) { h.q("#gs-an").classList.add("bad"); return; }
+    if (!(a > 0)) { h.q("#gs-aa").classList.add("bad"); return; }
     const o = { n, c: t, a }; if (ni != null && ni >= 0) o.ni = ni; if (my != null && my >= 0) o.my = my;
     S.GP.push(o); S.dirty = true; h.close(); S.repintar(); toast("Agregada: falta tocar Guardar cambios");
   };
@@ -122,12 +120,10 @@ function nuevoEspecial() {
   const h = gsheet('<h2>Nuevo precio especial' + info("especial") + '</h2><select class="gs-sel" id="gs-eb">' + base.map((x, i) => '<option value="' + i + '">' + esc(x.n) + " (" + fmt(x.a) + ")</option>").join("") + "</select>" +
     '<input id="gs-en" placeholder="Nombre del botón (ej. Mariscal · Grupo López)" autocomplete="off"><input id="gs-ea" type="number" inputmode="decimal" step="0.01" placeholder="Adulto R$"><div class="grid"><input id="gs-eni" type="number" inputmode="decimal" step="0.01" placeholder="Niño R$ (opcional)"><input id="gs-emy" type="number" inputmode="decimal" step="0.01" placeholder="+60 R$ (opcional)"></div>' +
     '<label class="gs-lb">Válido hasta (después desaparece solo)<input id="gs-eh" type="date" value="' + hasta + '" min="' + hoyISO() + '"></label><div class="msg-bt"><button type="button" class="btn ghost" data-x>Cancelar</button><button type="button" class="btn pri" id="gs-ok">Seguir</button></div>');
-  const $$ = s => h.el.querySelector(s);
-  $$("[data-x]").onclick = h.close;
-  $$("#gs-ok").onclick = async () => {
-    const b = base[+$$("#gs-eb").value], a = parseFloat($$("#gs-ea").value), ni = $$("#gs-eni").value, my = $$("#gs-emy").value, hh = $$("#gs-eh").value, n = $$("#gs-en").value.trim() || b.n + " · Especial";
-    if (!(a > 0)) { $$("#gs-ea").classList.add("bad"); return; }
-    if (!hh || hh < hoyISO()) { $$("#gs-eh").classList.add("bad"); return; }
+  h.q("#gs-ok").onclick = async () => {
+    const b = base[+h.q("#gs-eb").value], a = parseFloat(h.q("#gs-ea").value), ni = h.q("#gs-eni").value, my = h.q("#gs-emy").value, hh = h.q("#gs-eh").value, n = h.q("#gs-en").value.trim() || b.n + " · Especial";
+    if (!(a > 0)) { h.q("#gs-ea").classList.add("bad"); return; }
+    if (!hh || hh < hoyISO()) { h.q("#gs-eh").classList.add("bad"); return; }
     const au = await gAut("Precio especial: " + n); if (!au) return;
     h.close();
     gPost({ accion: "especial", base: b.n, nombre: n, a, ni: ni === "" ? null : parseFloat(ni), my: my === "" ? null : parseFloat(my), hasta: hh, auth: authDe(au) }, "Precio especial creado: ya aparece en la app de los coordinadores");
