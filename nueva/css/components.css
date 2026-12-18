@@ -25,6 +25,10 @@
 .ii{display:inline-flex;align-items:center;justify-content:center;width:24px;height:24px;margin-left:6px;padding:0;border-radius:50%;border:1px solid var(--line2);background:transparent;color:var(--tx2);font-size:13px;line-height:1;cursor:pointer;vertical-align:middle}
 .empty{color:var(--tx2);text-align:center;padding:var(--s6) var(--s4)}
 .muted{color:var(--tx2)}
+/* "Cargando…" mientras baja una pantalla (aparece con una pausa corta para no parpadear; sin animación con movimiento reducido) */
+.vload{display:flex;align-items:center;justify-content:center;gap:var(--s3);max-width:420px;margin:var(--s6) auto;color:var(--tx2);animation:rise .3s .15s both}
+.vload i{width:10px;height:10px;border-radius:50%;background:var(--g3);animation:vload .9s ease-in-out infinite alternate}
+@keyframes vload{from{opacity:.3}to{opacity:1}}
 /* entrada, ingreso, tutorial */
 #intro{position:fixed;inset:0;z-index:100;display:flex;align-items:center;justify-content:center;background:var(--base);pointer-events:none;animation:introOut .9s ease-in forwards}
 #intro img{height:112px;width:auto;max-width:80vw;object-fit:contain;animation:introLogo .6s cubic-bezier(.2,.8,.2,1) both}

@@ -58,7 +58,7 @@ registerView("micontrol", micontrol.view);
 /* Las pantallas de gerencia (Tablero, Historial, Gestión) y su CSS se bajan solo para la gerencia: el coordinador
    no las pide nunca. Siguen en el precache del service worker, así que también abren sin internet. */
 const GER_VISTAS = ["tablero", "historial", "gestion"], GER_CSS = ["css/gerencia.css", "css/gestion.css"];
-let gerencia = null, pend = null;
+let gerencia = null, pend = null, fallas = 0;
 const css = href => new Promise((ok, no) => {
   if (document.querySelector('link[href="' + href + '"]')) { ok(); return; }
   const l = document.createElement("link");
@@ -69,7 +69,7 @@ const css = href => new Promise((ok, no) => {
 function cargarGerencia() {
   if (!gerencia) {
     gerencia = Promise.all([import("./ui/tablero.js"), import("./ui/historial.js"), import("./ui/gestion/index.js")].concat(GER_CSS.map(css)))
-      .then(([t, h, g]) => { registerView("tablero", t.view); registerView("historial", h.view); registerView("gestion", g.view); })
+      .then(([t, h, g]) => { registerView("tablero", t.view); registerView("historial", h.view); registerView("gestion", g.view); fallas = 0; })
       .catch(e => { gerencia = null; throw e; });
   }
   return gerencia;
@@ -120,12 +120,23 @@ export function go(name, params) {
   const v = views[name];
   if (!v && GER_VISTAS.indexOf(name) >= 0) {
     if (rol !== "gerencia") return;
-    pend = name;
     const el = $("view");
-    cargarGerencia().then(() => { if (pend === name && state.ses && state.ses.rol === "gerencia") { pend = null; go(name, params); } }, () => {
-      if (pend !== name || !el || !document.body.contains(el)) return;
+    if (!el) return;
+    pend = name;
+    /* mientras bajan: la pestaña queda marcada y se ve "Cargando…" */
+    document.querySelectorAll("[data-go]").forEach(b => b.classList.toggle("on", b.dataset.go === name));
+    el.setAttribute("aria-busy", "true");
+    if (!el.querySelector(".vload")) el.innerHTML = '<div class="glass vload" role="status"><i aria-hidden="true"></i>Cargando…</div>';
+    const p = cargarGerencia();
+    p.then(() => { if (pend === name && state.ses && state.ses.rol === "gerencia") { pend = null; el.removeAttribute("aria-busy"); go(name, params); } }, () => {
+      if (!p.contada) { p.contada = true; fallas++; }
+      if (pend !== name || !document.body.contains(el)) return;
       pend = null;
-      el.innerHTML = '<div class="card empty">No se pudo abrir esta pantalla. Revisá la conexión.<br><button type="button" class="btn sm" data-go="' + name + '">Reintentar</button></div>';
+      el.removeAttribute("aria-busy");
+      /* Safari y Firefox pueden recordar un import() que falló: a la segunda falla se ofrece recargar la app */
+      el.innerHTML = fallas < 2
+        ? '<div class="card empty">No se pudo abrir esta pantalla. Revisá la conexión.<br><button type="button" class="btn sm" data-go="' + name + '">Reintentar</button></div>'
+        : '<div class="card empty">Sigue sin abrir. Recargá la app.<br><button type="button" class="btn sm" data-recargar>Recargar</button></div>';
     });
     return;
   }
@@ -167,6 +178,7 @@ function build() {
   root.onclick = e => {
     const g = e.target.closest("[data-go]");
     if (g) { go(g.dataset.go); return; }
+    if (e.target.closest("[data-recargar]")) { location.reload(); return; }
     if (e.target.closest("#salir")) salir();
   };
   if (!ses) { login.render($("view"), s => start(s)); return; }

@@ -175,3 +175,46 @@ for (const [qué, archivo] of [["el código", "/js/ui/tablero.js"], ["el CSS", "
     assert.equal(await page.evaluate(() => [...document.styleSheets].filter(s => /gestion\.css$/.test(s.href || "")).length), 1);
   } finally { await close(); }
 });
+test("si las pantallas de gerencia fallan dos veces, el botón pasa a Recargar y recarga la app", async () => {
+  const {page, context, close} = await openApp();
+  const tab = u => u.pathname.endsWith("/js/ui/tablero.js");
+  try {
+    await page.waitForSelector("#codigo");
+    await context.route(tab, r => r.abort("failed"));
+    await page.evaluate(() => { localStorage.setItem("sw7_sesion", JSON.stringify({codigo: "G", nombre: "Bianca", rol: "gerencia"})); localStorage.setItem("sw9_tuto_bianca", "1"); });
+    await page.reload();
+    await page.waitForSelector("#view >> text=No se pudo abrir esta pantalla");
+    await page.click("#view >> text=Reintentar");
+    await page.waitForSelector("#view >> button:has-text('Recargar')");
+    assert.equal(await page.locator("#view >> text=Reintentar").count(), 0);
+    await context.unroute(tab);
+    await page.evaluate(() => { window.__antes = 1; });
+    await Promise.all([page.waitForEvent("load"), page.click("#view >> text=Recargar")]);
+    assert.equal(await page.evaluate(() => window.__antes), undefined, "no recargó");
+    await page.waitForSelector(".gr-bento");
+  } finally { await close(); }
+});
+test("mientras bajan las pantallas de gerencia se ve Cargando… y la pestaña marcada (sin animación con movimiento reducido)", async () => {
+  const {page, context, close} = await openApp({reducedMotion: true});
+  let soltar;
+  const espera = new Promise(r => { soltar = r; });
+  const tab = u => u.pathname.endsWith("/js/ui/tablero.js");
+  try {
+    await page.waitForSelector("#codigo");
+    await context.route(tab, async r => { await espera; await r.continue(); });
+    await page.evaluate(() => { localStorage.setItem("sw7_sesion", JSON.stringify({codigo: "G", nombre: "Bianca", rol: "gerencia"})); localStorage.setItem("sw9_tuto_bianca", "1"); });
+    await page.reload();
+    await page.waitForSelector("#view .vload");
+    assert.match(await page.textContent("#view .vload"), /Cargando…/);
+    assert.equal(await page.getAttribute("#view", "aria-busy"), "true");
+    assert.match(await page.getAttribute('.nav [data-go="tablero"]', "class"), /\bon\b/);
+    await page.click('.nav [data-go="historial"]');
+    assert.match(await page.getAttribute('.nav [data-go="historial"]', "class"), /\bon\b/);
+    assert.doesNotMatch(await page.getAttribute('.nav [data-go="tablero"]', "class"), /\bon\b/);
+    assert.equal(await page.evaluate(() => getComputedStyle(document.querySelector("#view .vload i")).animationName), "none");
+    soltar();
+    await page.waitForSelector(".gr-hist");
+    assert.equal(await page.locator("#view .vload").count(), 0);
+    assert.equal(await page.getAttribute("#view", "aria-busy"), null);
+  } finally { soltar(); await close(); }
+});
