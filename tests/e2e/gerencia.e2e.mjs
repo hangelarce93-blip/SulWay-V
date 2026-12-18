@@ -204,3 +204,51 @@ test("historial: qué vendió cada uno en el período (como renderPanel de v8.3)
     assert.match(await page.locator(".gr-hist").textContent(), /Cada pasajero en cada actividad cuenta 1/);
   } finally { await close(); }
 });
+
+test("historial: tickets del período con monto, por coordinador y por tipo (como la pestaña Tickets de v8.3)", async () => {
+  const {page, close} = await abrir();
+  try {
+    await page.click('[data-go="historial"]');
+    await page.waitForSelector('.gr-hist .gr-hk');
+    await page.click('.gr-hist [data-pg="Mundo Andino"]');
+    await page.waitForFunction(() => /Valentina Ríos/.test((document.querySelector(".gr-hist .gr-htk") || {}).textContent || ""));
+    const tk = page.locator(".gr-hist .gr-htk");
+    assert.match(await tk.locator("h2").textContent(), /^Tickets$/);
+    const k = await tk.locator(".gr-htkk").textContent();
+    assert.match(k, /27\s*Tickets vendidos/);
+    assert.match(k, /R\$ 2\.404\s*Monto en tickets/);
+    // por coordinador: de más a menos tickets, con lo que vendió y el monto
+    const pc = await tk.locator(".gr-htc .gr-hb").allTextContents();
+    assert.equal(pc.length, 2);
+    assert.match(pc[0], /^Lucas Ferreyra\s*15 tickets\s*Cristo Luz ×12 · Oceanic Aquarium ×3 · R\$ 1\.379,70$/);
+    assert.match(pc[1], /^Valentina Ríos\s*12 tickets\s*Cristo Luz ×10 · Rueda Gigante ×2 · R\$ 1\.024$/);
+    // por tipo de ticket
+    const pt = await tk.locator(".gr-htt .gr-hb").allTextContents();
+    assert.equal(pt.length, 3);
+    assert.match(pt[0], /^Cristo Luz\s*22 pax\s*R\$ 1\.980$/);
+    assert.match(pt[1], /^Oceanic Aquarium\s*3 pax\s*R\$ 300$/);
+    assert.match(pt[2], /^Rueda Gigante\s*2 pax\s*R\$ 124$/);
+    assert.match(await tk.textContent(), /Cada pasajero en cada ticket cuenta 1/);
+  } finally { await close(); }
+});
+
+test("historial: período sin tickets lo dice, y el coordinador sin tickets también", async () => {
+  const sin = JSON.parse(JSON.stringify(PANEL["Mundo Andino"]));
+  sin.tickets = []; sin.coord.forEach(c => { c.tkN = 0; c.tk = []; c.tkMonto = 0; });
+  const conUno = JSON.parse(JSON.stringify(PANEL["Mundo Andino"]));
+  conUno.coord[1].tkN = 0; conUno.coord[1].tk = []; conUno.coord[1].tkMonto = 0;
+  let r = sin;
+  const {page, close} = await abrir({fixtures: Object.assign(fixtures(), {panel: b => b.grupo === "Mundo Andino" ? r : (PANEL[b.grupo || "*"] || PANEL["*"])})});
+  try {
+    await page.click('[data-go="historial"]');
+    await page.waitForSelector('.gr-hist .gr-hk');
+    await page.click('.gr-hist [data-pg="Mundo Andino"]');
+    await page.waitForFunction(() => /Sin tickets en este período/.test((document.querySelector(".gr-hist .gr-htk") || {}).textContent || ""));
+    assert.match(await page.locator(".gr-hist .gr-htkk").textContent(), /0\s*Tickets vendidos[\s\S]*R\$ 0\s*Monto en tickets/);
+    r = conUno;
+    await page.click('.gr-hist [data-d="30"]');
+    await page.waitForFunction(() => /Todavía no vendió tickets/.test((document.querySelector(".gr-hist .gr-htc") || {}).textContent || ""));
+    const pc = await page.locator(".gr-hist .gr-htc .gr-hb").allTextContents();
+    assert.match(pc[1], /^Valentina Ríos\s*0 tickets\s*Todavía no vendió tickets$/);
+  } finally { await close(); }
+});

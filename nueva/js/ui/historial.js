@@ -1,4 +1,5 @@
-/* Historial de gerencia (port de drawPanel / renderPanel de v8.3): período, grupo, por coordinador, atracciones y ciclos cerrados.
+/* Historial de gerencia (port de drawPanel / renderPanel y renderTickets de v8.3): período, grupo, por coordinador,
+   atracciones, qué vendió cada uno, tickets con su monto y ciclos cerrados.
    Sin "Sin cobrar" ni comparación con la semana anterior. */
 import { esc, info, stagger } from "./dom.js";
 import { fmt, dm, hora } from "../core/fmt.js";
@@ -31,9 +32,23 @@ function cuerpo(r) {
   h += '<div class="gr-hg"><section class="tile gr-hc"><h2>Por coordinador</h2>' + (C.length ? bars(C, "vendido", x => fmt(x.vendido), x => x.n, x => pl(x.ventas, "venta", "ventas") + " · comisión " + esc(x.comTxt || "") + ": " + fmt(x.com)) : vacio) + "</section>";
   h += '<section class="tile gr-hc"><h2>Atracciones más vendidas</h2>' + ((r.top || []).length ? bars(r.top, "cant", x => x.cant + " pax", x => x.n, x => fmt(x.monto)) : vacio) + "</section>";
   h += '<section class="tile gr-hc gr-hw"><h2>Qué vendió cada uno</h2>' + ((r.coord || []).length ? '<div class="gr-qv">' + queVendio(r) + '</div><small class="gr-mut">Cada pasajero en cada actividad cuenta 1.</small>' : vacio) + "</section>";
+  h += tickets(r);
   h += '<section class="tile gr-hc gr-hw"><h2>Cierres de ciclo recientes</h2>' + ((r.ciclos || []).length ? '<div class="gr-ci">' + r.ciclos.map(c =>
     '<div class="gr-cc"><div class="gr-cch"><span>' + esc(c.vendedor) + "</span><b" + (c.neta < 0 ? ' class="neg"' : "") + ">" + (c.neta < 0 ? "Debía " + fmt(-c.neta) : fmt(c.neta)) + "</b></div><small class=\"gr-mut\">" + dm(c.ini) + " – " + dm(c.fin) + " · Vendido " + fmt(c.vendido) + " · Comisión " + esc(c.comTxt || "") + " " + fmt(c.com) + "</small></div>").join("") + "</div>" : '<p class="gr-empty">Todavía no hay ciclos cerrados.</p>') + "</section></div>";
   return h;
+}
+
+/* tickets del período (port de renderTickets de v8.3): total y monto, por coordinador y por tipo de ticket */
+function tickets(r) {
+  const vacio = '<p class="gr-empty">Sin tickets en este período</p>', T = r.tickets || [];
+  const n = T.reduce((s, x) => s + x.cant, 0), m = T.reduce((s, x) => s + x.monto, 0);
+  const C = (r.coord || []).slice().sort((a, b) => b.tkN - a.tkN || a.n.localeCompare(b.n));
+  return '<section class="tile gr-hc gr-hw gr-htk"><h2>Tickets</h2>' +
+    '<div class="gr-htkk"><div><b>' + num(n) + "</b><small>Tickets vendidos</small></div><div><b>" + fmt(m) + "</b><small>Monto en tickets</small></div></div>" +
+    '<div class="gr-htg"><div class="gr-htc"><h3>Por coordinador</h3>' + (C.length ? bars(C, "tkN", x => pl(x.tkN, "ticket", "tickets"), x => x.n,
+      x => x.tk && x.tk.length ? x.tk.map(e => esc(e.n) + " ×" + e.c).join(" · ") + " · " + fmt(x.tkMonto) : "Todavía no vendió tickets") : vacio) + "</div>" +
+    '<div class="gr-htt"><h3>Por tipo de ticket</h3>' + (T.length ? bars(T, "cant", x => x.cant + " pax", x => x.n, x => fmt(x.monto)) : vacio) + "</div></div>" +
+    '<small class="gr-mut">Cada pasajero en cada ticket cuenta 1.</small></section>';
 }
 
 function pintar(r, grupos, t, off) {
