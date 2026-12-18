@@ -50,6 +50,7 @@ export function sheet(html, { onClose } = {}) {
   return { el, close, q: s => el.querySelector(s) };
 }
 
+/* Textos de ayuda de los ⓘ del coordinador. Los de gerencia los suma gerencia.js al bajarse (registrarAyuda). */
 export const AYUDA = {
   codigo: "Es el código personal que te da la oficina: tu fecha de nacimiento sin barras, por ejemplo 31072002. Si no te funciona o ya venció, pedile a la gerencia que lo revise.",
   combo: "Un combo junta varias excursiones en una sola con precio especial. Al elegirlo se cargan todas sus salidas y, si tiene regalo, queda anotado para entregarlo.",
@@ -61,19 +62,9 @@ export const AYUDA = {
   rendir: "Es lo que tus pasajeros todavía no pagaron. Se descuenta de tu comisión cuando cerrás el ciclo, así que si ya lo cobraste, marcá la venta como pagada.",
   comision: "La comisión neta es lo que te toca por tus ventas menos lo que está sin cobrar. Si da negativo, quedás debiendo esa diferencia a la oficina.",
   cerrar_ciclo: "Cerrar el ciclo junta todas tus ventas abiertas, calcula lo que te toca (o lo que debés) y las deja cerradas. Después el saldo vuelve a cero y esas ventas ya no se pueden cambiar.",
-  gr_grupos: "Cada fila es un grupo de turistas que está en destino. Cada grupo llega en su fecha y tiene su propio cronograma. Tocá una fila para ver qué vendió cada coordinador.",
-  gr_salidas: "Las excursiones que quedan en la semana, con cuántos pasajeros van sumando a todos los coordinadores. Verde: llega al mínimo. Ámbar: todavía faltan pasajeros; si no se llena, tocá Mover fecha para cambiarla en el cronograma del grupo.",
-  gr_tickets: "Grupales: tickets de actividades que están en el cronograma del grupo, así que sale todo el grupo junto. Individuales: tickets que cada pasajero compró por su cuenta, sin fecha de grupo. Cada pasajero en cada ticket cuenta 1.",
-  gr_wa: "Arma el resumen de las excursiones de la semana para mandarlo por WhatsApp. Se abre WhatsApp con el texto listo; elegí a quién enviarlo.",
-  gr_hist: "Mirá lo vendido en los últimos 7 o 30 días, o todo junto. Si hay varios grupos, elegí uno para verlo aparte o \"Todos juntos\" para sumarlos.",
-  correr_fechas: "Usala cuando la semana tiene que arrancar otro día. Elegís la fecha de la primera excursión y todas las demás se corren la misma cantidad de días. No se guarda hasta que tocás Guardar cronograma.",
-  semana_sig: "Es lo que hacés cada semana: suma 7 días a todas las fechas del cronograma y lo guarda. Te pide tu código y la justificación. Si una excursión no sale esa semana, antes de pasar la semana dejala sin fecha.",
-  minimo: "Es la cantidad de pasajeros que hacen falta para que la excursión salga. Con ese número, el Tablero y el aviso de las 12 te dicen si llega o si faltan pasajeros. Vacío = sin mínimo.",
-  especial: "Un precio especial es un botón extra para un grupo o una promo, sobre una excursión de la lista. Lo ven todos los coordinadores y desaparece solo el día que elijas. Si te equivocás, tocá Quitar.",
-  com_tabla: "Sirve solo para coordinadores con comisión Por atractivo. Para cada atractivo cargás cuánto cobran por adulto, niño y mayor de 60, en R$ por persona o en % de lo que pagó. Niño o +60 vacío = igual que el adulto.",
-  grupo: "Cada grupo que llega tiene su propio cronograma semanal. Los coordinadores que sumás al grupo ven solo esas salidas. Los que no están en ningún grupo usan el cronograma General.",
   pasada: "Si la excursión ya salió pero el pasajero se sumó a último momento o paga después, podés cargarla igual confirmando el día en que salió. Queda marcada como cargada después de salir.",
 };
+export const registrarAyuda = textos => Object.assign(AYUDA, textos);
 export const info = key => '<button type="button" class="ii" data-info="' + esc(key) + '" aria-label="Ayuda">ⓘ</button>';
 
 document.addEventListener("click", e => {
