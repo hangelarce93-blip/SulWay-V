@@ -167,3 +167,21 @@ test("WhatsApp a un pasajero: el día de la salida abre 'No te vemos', otro día
     assert.equal(await page.textContent('.sheet #mtip .chip.on'), "Recordatorio");
   } finally { await close(); }
 });
+
+test("el horario de salida es uno solo para la salida y sus mensajes (como shora de v8.3)", async () => {
+  const {page, close} = await abrir();
+  try {
+    await tile(page, "Bombinhas en barco").locator(".sl-head").click();
+    await page.click("#sl-all");
+    await page.waitForSelector(".sheet #mh");
+    await page.fill(".sheet #mh", "18:30");
+    await page.waitForFunction(() => /a las 18:30/.test(document.querySelector(".sheet #mt").value));
+    await page.click(".sheet #mx");
+    await page.click('.sl-px:has-text("Ana Díaz") [data-pr]'); // repinta el detalle
+    assert.equal(await page.inputValue("#sl-hr"), "18:30");
+    await page.fill("#sl-hr", "19:00");
+    await page.click("#sl-all");
+    await page.waitForSelector(".sheet #mt");
+    assert.match(await page.inputValue(".sheet #mt"), /a las 19:00/);
+  } finally { await close(); }
+});

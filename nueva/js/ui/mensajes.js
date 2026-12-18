@@ -7,7 +7,8 @@ import { DEFMSG, croDe, paxDe, aDe, nDe, sDe, estadoPago, pagadoDe } from "../co
 import { fmtTel } from "../core/tel.js";
 import { fmt, r2, p2, fISO, flarga, hoyISO, primer, paxTxt, DIAS } from "../core/fmt.js";
 
-const shora = {};
+/* horario de salida elegido a mano (clave del grupo); lo comparten Salidas y los mensajes, como shora de v8.3 */
+export const shora = {};
 const K = () => userKey(state.ses.nombre);
 const yo = () => (state.ses && (state.ses.msg || state.ses.nombre)) || "";
 const hrDe = g => shora[g.k] || g.h || "";

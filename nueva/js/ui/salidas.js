@@ -26,7 +26,7 @@ const IC = {
 const K = () => userKey(state.ses.nombre);
 const yo = () => state.ses.nombre;
 let mode = "mios", sdet = null, pastOpen = false, sOff = false, SALC = null, pres = {}, page = null, loaded = false;
-const shora = {};
+const shora = mensajes.shora;
 
 function todas() {
   const lun = lunesISO(), ses = state.ses;
