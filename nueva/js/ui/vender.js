@@ -426,12 +426,10 @@ function onInput(e) {
 }
 
 /* ---------- vista ---------- */
-function render(el, params) {
+function render(el) {
   if (!state.ses) return;
   if (!F) F = nuevo();
   else if (!ocupado()) F.P = state.P || DEF; // como v8.3: los precios nuevos entran solo si no hay venta a medias
-  if (params && params.editId && F.editId !== params.editId) { editar(params.editId); }
-  else if (params && params.addTo && F.extraDe !== params.addTo) { agregarA(params.addTo); return; }
   const mk = c => { const d = document.createElement("div"); d.className = c; el.appendChild(d); return d; };
   R = { bar: mk("vd-bar"), ban: mk("vd-ban"), content: mk("vd-content"), tot: mk("vd-tot glass") };
   if (!el._vd) { el._vd = 1; el.addEventListener("click", onClick); el.addEventListener("change", onChange); el.addEventListener("input", onInput); }
