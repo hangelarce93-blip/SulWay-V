@@ -1,0 +1,92 @@
+[
+ {
+  "nombre": "Restaurante Dom Alberto",
+  "tipo": "buffet",
+  "lat": -26.9892384,
+  "lng": -48.6361045,
+  "beneficio": "1 comida gratis por día con tu voucher (almuerzo o cena)",
+  "horario": "Almuerzo 11:00 a 15:00 · Cena 18:30 a 22:00",
+  "info": "Rua 700, 146 · Centro",
+  "foto": ""
+ },
+ {
+  "nombre": "Mega Restaurante",
+  "tipo": "buffet",
+  "lat": -26.9889737,
+  "lng": -48.6337652,
+  "beneficio": "1 comida gratis por día con tu voucher (almuerzo o cena)",
+  "horario": "Almuerzo 11:00 a 15:00 · Cena 18:30 a 22:00",
+  "info": "Rua 1000, 40 · Centro",
+  "foto": ""
+ },
+ {
+  "nombre": "Camelódromo Balneário Camboriú",
+  "tipo": "compras",
+  "lat": -26.9892264,
+  "lng": -48.6309888,
+  "beneficio": "Recomendado para compras",
+  "horario": "Todos los días de 09:00 a 21:00",
+  "info": "Rua 1520, 111 · Centro. Una cuadra entera de puestos con recuerdos, ropa y cositas a bajo precio.",
+  "foto": ""
+ },
+ {
+  "nombre": "Balneário Shopping",
+  "tipo": "compras",
+  "lat": -26.9924016,
+  "lng": -48.6467201,
+  "beneficio": "Recomendado para compras",
+  "horario": "10:00 a 22:00",
+  "info": "Av. Santa Catarina, 1 · Estados",
+  "foto": ""
+ },
+ {
+  "nombre": "Atlântico Shopping",
+  "tipo": "compras",
+  "lat": -26.9856976,
+  "lng": -48.6351152,
+  "beneficio": "Recomendado para compras",
+  "horario": "10:00 a 22:00",
+  "info": "Av. Brasil, 1271 · Centro",
+  "foto": ""
+ },
+ {
+  "nombre": "Oficina SulWay Turismo",
+  "tipo": "sulway",
+  "lat": -26.9877556,
+  "lng": -48.6321919,
+  "beneficio": "Ayuda, consultas, reservas y casa de cambio",
+  "horario": "Lunes a viernes, 09:00 a 12:00 y 16:00 a 20:00",
+  "info": "Av. Central, 46 · Galería Edificio Imperador, sala 5 · Centro. Si tenés un problema o una duda, vení: te ayudamos. También cambiamos dinero.",
+  "foto": ""
+ },
+ {
+  "nombre": "Teleférico Unipraias",
+  "tipo": "atractivo",
+  "lat": -27.001,
+  "lng": -48.6195,
+  "beneficio": "Adulto R$80 · Niños (6 a 10) y +60 R$40 · comprá con tu coordinador",
+  "horario": "08:00 a 17:30",
+  "info": "Cruzá en teleférico hasta Laranjeiras con vista a toda la ciudad. Estación Barra Sul: Av. Atlântica, 6006 · Centro.",
+  "foto": ""
+ },
+ {
+  "nombre": "Rueda Gigante",
+  "tipo": "atractivo",
+  "lat": -26.9715838,
+  "lng": -48.6311675,
+  "beneficio": "Adulto R$62 · Niños (5 a 12) y +60 R$40 · comprá con tu coordinador",
+  "horario": "09:00 a 21:00",
+  "info": "Subí a la rueda gigante y mirá toda la Praia Central desde arriba.",
+  "foto": ""
+ },
+ {
+  "nombre": "Cristo Luz",
+  "tipo": "atractivo",
+  "lat": -26.9854946,
+  "lng": -48.6453705,
+  "beneficio": "Adulto R$90 · Niños (6 a 12) y +60 R$45 · vamos en grupo con los coordinadores",
+  "horario": "16:00 a 00:00",
+  "info": "El Cristo iluminado que cuida la ciudad, con una vista increíble de toda BC.",
+  "foto": ""
+ }
+]

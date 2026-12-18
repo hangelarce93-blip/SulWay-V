@@ -1,0 +1,251 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="robots" content="noindex">
+<title>Cargar lugares · Mapa Sulway</title>
+<link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.css">
+<link href="https://fonts.googleapis.com/css2?family=Nunito+Sans:wght@400;700;800&display=swap" rel="stylesheet">
+<style>
+/*
+VOICE: herramienta de trabajo, directa.
+IDEA: una libreta de campo: caminás, te parás en la puerta y anotás.
+PICTURE: el mapa arriba con el pin que se puede arrastrar; el formulario debajo.
+COLOUR and TYPE: azul mar #0b4f8a y amarillo sol #ffc93c como el mapa público; Nunito Sans.
+LAYOUT: una sola columna pensada para el celular.
+*/
+:root{--mar:#0b4f8a;--sol:#ffc93c;--arena:#fbf7ef;--ink:#13202e;--gris:#5b6875;--linea:#e4ddd0}
+*{box-sizing:border-box;min-width:0}
+body{margin:0;font:16px/1.45 "Nunito Sans",system-ui,sans-serif;color:var(--ink);background:var(--arena)}
+header{background:var(--mar);color:#fff;padding:calc(env(safe-area-inset-top) + 12px) 16px 12px;position:sticky;top:0;z-index:1000}
+header h1{margin:0;font-size:18px}header p{margin:0;font-size:13px;opacity:.85}
+main{max-width:640px;margin:0 auto;padding:12px}
+#map{height:46vh;min-height:280px;border-radius:12px;box-shadow:0 2px 8px rgba(0,0,0,.15)}
+.fila{display:flex;gap:8px;flex-wrap:wrap;margin:10px 0}
+button,.btn{border:0;border-radius:10px;padding:12px 14px;font:800 15px "Nunito Sans",sans-serif;min-height:48px;cursor:pointer;background:var(--mar);color:#fff}
+button.sec{background:#fff;color:var(--mar);box-shadow:inset 0 0 0 2px var(--mar)}
+button.sol{background:var(--sol);color:var(--ink)}
+button.peligro{background:#fff;color:#c0392b;box-shadow:inset 0 0 0 2px #c0392b}
+button:focus-visible,input:focus-visible,select:focus-visible,textarea:focus-visible{outline:3px solid var(--sol);outline-offset:2px}
+.grow{flex:1}
+label{display:block;font-weight:700;font-size:14px;margin:12px 0 4px}
+input,select,textarea{width:100%;font:16px "Nunito Sans",sans-serif;padding:11px 12px;border:1px solid var(--linea);border-radius:10px;background:#fff;color:var(--ink)}
+textarea{min-height:80px;resize:vertical}
+.card{background:#fff;border-radius:12px;padding:14px;margin:12px 0;box-shadow:0 1px 4px rgba(0,0,0,.08)}
+.card h2{margin:0 0 4px;font-size:17px}
+#coords{font-size:14px;color:var(--gris)}
+#vista{max-width:100%;border-radius:10px;margin-top:8px;display:none}
+#lista{list-style:none;margin:0;padding:0}
+#lista li{display:flex;gap:10px;align-items:center;padding:10px 0;border-top:1px solid var(--linea)}
+#lista img{width:52px;height:52px;object-fit:cover;border-radius:8px;flex:none}
+#lista .sin{width:52px;height:52px;border-radius:8px;background:var(--linea);flex:none}
+#lista b{display:block}#lista small{color:var(--gris)}
+#lista button{min-height:40px;padding:8px 10px;font-size:14px}
+#aviso{position:fixed;left:50%;bottom:20px;transform:translateX(-50%);z-index:2000;background:var(--ink);color:#fff;padding:10px 14px;border-radius:10px;font-size:14px;display:none;max-width:90vw;text-align:center}
+.yo-punto{width:16px;height:16px;border-radius:50%;background:#2a7ff5;border:3px solid #fff;box-shadow:0 0 0 5px rgba(42,127,245,.25)}
+.pin{width:30px;height:30px;border-radius:50% 50% 50% 0;transform:rotate(-45deg);border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.ayuda{font-size:14px;color:var(--gris);margin:4px 0 0}
+</style>
+</head>
+<body>
+<header><h1>Cargar lugares</h1><p>Solo para el equipo Sulway. Lo que cargás queda guardado en este celular.</p></header>
+<main>
+  <div id="map"></div>
+  <div class="fila">
+    <button id="aqui" class="sol grow" type="button">📍 Guardar dónde estoy</button>
+  </div>
+  <p class="ayuda">Parate en la puerta y apretá el botón. Si el pin quedó corrido, arrastralo o tocá el mapa en el lugar exacto.</p>
+  <div class="fila">
+    <input id="dir" class="grow" placeholder="O buscá una dirección (ej: Av. Central 300)">
+    <button id="buscar" class="sec" type="button">Buscar</button>
+  </div>
+  <p id="coords">Todavía no marcaste el lugar.</p>
+
+  <form id="form" class="card" autocomplete="off">
+    <h2 id="titulo">Lugar nuevo</h2>
+    <label for="nombre">Nombre</label><input id="nombre" required>
+    <label for="tipo">Tipo</label>
+    <select id="tipo">
+      <option value="buffet">Buffet</option>
+      <option value="comida">Comida con descuento</option>
+      <option value="gratis">Gratis con pulsera</option>
+      <option value="atractivo">Atractivo / excursión</option>
+      <option value="compras">Compras</option>
+      <option value="sulway">Sulway</option>
+      <option value="util">Útil (farmacia, banco…)</option>
+    </select>
+    <label for="beneficio">Beneficio con la pulsera o el voucher</label><input id="beneficio" placeholder="Ej: 1 comida gratis por día con tu voucher">
+    <label for="horario">Horario</label><input id="horario" placeholder="Ej: 11:30 a 15:00">
+    <label for="info">Información para el pasajero</label><textarea id="info" placeholder="Qué hay, qué conviene pedir, por qué ir…"></textarea>
+    <label for="foto">Foto del lugar o producto</label><input id="foto" type="file" accept="image/*">
+    <img id="vista" alt="Vista previa de la foto">
+    <div class="fila">
+      <button class="grow" type="submit">Guardar lugar</button>
+      <button id="cancelar" class="sec" type="button" hidden>Cancelar</button>
+    </div>
+  </form>
+
+  <section class="card">
+    <h2>Lugares cargados (<span id="cant">0</span>)</h2>
+    <ul id="lista"></ul>
+    <div class="fila">
+      <button id="bajar" class="grow" type="button">Descargar lugares.json</button>
+      <button id="copiar" class="sec grow" type="button">Copiar todo</button>
+    </div>
+    <p class="ayuda">Para publicar: subí <b>lugares.json</b> a la carpeta <b>mapa</b> de GitHub (reemplazando el anterior) junto al index.html. "Copiar todo" sirve para pasármelo por el chat.</p>
+    <label for="importar">Traer un lugares.json guardado</label><input id="importar" type="file" accept=".json,application/json">
+  </section>
+</main>
+<div id="aviso" role="status"></div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
+<script>
+{
+const COLOR = {buffet:"#8e44ad",comida:"#e4572e",gratis:"#1a9e5c",atractivo:"#e0a100",compras:"#8e3fa8",sulway:"#0b4f8a",util:"#5b6875"};
+const TXT = {buffet:"Buffet",comida:"Comida con descuento",gratis:"Gratis con pulsera",atractivo:"Atractivo",compras:"Compras",sulway:"Sulway",util:"Útil"};
+const CLAVE = "sulway-lugares-v1";
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+
+let lugares = [];
+try { lugares = JSON.parse(localStorage.getItem(CLAVE)) || []; } catch(e) { lugares = []; }
+let editando = -1, foto = "", pos = null;
+
+const mapa = L.map("map").setView([-26.9906, -48.6348], 15);
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {maxZoom:20, maxNativeZoom:19,
+  attribution:'© <a href="https://www.openstreetmap.org/copyright">OpenStreetMap</a>'}).addTo(mapa);
+const capa = L.layerGroup().addTo(mapa);
+const pinNuevo = L.marker([0,0], {draggable:true, zIndexOffset:1000,
+  icon:L.divIcon({className:"", iconSize:[30,30], iconAnchor:[15,30], html:'<div class="pin" style="background:#ffc93c"></div>'})});
+let yoMarca = null;
+
+function aviso(t, ms = 3500){ const a = $("aviso"); a.textContent = t; a.style.display = "block"; clearTimeout(aviso.t); aviso.t = setTimeout(() => a.style.display = "none", ms); }
+function guardar(){ try { localStorage.setItem(CLAVE, JSON.stringify(lugares)); return true; } catch(e) { aviso("El celular se quedó sin espacio. Descargá el archivo y borrá fotos pesadas.", 6000); return false; } }
+
+function marcar(lat, lng, origen){
+  pos = {lat:+lat.toFixed(6), lng:+lng.toFixed(6)};
+  pinNuevo.setLatLng([pos.lat, pos.lng]).addTo(mapa);
+  $("coords").textContent = `Marcado (${origen}): ${pos.lat}, ${pos.lng}`;
+}
+mapa.on("click", e => marcar(e.latlng.lat, e.latlng.lng, "tocando el mapa"));
+pinNuevo.on("dragend", () => { const p = pinNuevo.getLatLng(); marcar(p.lat, p.lng, "arrastrando el pin"); });
+
+$("aqui").addEventListener("click", () => {
+  if (!navigator.geolocation) return aviso("Este celular no comparte la ubicación.");
+  aviso("Buscando tu ubicación… quedate quieta unos segundos.", 8000);
+  let mejor = null, vueltas = 0;
+  const id = navigator.geolocation.watchPosition(p => {
+    vueltas++;
+    if (!mejor || p.coords.accuracy < mejor.coords.accuracy) mejor = p;
+    if (mejor.coords.accuracy <= 10 || vueltas >= 6){
+      navigator.geolocation.clearWatch(id);
+      const {latitude:la, longitude:lo, accuracy:ac} = mejor.coords;
+      marcar(la, lo, `GPS, error de unos ${Math.round(ac)} m`);
+      if (!yoMarca) yoMarca = L.marker([la,lo], {icon:L.divIcon({className:"", html:'<div class="yo-punto"></div>', iconSize:[16,16], iconAnchor:[8,8]})}).addTo(mapa);
+      else yoMarca.setLatLng([la,lo]);
+      mapa.setView([la,lo], 19);
+      aviso(ac > 25 ? `La señal está floja (±${Math.round(ac)} m). Mirá si el pin quedó en la puerta.` : "Listo, marcado. Completá los datos abajo.");
+    }
+  }, e => aviso(e.code === 1 ? "Permití la ubicación en el navegador para usar este botón." : "No se pudo leer el GPS. Probá de nuevo o tocá el mapa.", 6000),
+  {enableHighAccuracy:true, maximumAge:0, timeout:20000});
+});
+
+$("buscar").addEventListener("click", async () => {
+  const q = $("dir").value.trim(); if (!q) return;
+  aviso("Buscando…");
+  try {
+    const url = "https://nominatim.openstreetmap.org/search?format=json&limit=1&countrycodes=br&viewbox=-48.68,-26.95,-48.58,-27.03&q=" + encodeURIComponent(q + ", Balneário Camboriú");
+    const r = await (await fetch(url, {headers:{"Accept-Language":"es"}})).json();
+    if (!r.length) return aviso("No encontré esa dirección. Probá parándote en el lugar o tocando el mapa.", 5000);
+    marcar(+r[0].lat, +r[0].lon, "por dirección, revisá que esté bien");
+    mapa.setView([+r[0].lat, +r[0].lon], 18);
+  } catch(e) { aviso("No se pudo buscar. Revisá la conexión."); }
+});
+
+// Achica la foto para que el mapa cargue rápido
+$("foto").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  const img = new Image();
+  img.onload = () => {
+    const max = 800, k = Math.min(1, max / Math.max(img.width, img.height));
+    const c = document.createElement("canvas"); c.width = Math.round(img.width*k); c.height = Math.round(img.height*k);
+    c.getContext("2d").drawImage(img, 0, 0, c.width, c.height);
+    foto = c.toDataURL("image/jpeg", .72);
+    $("vista").src = foto; $("vista").style.display = "block";
+    URL.revokeObjectURL(img.src);
+  };
+  img.onerror = () => aviso("No se pudo leer esa foto.");
+  img.src = URL.createObjectURL(f);
+});
+
+function limpiar(){
+  $("form").reset(); foto = ""; pos = null; editando = -1;
+  $("vista").style.display = "none"; $("titulo").textContent = "Lugar nuevo"; $("cancelar").hidden = true;
+  pinNuevo.remove(); $("coords").textContent = "Todavía no marcaste el lugar.";
+}
+
+$("form").addEventListener("submit", e => {
+  e.preventDefault();
+  if (!pos) return aviso("Primero marcá dónde está el lugar.");
+  const l = {nombre:$("nombre").value.trim(), tipo:$("tipo").value, lat:pos.lat, lng:pos.lng,
+    beneficio:$("beneficio").value.trim(), horario:$("horario").value.trim(), info:$("info").value.trim(), foto};
+  if (editando >= 0) lugares[editando] = l; else lugares.push(l);
+  if (guardar()){ aviso(`Guardado: ${l.nombre}`); limpiar(); pintar(); }
+});
+$("cancelar").addEventListener("click", limpiar);
+
+function editar(i){
+  const l = lugares[i]; editando = i;
+  ["nombre","tipo","beneficio","horario","info"].forEach(k => $(k).value = l[k] || "");
+  foto = l.foto || ""; $("vista").src = foto; $("vista").style.display = foto ? "block" : "none";
+  marcar(l.lat, l.lng, "guardado"); mapa.setView([l.lat, l.lng], 18);
+  $("titulo").textContent = "Editando: " + l.nombre; $("cancelar").hidden = false;
+  $("form").scrollIntoView({behavior:"smooth"});
+}
+
+function pintar(){
+  capa.clearLayers();
+  lugares.forEach((l, i) => L.marker([l.lat,l.lng], {icon:L.divIcon({className:"", iconSize:[30,30], iconAnchor:[15,30],
+    html:`<div class="pin" style="background:${COLOR[l.tipo] || "#5b6875"}"></div>`})}).bindTooltip(esc(l.nombre)).on("click", () => editar(i)).addTo(capa));
+  $("cant").textContent = lugares.length;
+  $("lista").innerHTML = lugares.map((l, i) => `<li>
+    ${l.foto ? `<img src="${l.foto}" alt="">` : `<span class="sin"></span>`}
+    <div class="grow"><b>${esc(l.nombre)}</b><small>${esc(TXT[l.tipo] || l.tipo)} · ${esc(l.beneficio)}</small></div>
+    <button class="sec" type="button" data-ed="${i}">Editar</button><button class="peligro" type="button" data-bo="${i}">Borrar</button></li>`).join("")
+    || `<li><small>Todavía no cargaste ningún lugar.</small></li>`;
+}
+$("lista").addEventListener("click", e => {
+  const b = e.target.closest("button"); if (!b) return;
+  if (b.dataset.ed) editar(+b.dataset.ed);
+  if (b.dataset.bo){
+    const i = +b.dataset.bo;
+    if (b.dataset.ok !== "1"){ b.dataset.ok = "1"; b.textContent = "¿Seguro?"; setTimeout(() => { b.dataset.ok = ""; b.textContent = "Borrar"; }, 3000); return; }
+    lugares.splice(i, 1); guardar(); pintar(); limpiar();
+  }
+});
+
+const json = () => JSON.stringify(lugares, null, 1);
+$("bajar").addEventListener("click", () => {
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([json()], {type:"application/json"}));
+  a.download = "lugares.json"; document.body.appendChild(a); a.click(); a.remove();
+});
+$("copiar").addEventListener("click", () => {
+  navigator.clipboard.writeText(json()).then(() => aviso("Copiado. Pegámelo en el chat.")).catch(() => aviso("No se pudo copiar. Usá Descargar."));
+});
+$("importar").addEventListener("change", e => {
+  const f = e.target.files[0]; if (!f) return;
+  f.text().then(t => {
+    const nuevos = JSON.parse(t); if (!Array.isArray(nuevos)) throw 0;
+    lugares = nuevos; guardar(); pintar(); aviso(`Traje ${nuevos.length} lugares.`);
+  }).catch(() => aviso("Ese archivo no es un lugares.json válido."));
+});
+
+// Si este celular no tiene nada, trae lo que ya está publicado
+if (!lugares.length) fetch("lugares.json").then(r => r.ok ? r.json() : []).then(d => { if (Array.isArray(d) && d.length){ lugares = d; guardar(); pintar(); } }).catch(() => {});
+pintar();
+}
+</script>
+</body>
+</html>
