@@ -150,3 +150,20 @@ test("detalle: presentes y mínimo en filas separadas", async () => {
     assert.match(await page.textContent(".sl-minrow"), /14 \/ 20 · faltan 6/);
   } finally { await close(); }
 });
+
+test("WhatsApp a un pasajero: el día de la salida abre 'No te vemos', otro día 'Recordatorio' (como v8.3)", async () => {
+  const {page, close} = await abrir();
+  try {
+    await tile(page, "Barco Pirata Laranjeiras").locator(".sl-head").click();
+    await page.click('.sl-px:has-text("María Pérez") [data-wa1]');
+    await page.waitForSelector(".sheet #mt");
+    assert.equal(await page.textContent('.sheet #mtip .chip.on'), "No te vemos");
+    assert.match(await page.inputValue(".sheet #mt"), /^Hola María, estamos saliendo para Barco Pirata Laranjeiras/);
+    await page.click(".sheet #mx");
+    await page.click("#sl-back");
+    await tile(page, "Bombinhas en barco").locator(".sl-head").click();
+    await page.click('.sl-px:has-text("Ana Díaz") [data-wa1]');
+    await page.waitForSelector(".sheet #mt");
+    assert.equal(await page.textContent('.sheet #mtip .chip.on'), "Recordatorio");
+  } finally { await close(); }
+});

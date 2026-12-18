@@ -283,7 +283,8 @@ function onClick(e) {
     if (pres[k]) delete pres[k]; else pres[k] = Date.now();
     sv(K() + "pres", pres); repintar(); return;
   }
-  if (b.dataset.wa1 != null) { mensajes.abrir({ tipo: "rec", L: [g.V[+b.dataset.wa1]], g }); return; }
+  /* sin tipo: el día de la salida abre "No te vemos" y otro día "Recordatorio" (como abrirMsg de v8.3) */
+  if (b.dataset.wa1 != null) { mensajes.abrir({ L: [g.V[+b.dataset.wa1]], g }); return; }
   if (b.id === "sl-all") { mensajes.abrir({ tipo: "rec", L: conTel(g.V), g }); return; }
   if (b.id === "sl-share") compartir(g);
 }
