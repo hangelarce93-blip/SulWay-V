@@ -323,3 +323,37 @@ test("clases restauradas: pax atenuado con ya realizadas, aviso de fecha ámbar 
     assert.equal(await page.$eval("#vd-atrQ", e => getComputedStyle(e).outlineColor), "rgb(255, 122, 102)");
   } finally { await close(); }
 });
+
+test("salir de Vender editando o agregando limpia el formulario (como v8.3); una venta común se conserva", async () => {
+  const venta = {id: "vb1", ts: Date.now(), anulada: false, motivo: "", cicloId: null, nombre: "Ana Gómez", hotel: "Sagres", hab: "12", tel: "554799980338", A: 1, N: 0, S: 0,
+    items: [{n: "Interpraias", p: 100, done: false, sal: [{a: "Interpraias", f: isoOffset(1)}]}], total: 100, metodo: "Pix", cobrado: false, pagado: 0};
+  const {page, close} = await openApp({storage: Object.assign({[K + "ventas"]: JSON.stringify([venta])}, COORD), fixtures: {sync: loadFixture("sync"), guardar: ok, autorizar: {ok: true, nombre: "Bianca"}}, reducedMotion: true});
+  try {
+    await page.waitForSelector("#vd-nombre");
+    // agregando
+    await page.click('[data-go="micontrol"]');
+    await page.click('[data-add="vb1"]');
+    await page.waitForSelector(".note:has-text('Agregando para')");
+    await page.click('[data-go="salidas"]');
+    await page.click('[data-go="venta"]');
+    await page.waitForSelector("#vd-nombre");
+    assert.equal(await page.locator(".note:has-text('Agregando para')").count(), 0);
+    assert.equal(await page.inputValue("#vd-nombre"), "");
+    // editando: si se va a Mi control y marca el pago, al volver no queda la edición vieja
+    await page.click('[data-go="micontrol"]');
+    await page.click('[data-e="vb1"]');
+    await page.fill("#acod", "01011990"); await page.fill("#amot", "corrección"); await page.click("#ovy");
+    await page.waitForSelector(".note:has-text('Editando la venta de')");
+    await page.click('[data-go="micontrol"]');
+    await page.click('[data-rest="vb1"]');
+    await page.click("#mc-back");
+    await page.waitForSelector("#vd-nombre");
+    assert.equal(await page.locator(".note:has-text('Editando')").count(), 0);
+    assert.match(await page.textContent('[data-vd="next"]'), /Siguiente/);
+    // una venta común a medio cargar sigue ahí
+    await page.fill("#vd-nombre", "Pedro");
+    await page.click('[data-go="salidas"]');
+    await page.click('[data-go="venta"]');
+    assert.equal(await page.inputValue("#vd-nombre"), "Pedro");
+  } finally { await close(); }
+});

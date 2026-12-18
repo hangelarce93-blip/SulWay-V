@@ -459,6 +459,9 @@ function refrescar() {
   if (F.step === 1) { const hs = $("vd-hots"); if (hs) hs.innerHTML = hotChips(); }
   else if (F.step === 2 && !ocupado()) paintStep(false);
 }
-export const view = { render, refresh: refrescar, roles: ["coord", "demo"] };
+/* al irse de Vender, una edición o un "agregar actividades" a medias se descarta (como las pestañas de v8.3):
+   así no se guarda después una edición vieja encima de un pago marcado en Mi control */
+function leave() { if (F && (F.editId || F.extraDe)) F = nuevo(); return true; }
+export const view = { render, refresh: refrescar, leave, roles: ["coord", "demo"] };
 /* para pruebas */
 export const _estado = () => F;
