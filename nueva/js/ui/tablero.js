@@ -44,7 +44,12 @@ async function cargar() {
   const res = await pedirTodo();
   if (t !== tok || !viva()) return;
   cargando = false;
-  if (res.d) { data = res.d; offline = false; sv(CK, data); }
+  if (res.d) {
+    /* sin cambios (salvo la hora) no se reescribe lo guardado */
+    const igual = data && JSON.stringify(Object.assign({}, data, { t: 0 })) === JSON.stringify(Object.assign({}, res.d, { t: 0 }));
+    data = res.d; offline = false;
+    if (!igual) sv(CK, data);
+  }
   else { offline = !!res.offline; if (!data) data = ld(CK, null); if (!data) { pintarVacio(res.offline); return; } }
   pintar();
 }

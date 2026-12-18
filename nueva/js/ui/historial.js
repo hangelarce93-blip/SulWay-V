@@ -60,9 +60,10 @@ function pintar(r, grupos, t, off) {
   page.querySelector("#gh-body").removeAttribute("aria-busy");
 }
 
+let cacheH = null; // el caché se lee una sola vez
 async function cargar() {
   const t = ++tok, key = dias + "|" + grupo;
-  const C = ld(CK, { g: [], d: {} });
+  const C = cacheH || (cacheH = ld(CK, { g: [], d: {} }));
   const hit = memo[key] || C.d[key];
   if (hit) pintar(hit.r, C.g, hit.t, false);
   else page.querySelector("#gh-body").innerHTML = '<div class="gr-sk" aria-hidden="true"><i style="--w:90%"></i><i style="--w:75%"></i><i style="--w:82%"></i></div>';
@@ -70,7 +71,9 @@ async function cargar() {
   if (t !== tok || !viva()) return;
   if (res.r) {
     const r = res.r, grupos = (r.grupos || []).length ? r.grupos : C.g, ent = { t: Date.now(), r };
-    memo[key] = ent; C.g = grupos; C.d[key] = ent; sv(CK, C);
+    const antes = C.d[key], igual = antes && JSON.stringify(antes.r) === JSON.stringify(r) && JSON.stringify(C.g) === JSON.stringify(grupos);
+    memo[key] = ent; C.g = grupos; C.d[key] = ent;
+    if (!igual) sv(CK, C); // si la respuesta no cambió, no se reescribe todo el caché
     pintar(r, grupos, ent.t, false);
   } else if (hit) pintar(hit.r, C.g, hit.t, !!res.offline);
   else page.querySelector("#gh-body").innerHTML = '<p class="gr-empty">' + (res.offline ? "No hay conexión y todavía no hay datos guardados." : "No se pudo cargar.") + '</p><button type="button" class="btn sm" data-retry>Reintentar</button>';
