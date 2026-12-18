@@ -85,12 +85,19 @@ function expulsar(err) {
 }
 state.expulsar = expulsar;
 
+/* guarda solo si lo guardado es distinto (mismo texto JSON que escribe sv): true si cambió */
+function guardar(k, v) {
+  try { if (localStorage.getItem(k) === JSON.stringify(v)) return false; } catch (e) { /* sin storage: sv no hace nada */ }
+  sv(k, v);
+  return true;
+}
+
 /* comisión que manda el servidor (port de setCom de v8.3) */
 function setCom(c) {
   const ses = state.ses, com = mkCom(c);
   if (!com || !ses) return false;
   const cambio = JSON.stringify(com) !== JSON.stringify(state.COM), habia = !!ses.com;
-  state.COM = com; ses.com = com; sv("sw7_sesion", ses);
+  state.COM = com; ses.com = com; guardar("sw7_sesion", ses);
   if (cambio && habia && ses.rol === "coord") toast(com.tipo === "tabla" ? "Se actualizaron tus comisiones por atractivo" : "Tu comisión ahora es " + comTxt(com));
   return cambio;
 }
@@ -191,25 +198,27 @@ function sincronizar() {
   post({ accion: "sync", codigo: ses.codigo }).then(r => {
     if (state.ses !== ses) return;
     if (!r.ok) { if (r.error === "codigo" || r.error === "vencido") expulsar(r.error); return; }
-    if (r.com) setCom(r.com);
-    if (r.msg && ses.msg !== r.msg) { ses.msg = r.msg; sv("sw7_sesion", ses); }
-    if (r.precios && r.precios.length) { normP(r.precios); sv("sw7_precios", r.precios); state.P = r.precios; }
+    let cambio = false;
+    const g = (k, v) => { if (guardar(k, v)) cambio = true; };
+    if (r.com && setCom(r.com)) cambio = true;
+    if (r.msg && ses.msg !== r.msg) { ses.msg = r.msg; g("sw7_sesion", ses); }
+    if (r.precios && r.precios.length) { normP(r.precios); g("sw7_precios", r.precios); state.P = r.precios; }
     if (r.cronograma && (r.cronograma.length || r.grupo != null)) {
-      state.CRO = normCro(r.cronograma, false); sv("sw7_crof", state.CRO);
+      state.CRO = normCro(r.cronograma, false); g("sw7_crof", state.CRO);
       if (r.grupo != null) {
         if (ses.grupo != null && ses.grupo !== r.grupo) toast("Tu cronograma ahora es el del grupo " + r.grupo);
-        ses.grupo = r.grupo; sv("sw7_sesion", ses);
+        ses.grupo = r.grupo; g("sw7_sesion", ses);
       }
     }
     if (r.hoteles && r.hoteles.length) {
       const H = r.hoteles.slice();
       state.HOT.forEach(h => { if (!H.some(x => nrm(x) === nrm(h))) H.push(h); });
-      state.HOT = H; sv("sw7_hot", H);
+      state.HOT = H; g("sw7_hot", H);
     }
     if (r.ventas) {
       const pend = {}; state.queue.items().forEach(x => { pend[x.id] = 1; });
       r.ventas.forEach(rv => { const i = state.ventas.findIndex(v => v.id === rv.id); if (i < 0) state.ventas.push(rv); else if (!pend[rv.id]) state.ventas[i] = rv; });
-      state.ventas.sort((a, b) => b.ts - a.ts); sv(K + "ventas", state.ventas);
+      state.ventas.sort((a, b) => b.ts - a.ts); g(K + "ventas", state.ventas);
     }
     if (r.ciclos) {
       r.ciclos.forEach(rc => {
@@ -217,9 +226,9 @@ function sincronizar() {
         if (!lc) state.ciclos.push(rc);
         else if (rc.tipo) mezclarCiclo(lc, rc);
       });
-      state.ciclos.sort((a, b) => b.fin - a.fin); sv(K + "ciclos", state.ciclos);
+      state.ciclos.sort((a, b) => b.fin - a.fin); g(K + "ciclos", state.ciclos);
     }
-    refresh();
+    if (cambio) refresh(); else dot();
   }).catch(() => { /* sin red: sigue con lo guardado */ });
 }
 

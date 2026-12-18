@@ -39,8 +39,16 @@ export function lunesISO(now = Date.now()) {
 export function fcorta(f) { const d = fISO(f); return d ? D3[d.getDay()] + " " + p2(d.getDate()) + "/" + p2(d.getMonth() + 1) : ""; }
 export function flarga(f) { const d = fISO(f); return d ? DIAS[d.getDay()].toLowerCase() + " " + p2(d.getDate()) + "/" + p2(d.getMonth() + 1) : ""; }
 
+const NRM = new Map(); // nrm es pura y se llama cientos de veces con los mismos pocos nombres
 export function nrm(s) {
-  return String(s || "").toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+  const k = String(s || "");
+  let v = NRM.get(k);
+  if (v === undefined) {
+    v = k.toLowerCase().normalize("NFD").replace(/[\u0300-\u036f]/g, "").replace(/\s+/g, " ").trim();
+    if (NRM.size > 2000) NRM.clear();
+    NRM.set(k, v);
+  }
+  return v;
 }
 export const primer = n => String(n || "").trim().split(/\s+/)[0] || "";
 
