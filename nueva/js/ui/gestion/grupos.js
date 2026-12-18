@@ -3,7 +3,7 @@
 import { esc, toast, info } from "../dom.js";
 import { fISO, masDias, ddmm } from "../../core/fmt.js";
 import { semanaSig } from "../../core/negocio.js";
-import { S, I, gsheet, gAut, authDe, gPost, gNames, croNota, borrador } from "./base.js";
+import { S, I, gsheet, gAut, gPost, gNames, croNota, borrador } from "./base.js";
 import { croDeGD } from "../gerencia.js";
 
 const nota = c => { const n = croNota(c); return esc(n.txt) + (n.warn ? ' <span class="gs-warn">' + I.alert + esc(n.warn) + "</span>" : ""); };
@@ -86,13 +86,13 @@ export async function click(b) {
   if (a === "gmsave") {
     const nm = S.GG, lst = miembros().slice();
     const au = await gAut("Coordinadores del grupo " + nm); if (!au) return true;
-    gPost({ accion: "grupo", op: "coords", nombre: nm, coords: lst, auth: authDe(au) }, "Guardado: ya usan el cronograma de " + nm);
+    gPost({ accion: "grupo", op: "coords", nombre: nm, coords: lst, auth: au }, "Guardado: ya usan el cronograma de " + nm);
     return true;
   }
   if (a === "gdel") {
     const nd = S.GG;
     const au = await gAut("Eliminar el grupo " + nd + " y su cronograma"); if (!au) return true;
-    gPost({ accion: "grupo", op: "borrar", nombre: nd, auth: authDe(au) }, "Grupo eliminado: sus coordinadores vuelven al cronograma General", () => { S.GG = "General"; });
+    gPost({ accion: "grupo", op: "borrar", nombre: nd, auth: au }, "Grupo eliminado: sus coordinadores vuelven al cronograma General", () => { S.GG = "General"; });
     return true;
   }
   if (a === "csave" || a === "sem") { guardar(a === "sem"); return true; }
@@ -112,7 +112,7 @@ async function guardar(sem) {
     tit = "Pasar " + (g !== "General" ? g + " " : "") + "a la semana del " + ddmm(fs[0]) + " al " + ddmm(fs[fs.length - 1]);
   }
   const au = await gAut(tit); if (!au) return;
-  gPost({ accion: "cronograma", grupo: g, lista: L, auth: authDe(au) }, sem ? "Semana nueva cargada: ya la ven los coordinadores" : "Cronograma guardado");
+  gPost({ accion: "cronograma", grupo: g, lista: L, auth: au }, sem ? "Semana nueva cargada: ya la ven los coordinadores" : "Cronograma guardado");
 }
 
 function grupoNuevo() {
@@ -124,7 +124,7 @@ function grupoNuevo() {
     if (!n) { h.q("#gs-gn").classList.add("bad"); return; }
     const au = await gAut("Crear el grupo " + n); if (!au) return;
     h.close();
-    gPost({ accion: "grupo", op: "crear", nombre: n, copiarDe: c, auth: authDe(au) }, "Grupo creado: ahora marcá sus coordinadores", () => { S.GG = n; });
+    gPost({ accion: "grupo", op: "crear", nombre: n, copiarDe: c, auth: au }, "Grupo creado: ahora marcá sus coordinadores", () => { S.GG = n; });
   };
 }
 

@@ -2,12 +2,16 @@
 import { esc, toast, info } from "../dom.js";
 import { hoyISO, masDias, ddmm } from "../../core/fmt.js";
 import { comTxt } from "../../core/negocio.js";
-import { S, I, gsheet, gAut, authDe, gPost } from "./base.js";
+import { S, I, gsheet, gAut, gPost } from "./base.js";
 
 const CTAB = '<p class="hint" id="gs-ctab" hidden>Cobra lo que diga la tabla de Precios → Comisión por atractivo: por atractivo y por edad, en R$ o en %.</p>';
 const segTipo = t => '<div class="seg gs-seg" id="gs-tip">' +
   [["pct", "Porcentaje"], ["fija", "Fija por excursión"], ["tabla", "Por atractivo"]].map(([v, n]) => '<button type="button" class="chip' + ((t === v || (v === "pct" && t !== "fija" && t !== "tabla")) ? " on" : "") + '" data-t="' + v + '">' + n + "</button>").join("") + "</div>";
 const BTN = (txt, ic, cls, attr) => '<button type="button" class="btn ' + cls + '" ' + attr + ">" + (ic || "") + txt + "</button>";
+
+/* valor de comisión tipeado: inválido si no es número ≥ 0 (y ≤ 100 en %); "tabla" no lleva valor */
+const malValor = (o, v) => o.t !== "tabla" && (!(v >= 0) || (o.t === "pct" && v > 100));
+const valorCom = (o, v) => o.t === "tabla" ? 0 : v;
 
 function usarSegTipo(el, o) {
   const seg = el.querySelector("#gs-tip"), val = el.querySelector("#gs-val"), tab = el.querySelector("#gs-ctab");
@@ -50,7 +54,7 @@ export async function click(b) {
   if (a === "off") {
     const c = S.GD.coords.find(z => z.nombre === n); if (!c) return true;
     const au = await gAut("Apagar el código de " + n); if (!au) return true;
-    gPost({ accion: "coordinador", nombre: n, tipo: c.tipo, valor: c.valor, activo: false, auth: authDe(au) }, "Código de " + n + " apagado");
+    gPost({ accion: "coordinador", nombre: n, tipo: c.tipo, valor: c.valor, activo: false, auth: au }, "Código de " + n + " apagado");
     return true;
   }
   return false;
@@ -71,11 +75,11 @@ function alta() {
       v = parseFloat(h.q("#gs-val").value), d1 = h.q("#gs-des").value, d2 = h.q("#gs-has").value;
     if (!n) { h.q("#gs-nom").classList.add("bad"); return; }
     if (!/^\d{8}[a-z]?$/i.test(c)) { h.q("#gs-cod").classList.add("bad"); toast("Fecha así: 31072002"); return; }
-    if (o.t !== "tabla" && (!(v >= 0) || (o.t === "pct" && v > 100))) { h.q("#gs-val").classList.add("bad"); return; }
+    if (malValor(o, v)) { h.q("#gs-val").classList.add("bad"); return; }
     if (!d1 || !d2 || d2 < d1) { h.q("#gs-has").classList.add("bad"); return; }
     const au = await gAut("Alta de " + n); if (!au) return;
     h.close();
-    gPost({ accion: "coordinador", alta: true, nombre: n, nuevoCodigo: c, tipo: o.t, valor: o.t === "tabla" ? 0 : v, desde: d1, hasta: d2, grupo: gr, auth: authDe(au) }, n + " ya puede entrar con su fecha de nacimiento");
+    gPost({ accion: "coordinador", alta: true, nombre: n, nuevoCodigo: c, tipo: o.t, valor: valorCom(o, v), desde: d1, hasta: d2, grupo: gr, auth: au }, n + " ya puede entrar con su fecha de nacimiento");
   };
 }
 
@@ -88,10 +92,10 @@ function comision(n) {
   usarSegTipo(h.el, o);
   h.q("#gs-ok").onclick = async () => {
     const v = parseFloat(h.q("#gs-val").value);
-    if (o.t !== "tabla" && (!(v >= 0) || (o.t === "pct" && v > 100))) { h.q("#gs-val").classList.add("bad"); return; }
+    if (malValor(o, v)) { h.q("#gs-val").classList.add("bad"); return; }
     const au = await gAut("Comisión de " + n); if (!au) return;
     h.close();
-    gPost({ accion: "coordinador", nombre: n, tipo: o.t, valor: o.t === "tabla" ? 0 : v, auth: authDe(au) }, "Comisión de " + n + " actualizada");
+    gPost({ accion: "coordinador", nombre: n, tipo: o.t, valor: valorCom(o, v), auth: au }, "Comisión de " + n + " actualizada");
   };
 }
 
@@ -106,7 +110,7 @@ function reactivar(n) {
     if (!fijo) { o.desde = h.q("#gs-des").value; o.hasta = h.q("#gs-has").value; if (!o.desde || !o.hasta || o.hasta < o.desde) { h.q("#gs-has").classList.add("bad"); return; } }
     const au = await gAut("Reactivar a " + n); if (!au) return;
     h.close();
-    o.auth = authDe(au);
+    o.auth = au;
     gPost(o, n + " reactivado");
   };
 }

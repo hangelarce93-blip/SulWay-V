@@ -2,7 +2,7 @@
    (ports de gsave, nuevaExcursion, nuevoEspecial, qesp y gcsave de v8.3) */
 import { esc, toast, info } from "../dom.js";
 import { fmt, hoyISO, masDias, nrm, ddmm } from "../../core/fmt.js";
-import { S, I, gsheet, gAut, authDe, gPost, clone } from "./base.js";
+import { S, I, gsheet, gAut, gPost, clone } from "./base.js";
 
 const SUBS = [["lista", "Precios", ""], ["esp", "Especiales", ""], ["com", "Comisiones", " por atractivo"]];
 
@@ -77,7 +77,7 @@ export async function click(b) {
   if (a === "gadd") { nuevaExcursion(); return true; }
   if (a === "psave") {
     const au = await gAut("Guardar precios"); if (!au) return true;
-    gPost({ accion: "precios", lista: S.GP, auth: authDe(au) }, "Precios guardados: ya les llegan a los coordinadores");
+    gPost({ accion: "precios", lista: S.GP, auth: au }, "Precios guardados: ya les llegan a los coordinadores");
     return true;
   }
   if (b.dataset.gct) {
@@ -87,14 +87,14 @@ export async function click(b) {
   }
   if (a === "csv") {
     const au = await gAut("Guardar comisiones por atractivo"); if (!au) return true;
-    gPost({ accion: "comisiones", lista: S.GC.map(x => ({ n: x.n, a: x.a, ni: x.ni, my: x.my })), auth: authDe(au) }, "Comisiones guardadas");
+    gPost({ accion: "comisiones", lista: S.GC.map(x => ({ n: x.n, a: x.a, ni: x.ni, my: x.my })), auth: au }, "Comisiones guardadas");
     return true;
   }
   if (a === "nesp") { nuevoEspecial(); return true; }
   if (b.dataset.qesp) {
     const id = b.dataset.qesp;
     const au = await gAut("Quitar precio especial"); if (!au) return true;
-    gPost({ accion: "especial", quitar: id, auth: authDe(au) }, "Precio especial quitado");
+    gPost({ accion: "especial", quitar: id, auth: au }, "Precio especial quitado");
     return true;
   }
   return false;
@@ -126,6 +126,6 @@ function nuevoEspecial() {
     if (!hh || hh < hoyISO()) { h.q("#gs-eh").classList.add("bad"); return; }
     const au = await gAut("Precio especial: " + n); if (!au) return;
     h.close();
-    gPost({ accion: "especial", base: b.n, nombre: n, a, ni: ni === "" ? null : parseFloat(ni), my: my === "" ? null : parseFloat(my), hasta: hh, auth: authDe(au) }, "Precio especial creado: ya aparece en la app de los coordinadores");
+    gPost({ accion: "especial", base: b.n, nombre: n, a, ni: ni === "" ? null : parseFloat(ni), my: my === "" ? null : parseFloat(my), hasta: hh, auth: au }, "Precio especial creado: ya aparece en la app de los coordinadores");
   };
 }

@@ -70,10 +70,10 @@ export async function cargar(conservar) {
 /* port de gAut: pide código + justificación; devuelve {codigo,motivo,nombre} o null */
 export const gAut = titulo => pedirAut(titulo, "Escribí tu código para autorizar el cambio y la justificación. Queda registrado en la hoja Modificaciones.");
 const authDe = a => ({ codigo: a.codigo, motivo: a.motivo });
-export { authDe };
 
 /* port de gPost: envía, avisa y recarga. Devuelve true si el servidor aceptó */
 export async function gPost(o, okMsg, cb) {
+  if (o.auth) o.auth = authDe(o.auth); // solo viajan código y motivo
   const x = await pedir(o);
   if (x.offline) { toast("Sin conexión: no se guardó"); return false; }
   if (x.error) { if (x.error !== "codigo" && x.error !== "vencido") toast(GERR[x.error] || "No se pudo guardar"); return false; }

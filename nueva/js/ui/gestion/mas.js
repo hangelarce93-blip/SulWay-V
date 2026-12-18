@@ -2,7 +2,7 @@
 import { esc, toast } from "../dom.js";
 import { D3, dm, hora } from "../../core/fmt.js";
 import { pedir } from "../gerencia.js";
-import { S, I, gAut, authDe, gPost, viva } from "./base.js";
+import { S, I, gAut, gPost, viva } from "./base.js";
 
 const ultTxt = u => { if (!u) return "todavía no se mandó"; const d = new Date(u.t); return D3[d.getDay()] + " " + dm(u.t) + " " + hora(u.t) + (u.ok ? " · enviado" : " · no se envió"); };
 
@@ -32,7 +32,7 @@ export async function click(b) {
     if (dig.length < 10 || dig.length > 15) { toast("Revisá el número: con código de país, ej. +55 47 9998-0338"); return true; }
     if (!key && !(S.GD.aviso && S.GD.aviso.tieneClave)) { toast("Pegá la clave que te mandó el bot"); return true; }
     const au = await gAut("Guardar aviso de WhatsApp"); if (!au) return true;
-    gPost({ accion: "aviso", tel, key, auth: authDe(au) }, "Aviso guardado");
+    gPost({ accion: "aviso", tel, key, auth: au }, "Aviso guardado");
     return true;
   }
   if (a === "wtest") {
