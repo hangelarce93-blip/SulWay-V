@@ -1,6 +1,6 @@
 /* Vender en 3 pasos (port de la venta de v8.3: guardar, etiquetaDia, etiquetaPrecio, pedirPasada,
    pedirAut, editar, agregarA). El estado del formulario vive en F: sobrevive a refresh() y a los pasos. */
-import { state, go } from "../app.js";
+import { state, go, guardarLista } from "../app.js";
 import { K, uid, enviarVenta } from "./envio.js";
 import { $, esc, toast, sheet, info, stagger, svg, ICONS, reducedMotion } from "./dom.js";
 import { ld, sv } from "../core/store.js";
@@ -265,7 +265,7 @@ function guardar() {
   const r = armarItems(), tel = normTel(F.tel.trim()), pp = parseFloat(F.parc), edit = !!F.editId;
   let v;
   if (edit) v = state.ventas.find(x => x.id === F.editId);
-  else { v = { id: uid(), ts: Date.now(), anulada: false, motivo: "", cicloId: null }; state.ventas.unshift(v); }
+  else v = { id: uid(), ts: Date.now(), anulada: false, motivo: "", cicloId: null };
   if (!v) { toast("No se encontró la venta"); return; }
   v.nombre = F.nombre.trim(); v.hotel = hotelVal(); v.hab = F.hab.trim(); v.tel = tel || "";
   v.A = F.A; v.N = F.N; v.S = F.S; delete v.M; delete v.tarifa;
@@ -277,7 +277,7 @@ function guardar() {
   if (su) v.suma = F.extraDe;
   const h = v.hotel;
   if (h && !state.HOT.some(x => nrm(x) === nrm(h))) { state.HOT.push(h); sv("sw7_hot", state.HOT); }
-  sv(K() + "ventas", state.ventas);
+  guardarLista("ventas", [v]); // nueva: va adelante, como el unshift de v8.3
   enviarVenta(v, auth);
   toast(edit ? "Cambios guardados (autorizó " + (auth ? auth.nombre : "") + ")" : su ? "Actividad agregada" : "Venta guardada");
   F = nuevo();

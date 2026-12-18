@@ -138,3 +138,103 @@ test("onReply recibe (item, reply) y si tira igual se quita el item", async () =
   await q.push({ tipo: "venta", id: "r1", venta: {} });
   assert.deepEqual(got, [["r1", 5]]); assert.equal(q.items().length, 0);
 });
+
+/* ---- lo guardado manda: otra copia de la app (v8.3, otra pestaña, la app instalada) escribe la misma cola ---- */
+const Q = "sw7_lucas_q";
+const guardada = mem => JSON.parse(mem._m[Q] || "[]");
+const escribir = (mem, q) => { mem._m[Q] = JSON.stringify(q); };
+const sinRed = () => Promise.reject(new TypeError("Failed to fetch"));
+test("encolar relee la cola guardada: no pisa lo que sumó otra copia", async () => {
+  const mem = fakeStorage();
+  const q = mk(sinRed, {}, mem);
+  await q.push({ tipo: "venta", id: "a", venta: { id: "a" } });
+  escribir(mem, guardada(mem).concat({ tipo: "venta", id: "b", codigo: "1", venta: { id: "b" } })); // v8.3 suma b
+  await q.push({ tipo: "venta", id: "c", venta: { id: "c" } });
+  assert.deepEqual(guardada(mem).map(x => x.id), ["a", "b", "c"]);
+  assert.deepEqual(q.items().map(x => x.id), ["a", "b", "c"]);
+});
+test("flush manda también lo que otra copia sumó después de crear la cola", async () => {
+  const mem = fakeStorage(), sent = [];
+  const q = mk(okFetch(sent), {}, mem);
+  escribir(mem, [{ tipo: "venta", id: "b", codigo: "1", venta: { id: "b" } }]);
+  await q.flush();
+  assert.deepEqual(sent.map(x => x.venta.id), ["b"]);
+  assert.deepEqual(guardada(mem), []);
+});
+test("tras subir saca solo lo que mandó: si otra copia lo cambió mientras viajaba, queda y se manda la versión nueva", async () => {
+  const mem = fakeStorage(), sent = [];
+  let first = true;
+  const q = mk(async (u, o) => {
+    const b = JSON.parse(o.body); sent.push(b.venta.n);
+    if (first) { first = false; escribir(mem, [{ tipo: "venta", id: "a", codigo: "1", venta: { id: "a", n: 2 } }]); }
+    return { json: async () => ({ ok: true }) };
+  }, {}, mem);
+  await q.push({ tipo: "venta", id: "a", venta: { id: "a", n: 1 } });
+  assert.deepEqual(sent, [1, 2]);
+  assert.deepEqual(guardada(mem), []);
+});
+test("rechazo: se marca lo guardado aunque otra copia haya sumado algo mientras viajaba", async () => {
+  const mem = fakeStorage();
+  const q = mk(async () => {
+    if (!guardada(mem).some(x => x.id === "b")) escribir(mem, guardada(mem).concat({ tipo: "venta", id: "b", codigo: "1", venta: { id: "b" } }));
+    return { json: async () => ({ ok: false, error: "datos" }) };
+  }, {}, mem);
+  await q.push({ tipo: "venta", id: "a", venta: { id: "a" } });
+  const g = guardada(mem);
+  assert.deepEqual(g.map(x => x.id), ["a", "b"]);
+  assert.equal(g[0].err, "datos"); assert.equal(g[1].err, "datos");
+});
+test("repone lo que encoló y otra copia borró sin que llegara al servidor (v8.3 con su cola vieja)", async () => {
+  const mem = fakeStorage();
+  const q = mk(sinRed, {}, mem);
+  await q.push({ tipo: "venta", id: "a", venta: { id: "a" } });
+  escribir(mem, [{ tipo: "venta", id: "d", codigo: "1", venta: { id: "d" } }]); // v8.3 escribe su cola, sin a
+  assert.deepEqual(q.items().map(x => x.id).sort(), ["a", "d"]);
+  assert.deepEqual(guardada(mem).map(x => x.id).sort(), ["a", "d"]);
+  escribir(mem, []); // otra vez
+  q.revisar();
+  assert.deepEqual(guardada(mem).map(x => x.id), ["a"]);
+});
+test("repone también lo que marcó como rechazado (la v8.3 lo descarta; v9 nunca)", async () => {
+  const mem = fakeStorage();
+  const q = mk(replyFetch({ ok: false, error: "datos" }), {}, mem);
+  await q.push({ tipo: "venta", id: "a", venta: { id: "a" } });
+  escribir(mem, []);
+  assert.equal(q.failed().length, 1); assert.equal(q.failed()[0].err, "datos");
+});
+test("no repone lo que otra pestaña de v9 ya subió", async () => {
+  const mem = fakeStorage(), sent = [];
+  const a = mk(sinRed, {}, mem), b = mk(okFetch(sent), {}, mem);
+  await a.push({ tipo: "venta", id: "x", venta: { id: "x" } });
+  await b.flush();
+  assert.deepEqual(sent.map(x => x.venta.id), ["x"]);
+  assert.deepEqual(a.items(), []);
+  assert.deepEqual(guardada(mem), []);
+});
+test("si otra copia reemplazó el envío con una versión suya, no se repone el viejo", async () => {
+  const mem = fakeStorage();
+  const q = mk(sinRed, {}, mem);
+  await q.push({ tipo: "venta", id: "a", venta: { id: "a", n: 1 } });
+  escribir(mem, [{ tipo: "venta", id: "a", codigo: "1", venta: { id: "a", n: 2 } }]);
+  q.revisar();
+  escribir(mem, []); // la otra copia la subió
+  assert.deepEqual(q.items(), []);
+});
+test("retry relee lo guardado y no pisa lo que sumó otra copia", async () => {
+  const mem = fakeStorage();
+  const q = mk(replyFetch({ ok: false, error: "datos" }), {}, mem);
+  await q.push({ tipo: "venta", id: "a", venta: { id: "a" } });
+  escribir(mem, guardada(mem).concat({ tipo: "venta", id: "b", codigo: "1", venta: { id: "b" } }));
+  assert.equal(q.retry("a"), true);
+  assert.deepEqual(guardada(mem).map(x => x.id), ["a", "b"]);
+  assert.equal("err" in guardada(mem)[0], false);
+});
+test("la cola guarda solo los campos de v8.3 (más err/errTs): la huella y lo subido van en sw9_", async () => {
+  const mem = fakeStorage();
+  const q = mk(() => res({ ok: true }), {}, mem);
+  await q.push({ tipo: "venta", id: "a", venta: { id: "a" } });
+  const q2 = mk(sinRed, {}, mem);
+  await q2.push({ tipo: "venta", id: "b", venta: { id: "b" } });
+  assert.deepEqual(Object.keys(guardada(mem)[0]).sort(), ["codigo", "id", "tipo", "venta"]);
+  assert.ok(Object.keys(mem._m).every(k => k === Q || k.startsWith("sw9_")), Object.keys(mem._m).join());
+});

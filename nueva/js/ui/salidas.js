@@ -1,6 +1,6 @@
 /* Salidas en una sola página: Hoy → Mañana → Próximos días (port de cargarSalidas / drawSalidas /
    drawDetalle de v8.3). Los pasajeros sin teléfono o habitación aparecen igual y se completan acá. */
-import { state } from "../app.js";
+import { state, guardarLista } from "../app.js";
 import { esc, toast, sheet, info, stagger, svg, ICONS, repintarSinSaltar } from "./dom.js";
 import { ld, sv } from "../core/store.js";
 import { post, DEMO } from "../core/api.js";
@@ -233,7 +233,7 @@ function abrirFaltantes(k) {
     if (bad) return;
     if (!cambios.length) { s.close(); return; }
     cambios.forEach(c => guardarFaltantes(c.v, c.d));
-    sv(K() + "ventas", state.ventas);
+    guardarLista("ventas", cambios.map(c => c.v));
     s.close();
     toast(cambios.length === 1 ? "Datos guardados" : "Datos guardados en " + cambios.length + " ventas");
     repintar();

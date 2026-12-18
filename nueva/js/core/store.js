@@ -13,3 +13,11 @@ export function userKey(nombre) {
   return "sw7_" + String(nombre).toLowerCase().normalize("NFD")
     .replace(/[\u0300-\u036f]/g, "").replace(/[^a-z0-9]+/g, "_") + "_";
 }
+
+/* Ventas o ciclos cambiados sobre lo guardado: reemplaza por id y suma lo nuevo adelante (como unshift).
+   Así se escribe solo lo que cambió y no se pisa lo que guardó otra copia de la app. */
+export function fusionar(guardado, cambios) {
+  const L = Array.isArray(guardado) ? guardado.slice() : [], nuevos = [];
+  cambios.forEach(c => { const i = L.findIndex(x => x.id === c.id); if (i < 0) nuevos.push(c); else L[i] = c; });
+  return nuevos.concat(L);
+}

@@ -16,3 +16,10 @@ test("ld/sv redondean y devuelven default", () => {
   s.setItem("bad", "{");
   assert.equal(ld("bad", 7, s), 7);
 });
+test("fusionar reemplaza por id, suma lo nuevo adelante y no toca lo demás", async () => {
+  const { fusionar } = await import("../../nueva/js/core/store.js");
+  const guardado = [{ id: "b", n: 1 }, { id: "a", n: 1 }];
+  const out = fusionar(guardado, [{ id: "a", n: 2 }, { id: "c", n: 1 }]);
+  assert.deepEqual(out.map(x => x.id + x.n), ["c1", "b1", "a2"]);
+  assert.deepEqual(fusionar(null, [{ id: "x" }]), [{ id: "x" }]); // lo guardado roto o vacío
+});

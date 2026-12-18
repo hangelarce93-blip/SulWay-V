@@ -1,12 +1,11 @@
 /* Mi control del coordinador (port de drawVentas / card / cerrarCiclo / drawPagos de v8.3).
    Lo vendido, lo sin cobrar, la comisión, el cierre de ciclo, los ciclos cerrados y atajos. */
-import { state, salir, go } from "../app.js";
+import { state, salir, go, guardarLista } from "../app.js";
 import { esc, toast, sheet, info, stagger, svg, ICONS, repintarSinSaltar } from "./dom.js";
-import { sv } from "../core/store.js";
 import { stats, estadoPago, pagadoDe, comis, comVenta, comCiclo, comTxt, comCorto, faltanDatos, paxDe, aDe, nDe, sDe } from "../core/negocio.js";
 import { fmt, r2, dia, dm, hora, hoyISO, fcorta, paxTxt, pl } from "../core/fmt.js";
 import { fmtTel } from "../core/tel.js";
-import { K, uid, enviarVenta, leerFaltantes, guardarFaltantes, camposFaltantes } from "./envio.js";
+import { uid, enviarVenta, leerFaltantes, guardarFaltantes, camposFaltantes } from "./envio.js";
 import * as vender from "./vender.js";
 import { pedirAut } from "./auth.js";
 import * as mensajes from "./mensajes.js";
@@ -32,7 +31,7 @@ const WA_OFICINA = "https://wa.me/554799980338";
 
 /* port de guardarLocal (auth: la autorización que viaja con la venta, si la hay) */
 function guardarLocal(v, msg, auth) {
-  sv(K() + "ventas", state.ventas);
+  guardarLista("ventas", [v]);
   enviarVenta(v, auth);
   repintar();
   if (msg) toast(msg);
@@ -201,7 +200,7 @@ function completar(id) {
     if (!d) return;
     const w = find(id);
     s.close();
-    if (w && editable(w) && guardarFaltantes(w, d)) { sv(K() + "ventas", state.ventas); repintar(); toast("Datos guardados"); }
+    if (w && editable(w) && guardarFaltantes(w, d)) { guardarLista("ventas", [w]); repintar(); toast("Datos guardados"); }
   };
 }
 
@@ -225,11 +224,10 @@ function cerrarCiclo() {
     sh.close();
     if (!ac.length) { toast("No hay ventas para cerrar"); return; }
     const c = { id: uid("c"), ini: Math.min.apply(null, A.map(v => v.ts)), fin: Date.now(), n: t.n, vendido: t.vend, cobrado: t.cobr, pend: t.pend, com: t.com, neta: t.neta, exc: t.exc, uni: t.uni, tipo: COM.tipo, valor: COM.valor };
-    state.ciclos.unshift(c);
-    sv(K() + "ciclos", state.ciclos);
+    guardarLista("ciclos", [c]);
     quiet = true;
     try { A.forEach(v => { v.cicloId = c.id; enviarVenta(v); }); if (state.queue) state.queue.push({ tipo: "ciclo", id: c.id, ciclo: JSON.parse(JSON.stringify(c)) }); } finally { quiet = false; }
-    sv(K() + "ventas", state.ventas);
+    guardarLista("ventas", A);
     repintar();
     const e = page.querySelector("#mc-ciclos"); if (e && e.scrollIntoView) e.scrollIntoView({ block: "start" });
     toast("Ciclo cerrado");

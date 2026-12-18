@@ -1,5 +1,5 @@
 import { $, esc, toast, stagger, svg, reducedMotion } from "./ui/dom.js";
-import { ld, sv, userKey } from "./core/store.js";
+import { ld, sv, userKey, fusionar } from "./core/store.js";
 import { createQueue, post, DEMO } from "./core/api.js";
 import { normP, normCro, mkCom, comTxt, HOT_DEF } from "./core/negocio.js";
 import { nrm } from "./core/fmt.js";
@@ -76,14 +76,70 @@ function cargarGerencia() {
 }
 ["tablero", "historial", "gestion"].forEach(n => registerView(n, { roles: ["gerencia"], load: cargarGerencia }));
 
-function expulsar(err) {
-  sv("sw7_sesion", null);
+/* deja la app en la pantalla de ingreso (la sesión ya no está guardada) */
+function sinSesion(msg) {
   state.ses = null; state.queue = null;
   document.querySelectorAll(".tuto").forEach(t => t.remove());
   build();
-  toast(err === "vencido" ? "Tu código ya venció. Pedile a la gerencia que lo reactive" : "Tu código ya no está activo");
+  if (msg) toast(msg);
+}
+function expulsar(err) {
+  sv("sw7_sesion", null);
+  sinSesion(err === "vencido" ? "Tu código ya venció. Pedile a la gerencia que lo reactive" : "Tu código ya no está activo");
 }
 state.expulsar = expulsar;
+
+/* Ventas o ciclos cambiados (nombre: "ventas" | "ciclos"): relee lo guardado y reemplaza o suma solo estos, por id.
+   Otra copia de la app (la v8.3, otra pestaña, la app instalada) puede haber guardado algo que esta no tiene en memoria. */
+export function guardarLista(nombre, cambios) {
+  if (!state.ses) return;
+  const k = userKey(state.ses.nombre) + nombre;
+  state[nombre] = fusionar(ld(k, []), cambios);
+  sv(k, state[nombre]);
+}
+
+/* Lo guardado en el celular manda: vuelve a leer ventas y ciclos. Lo que está en la cola y falta en la lista
+   (otra copia escribió su lista vieja) se repone desde la cola: una venta pendiente nunca desaparece de la pantalla.
+   true si cambió lo que hay en memoria. */
+function leerDatos() {
+  const ses = state.ses;
+  if (!ses) return false;
+  const K = userKey(ses.nombre), q = state.queue ? state.queue.items() : [];
+  let cambio = false;
+  [["ventas", "venta", (a, b) => b.ts - a.ts], ["ciclos", "ciclo", (a, b) => b.fin - a.fin]].forEach(([nombre, tipo, orden]) => {
+    let L = ld(K + nombre, []);
+    if (!Array.isArray(L)) L = [];
+    const faltan = q.filter(it => it.tipo === tipo && it[tipo] && !L.some(x => x.id === it.id));
+    if (faltan.length) { L = L.concat(faltan.map(it => JSON.parse(JSON.stringify(it[tipo])))).sort(orden); sv(K + nombre, L); }
+    if (JSON.stringify(L) !== JSON.stringify(state[nombre])) { state[nombre] = L; cambio = true; }
+  });
+  return cambio;
+}
+/* la sesión guardada por otra copia: si salió (o lo expulsaron) se vuelve al ingreso; si entró otro, se cambia a esa
+   sesión; si es la misma, se toman comisión, grupo y mensaje. true si cambió algo. */
+function leerSesion() {
+  const s = ld("sw7_sesion", null), guardada = s && s.codigo ? s : null, ses = state.ses;
+  if (!guardada && !ses) return false;
+  if (!guardada) { sinSesion("Se cerró la sesión"); return true; }
+  if (!ses || guardada.codigo !== ses.codigo || guardada.nombre !== ses.nombre) {
+    document.querySelectorAll(".tuto").forEach(t => t.remove());
+    start(guardada);
+    return true;
+  }
+  if (JSON.stringify(guardada) === JSON.stringify(ses)) return false;
+  Object.keys(guardada).forEach(k => { ses[k] = guardada[k]; }); // mismo objeto: los envíos en curso lo siguen reconociendo
+  const com = mkCom(ses.com);
+  if (com) state.COM = com;
+  return true;
+}
+/* al volver a la app o cuando otra copia escribe: todo desde lo guardado */
+function recargar() {
+  const ses = state.ses;
+  if ((leerSesion() && state.ses !== ses) || !state.ses) return;
+  if (state.queue) state.queue.revisar();
+  leerDatos();
+  refresh();
+}
 
 /* guarda solo si lo guardado es distinto (mismo texto JSON que escribe sv): true si cambió */
 function guardar(k, v) {
@@ -111,7 +167,7 @@ function onReply(it, r) {
   let tocoCiclo = false;
   if (it.tipo === "ciclo" && r.ciclo) {
     const lc = state.ciclos.find(c => c.id === r.ciclo.id);
-    if (lc) { mezclarCiclo(lc, r.ciclo); sv(userKey(ses.nombre) + "ciclos", state.ciclos); tocoCiclo = true; }
+    if (lc) { mezclarCiclo(lc, r.ciclo); guardarLista("ciclos", [lc]); tocoCiclo = true; }
   }
   if ((cambio || tocoCiclo)) refresh();
 }
@@ -198,6 +254,9 @@ function sincronizar() {
   post({ accion: "sync", codigo: ses.codigo }).then(r => {
     if (state.ses !== ses) return;
     if (!r.ok) { if (r.error === "codigo" || r.error === "vencido") expulsar(r.error); return; }
+    /* antes de mezclar, lo último guardado: otra copia pudo guardar ventas mientras viajaba el pedido */
+    if (leerSesion() && state.ses !== ses) return;
+    leerDatos();
     let cambio = false;
     const g = (k, v) => { if (guardar(k, v)) cambio = true; };
     if (r.com && setCom(r.com)) cambio = true;
@@ -240,7 +299,15 @@ function once() {
   addEventListener("offline", dot);
   setInterval(() => { if (state.queue) state.queue.flush(); }, 15000);
   setInterval(() => { if (!document.hidden) sincronizar(); }, 300000);
-  document.addEventListener("visibilitychange", () => { if (!document.hidden) sincronizar(); });
+  document.addEventListener("visibilitychange", () => { if (!document.hidden) { recargar(); sincronizar(); } });
+  /* otra copia de la app (la v8.3, otra pestaña, la app instalada) cambió lo guardado */
+  addEventListener("storage", e => {
+    const ses = state.ses, K = ses && userKey(ses.nombre);
+    if (e.key === null || e.key === "sw7_sesion") { recargar(); return; }
+    if (!ses) return;
+    if (e.key === K + "q") { if (state.queue) state.queue.revisar(); if (leerDatos()) refresh(); else { dot(); if (views[cur]) views[cur].cola(); } return; }
+    if (e.key === K + "ventas" || e.key === K + "ciclos") { if (leerDatos()) refresh(); }
+  });
 }
 
 export function start(ses) {
@@ -259,6 +326,7 @@ export function start(ses) {
     state.ventas = ld(K + "ventas", []);
     state.ciclos = ld(K + "ciclos", []);
     state.queue = createQueue({ K, getSession: () => state.ses, onExpel: expulsar, onChange: () => { lastErr = false; dot(); if (views[cur]) views[cur].cola(); }, onReply, onServerError: () => { lastErr = true; dot(); } });
+    leerDatos(); // lo que está en la cola y otra copia sacó de la lista vuelve a verse
   }
   build();
   if (ses && state.queue) { state.queue.flush(); sincronizar(); }

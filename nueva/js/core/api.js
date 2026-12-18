@@ -1,5 +1,10 @@
 /* API + cola de envío (port de SulWay v8.3). La cola nunca descarta una venta: si el servidor
-   la rechaza queda marcada con err/errTs hasta retry(id) o hasta que se edite y se vuelva a subir. */
+   la rechaza queda marcada con err/errTs hasta retry(id) o hasta que se edite y se vuelva a subir.
+   Lo guardado en el celular manda: otra copia abierta (la v8.3 en otra pestaña, otra pestaña de v9, la app
+   instalada al lado del navegador) escribe la misma cola K+"q". Por eso cada cambio relee la cola guardada y se
+   aplica por tipo+id, y un envío solo se saca si lo guardado sigue siendo lo mismo que se mandó (misma huella).
+   Lo que esta copia encoló y otra borró sin que llegara al servidor, se repone. La cola guarda solo los campos
+   de v8.3 (más err/errTs, que la v8.3 ignora); lo que lleva v9 para esto va en la clave sw9_<usuario>_cola. */
 import { ld, sv } from "./store.js";
 
 export const URL_SCRIPT = "https://script.google.com/macros/s/AKfycbxD7jTrou1VXLDD0JHYqxvt4-GhwwNRmHpg8rmeEdWfXCs_AlaBM19-2p07gp2iAm7R/exec";
@@ -12,25 +17,80 @@ export function post(body, fetchImpl = globalThis.fetch) {
     .then(r => r.json());
 }
 
+const clave = x => x.tipo + "|" + x.id;
+const copia = x => JSON.parse(JSON.stringify(x));
+/* cyrb53: hash de 53 bits, de sobra para distinguir envíos */
+function hash(s) {
+  let h1 = 0xdeadbeef, h2 = 0x41c6ce57;
+  for (let i = 0; i < s.length; i++) { const c = s.charCodeAt(i); h1 = Math.imul(h1 ^ c, 2654435761); h2 = Math.imul(h2 ^ c, 1597334677); }
+  h1 = Math.imul(h1 ^ (h1 >>> 16), 2246822507) ^ Math.imul(h2 ^ (h2 >>> 13), 3266489909);
+  h2 = Math.imul(h2 ^ (h2 >>> 16), 2246822507) ^ Math.imul(h1 ^ (h1 >>> 13), 3266489909);
+  return (4294967296 * (2097151 & h2) + (h1 >>> 0)).toString(36);
+}
+/* huella de un envío: lo que viaja al servidor. Misma huella = mismo envío (sirve también para lo que encoló la v8.3) */
+const huella = x => hash(JSON.stringify([x.tipo, x.id, x.codigo, x.venta || null, x.ciclo || null, x.auth || null]));
+
 export function createQueue({ K, getSession, fetchImpl, onExpel, onChange, onReply, onServerError, storage } = {}) {
   const st = storage || globalThis.localStorage;
-  const key = K + "q";
-  let q = ld(key, [], st);
-  if (!Array.isArray(q)) q = [];
+  const key = K + "q", bkey = K.replace(/^sw7_/, "sw9_") + "cola";
+  /* lo que esta copia encoló o cambió y todavía no llegó al servidor: clave -> { h, it } */
+  const propios = new Map();
+  const propio = it => { propios.set(clave(it), { h: huella(it), it: copia(it) }); };
   let sending = null;
-  const save = () => { sv(key, q, st); if (onChange) onChange(); };
+
+  const libro = () => { const b = ld(bkey, null, st); return b && typeof b === "object" && !Array.isArray(b) ? b : {}; };
+  /* lo que ya llegó al servidor (lo lee otra pestaña de v9 para no reponerlo) */
+  function subido(h) {
+    const b = libro();
+    b.ok = (Array.isArray(b.ok) ? b.ok : []).filter(x => x !== h).concat(h).slice(-60);
+    sv(bkey, b, st);
+  }
+
+  /* la cola guardada; si otra copia borró algo propio que no llegó al servidor, vuelve a la cola */
+  function leer() {
+    let q = ld(key, [], st);
+    if (!Array.isArray(q)) q = [];
+    if (!propios.size) return q;
+    let ok = null, repuso = false;
+    propios.forEach((p, k) => {
+      const s = q.find(x => clave(x) === k);
+      if (s) { if (huella(s) !== p.h) propios.delete(k); return; } // otra copia lo reemplazó por una versión suya
+      if (!ok) { const b = libro(); ok = Array.isArray(b.ok) ? b.ok : []; }
+      if (ok.indexOf(p.h) >= 0) { propios.delete(k); return; } // otra pestaña de v9 ya lo subió
+      q.push(copia(p.it)); repuso = true; // lo borró otra copia sin subirlo: vuelve
+    });
+    if (repuso) sv(key, q, st);
+    return q;
+  }
+  const save = q => { sv(key, q, st); if (onChange) onChange(); };
 
   function push(it) {
     const ses = getSession && getSession();
     if (DEMO || !ses) return;
     it.codigo = ses.codigo;
-    const prev = q.find(x => x.tipo === it.tipo && x.id === it.id);
+    const q = leer();
+    const prev = q.find(x => clave(x) === clave(it));
     if (prev && prev.auth && !it.auth) it.auth = prev.auth;
     delete it.err; delete it.errTs;
-    q = q.filter(x => !(x.tipo === it.tipo && x.id === it.id));
-    q.push(it);
-    save();
+    const nq = q.filter(x => clave(x) !== clave(it));
+    nq.push(it);
+    propio(it);
+    save(nq);
     return flush();
+  }
+
+  /* cambia lo guardado si sigue siendo el mismo envío (si se editó mientras viajaba, manda la versión nueva) */
+  function cambiar(it, h, fn) {
+    const q = leer(), s = q.find(x => clave(x) === clave(it) && huella(x) === h);
+    if (!s) return;
+    fn(s); propio(s); save(q);
+  }
+  function quitar(it, h) {
+    const p = propios.get(clave(it));
+    if (p && p.h === h) propios.delete(clave(it));
+    subido(h);
+    const q = leer(), nq = q.filter(x => !(clave(x) === clave(it) && huella(x) === h));
+    if (nq.length !== q.length) save(nq); else if (onChange) onChange();
   }
 
   function flush() {
@@ -39,9 +99,13 @@ export function createQueue({ K, getSession, fetchImpl, onExpel, onChange, onRep
     if (sending) return sending;
     const run = (async () => {
       await null; // nunca terminar de forma síncrona: sending se asigna antes del finally
+      const hechos = new Set(); // si lo guardado no se pudo escribir, no se vuelve a mandar lo mismo en esta vuelta
       try {
         let it;
-        while ((it = q.find(x => !x.err))) { // cola viva: incluye lo agregado durante el envío
+        while (getSession && getSession() && (it = leer().find(x => !x.err))) { // cola viva: incluye lo agregado durante el envío
+          const h = huella(it);
+          if (hechos.has(clave(it) + h)) return;
+          hechos.add(clave(it) + h);
           const body = { accion: ACC[it.tipo], codigo: it.codigo };
           if (it.venta) body.venta = it.venta;
           if (it.ciclo) body.ciclo = it.ciclo;
@@ -53,12 +117,11 @@ export function createQueue({ K, getSession, fetchImpl, onExpel, onChange, onRep
             const err = r.error;
             if (err === "codigo" || err === "vencido") { if (onExpel) onExpel(err); return; }
             if (RECHAZOS.indexOf(err) < 0) { if (onServerError) onServerError(err); return; } // transitorio/desconocido: reintentar luego
-            if (q.includes(it)) { it.err = err; it.errTs = Date.now(); save(); }
+            cambiar(it, h, x => { x.err = err; x.errTs = Date.now(); });
             continue;
           }
           if (onReply) { try { onReply(it, r); } catch (e) { /* el hook no debe trabar la cola */ } }
-          q = q.filter(x => x !== it);
-          save();
+          quitar(it, h);
         }
       } finally { sending = null; }
     })();
@@ -67,11 +130,12 @@ export function createQueue({ K, getSession, fetchImpl, onExpel, onChange, onRep
   }
 
   function retry(id) {
+    const q = leer();
     let hit = false;
-    q.forEach(x => { if (x.id === id && x.err) { delete x.err; delete x.errTs; hit = true; } });
-    if (hit) save();
+    q.forEach(x => { if (x.id === id && x.err) { delete x.err; delete x.errTs; propio(x); hit = true; } });
+    if (hit) save(q);
     return hit;
   }
 
-  return { push, flush, retry, items: () => q.slice(), failed: () => q.filter(x => x.err) };
+  return { push, flush, retry, revisar: () => { leer(); }, items: () => leer(), failed: () => leer().filter(x => x.err) };
 }
