@@ -19,7 +19,7 @@
 .mc-sh{display:flex;align-items:flex-start;gap:var(--s2);justify-content:space-between}
 .mc-nm{flex:1;min-width:0;font-family:var(--f-head);font-weight:600;font-size:16px;line-height:1.3;overflow-wrap:anywhere}
 .mc-sh .pill{flex:none;white-space:nowrap}
-.mc-lock svg,.mc-miss svg,.mc-sub svg,.mc-g svg,.mc-in small svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round;vertical-align:-2px;margin-right:4px}
+.mc-lock svg,.mc-miss svg,.mc-sub svg,.mc-g svg,.mc-in small svg{width:14px;height:14px;vertical-align:-2px;margin-right:4px}
 .mc-sub{font-size:13px;color:var(--tx2);overflow-wrap:anywhere}
 .mc-tl{color:var(--g3);text-decoration:none;font-weight:600}
 .mc-miss{align-self:flex-start;max-width:100%;border:1px solid rgba(251,184,22,.4);cursor:pointer;min-height:32px;padding:4px 12px;text-align:left;font-size:12.5px;white-space:normal;overflow-wrap:anywhere}
@@ -33,7 +33,7 @@
 .mc-chk{flex:none;position:relative;width:28px;height:28px;margin:0;padding:0;border-radius:8px;border:1.5px solid var(--line2);background:transparent;color:#fff;display:flex;align-items:center;justify-content:center;cursor:pointer}
 .mc-chk::after{content:"";position:absolute;inset:-8px}
 .mc-chk.on{background:var(--g2);border-color:var(--g2)}
-.mc-chk svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.mc-chk svg{width:16px;height:16px;stroke-width:2.6}
 .mc-chk[disabled]{opacity:.45;cursor:default}
 .mc-in{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px;padding-top:3px}
 .mc-in b{font-weight:600;font-size:14.5px;overflow-wrap:anywhere}
@@ -54,7 +54,7 @@
 .mc-fin.ok b{color:var(--g3)}.mc-fin.neg b{color:var(--red)}
 .mc-chc h3{margin:0 0 var(--s2)}
 .mc-tr{display:flex;align-items:center;gap:6px;font-size:13.5px;margin-bottom:6px;color:var(--tx2)}
-.mc-tr svg{flex:none;width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.mc-tr svg{flex:none;width:16px;height:16px;stroke-width:2.2}
 .mc-tr.up{color:var(--g3)}.mc-tr.dn{color:var(--am)}
 .mc-ch{display:block;width:100%;height:auto;margin-top:var(--s2)}
 .mc-ch .bf{fill:var(--or)}.mc-ch .ln{fill:none;stroke:var(--g3);stroke-width:2;stroke-linejoin:round;stroke-linecap:round}

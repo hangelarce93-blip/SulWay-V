@@ -14,7 +14,7 @@
 .sl-tile{display:flex;flex-direction:column;gap:var(--s3);min-width:0;padding:var(--s4)}
 .sl-tile.past{opacity:.8}
 .sl-head{display:flex;align-items:flex-start;gap:var(--s3);width:100%;min-height:48px;padding:0;border:0;background:none;color:inherit;text-align:left;cursor:pointer}
-.sl-head>svg{flex:none;width:18px;height:18px;margin-top:6px;fill:none;stroke:var(--tx3);stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sl-head>svg{flex:none;width:18px;height:18px;margin-top:6px;stroke:var(--tx3)}
 .sl-id{flex:1;min-width:0;display:flex;flex-direction:column;gap:4px}
 .sl-name{font-family:var(--f-head);font-weight:600;font-size:17px;line-height:1.25;overflow-wrap:anywhere}
 .sl-when{font-size:13px;color:var(--tx2);overflow-wrap:anywhere}
@@ -25,22 +25,22 @@
 .sl-bar{height:10px}
 .sl-bar.warn>i{background:linear-gradient(90deg,var(--or),var(--am))}
 .sl-min{display:flex;align-items:center;gap:6px;font-size:14px;font-weight:600}
-.sl-min svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sl-min svg{width:16px;height:16px;stroke-width:2.2}
 .sl-min.ok{color:var(--g3)}.sl-min.warn{color:var(--am)}
 .sl-cnt-t{display:flex;flex-direction:column;min-width:0}.sl-cnt-t small{color:var(--tx2);font-size:12.5px}
 .sl-minrow{display:flex;align-items:center;justify-content:space-between;gap:var(--s3);margin-top:var(--s2);padding-top:var(--s3);border-top:1px solid var(--line);font-size:14px;color:var(--tx2)}
 .sl-minrow b{display:inline-flex;align-items:center;gap:6px;font-weight:700;text-align:right}.sl-minrow.ok b{color:var(--g3)}.sl-minrow.warn b{color:var(--am)}
-.sl-minrow svg{width:16px;height:16px;fill:none;stroke:currentColor;stroke-width:2.2;stroke-linecap:round;stroke-linejoin:round}
+.sl-minrow svg{width:16px;height:16px;stroke-width:2.2}
 .sl-sub{font-size:13px;color:var(--tx2)}
 .sl-miss{display:flex;align-items:center;gap:var(--s2);width:100%;min-height:44px;padding:var(--s2) var(--s3);border-radius:12px;border:1px solid var(--line2);background:var(--surf2);text-align:left;font-size:14px;font-weight:600;cursor:pointer}
 .sl-miss span{flex:1;min-width:0;overflow-wrap:anywhere}
-.sl-miss svg{flex:none;width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sl-miss svg{flex:none;width:18px;height:18px}
 .sl-miss svg:last-child{width:16px;height:16px}
 .sl-miss.warn{background:rgba(251,184,22,.12);border-color:rgba(251,184,22,.4);color:var(--am)}
 .sl-miss.mut{color:var(--tx2)}
 .sl-wa{width:100%}
 .sl-pastbtn{display:flex;align-items:center;justify-content:space-between;width:100%;min-height:48px;padding:0 var(--s4);border-radius:14px;border:1px solid var(--line2);background:var(--surf2);color:var(--tx2);font-weight:600;font-size:15px;cursor:pointer}
-.sl-pastbtn svg{width:18px;height:18px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sl-pastbtn svg{width:18px;height:18px}
 .sl-pastbtn[aria-expanded=true] svg{transform:rotate(180deg)}
 /* detalle */
 .sl-back{align-self:flex-start}
@@ -68,7 +68,7 @@
 .sl-px{display:flex;align-items:center;gap:var(--s3);padding:var(--s3) 0;border-bottom:1px solid var(--line);min-width:0}
 .sl-px:last-child{border-bottom:0}
 .sl-cube{flex:none;display:flex;align-items:center;justify-content:center;width:44px;height:44px;border-radius:12px;border:1.5px solid var(--line2);background:var(--surf2);color:#fff;cursor:pointer;padding:0}
-.sl-cube svg{width:22px;height:22px;fill:none;stroke:currentColor;stroke-width:2.6;stroke-linecap:round;stroke-linejoin:round}
+.sl-cube svg{width:22px;height:22px;stroke-width:2.6}
 .sl-cube.on{background:var(--g2);border-color:var(--g2)}
 .sl-pi{flex:1;min-width:0;display:flex;flex-direction:column;gap:2px}
 .sl-pi b{font-weight:700;overflow-wrap:anywhere}
@@ -76,7 +76,7 @@
 .sl-px.on .sl-pi b{color:var(--g3)}
 .sl-mo{display:inline-flex;align-items:center;gap:4px;font-size:12px;color:var(--am)}
 .sl-mo.ok{color:var(--g3)}
-.sl-mo svg{width:14px;height:14px;fill:none;stroke:currentColor;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.sl-mo svg{width:14px;height:14px}
 .sl-wb{flex:none;width:44px;min-height:44px;padding:0;color:var(--g3)}
 .sl-wb svg{width:22px;height:22px}
 .sl-notel{flex:none;font-size:12px;color:var(--am);background:none;border:0;padding:8px 0 8px 8px;text-align:right;font-weight:600}
