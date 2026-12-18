@@ -1,5 +1,5 @@
 /* Salidas: pasajeros agrupados por excursión/fecha (port de v8.3) */
-import { nrm, hoyISO, masDias } from "./fmt.js";
+import { nrm, hoyISO, masDias, dia } from "./fmt.js";
 import { aDe, nDe, sDe, paxDe, croDe, salio } from "./negocio.js";
 
 export function misEntradas(ventas, vendedor, desdeISO) {
@@ -36,6 +36,13 @@ export function grupos(entradas, cro, shora, now = Date.now()) {
 }
 
 export const pkey = x => x.f + "|" + nrm(x.a) + "|" + x.id + "|" + x.n;
+
+/* presentes: se borran los de más de 10 días (port de arrancar de v8.3); la clave empieza con la fecha */
+export function podarPres(pres, now = Date.now()) {
+  const p = pres && typeof pres === "object" ? pres : {}, lim = dia(now - 10 * 86400000);
+  Object.keys(p).forEach(k => { if (k.slice(0, 10) < lim) delete p[k]; });
+  return p;
+}
 
 export function cuenta(g, pres) {
   let t = 0, ok = 0;

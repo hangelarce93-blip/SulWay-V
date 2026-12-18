@@ -3,6 +3,7 @@ import { ld, sv, userKey } from "./core/store.js";
 import { createQueue, post, DEMO } from "./core/api.js";
 import { normP, normCro, mkCom, comTxt, HOT_DEF } from "./core/negocio.js";
 import { nrm } from "./core/fmt.js";
+import { podarPres } from "./core/salidas.js";
 import * as login from "./ui/login.js";
 import * as tutorial from "./ui/tutorial.js";
 import * as intro from "./ui/intro.js";
@@ -201,10 +202,13 @@ export function start(ses) {
   state.ses = ses;
   if (ses) {
     const K = userKey(ses.nombre);
-    state.COM = ses.com || { tipo: "pct", valor: 10 };
-    state.P = ld("sw7_precios", null);
+    /* como arrancar de v8.3: comisión, precios y cronograma guardados pasan por mkCom / normP / normCro
+       (sin la semana por defecto de v8.3 cuando no hay fechas: ver checklist, decisión D3) */
+    state.COM = mkCom(ses.com) || { tipo: "pct", valor: 10 };
+    state.P = normP(ld("sw7_precios", null));
     state.HOT = ld("sw7_hot", HOT_DEF.slice());
-    state.CRO = ld("sw7_crof", []);
+    state.CRO = normCro(ld("sw7_crof", null), false);
+    sv(K + "pres", podarPres(ld(K + "pres", {})));
     state.ventas = ld(K + "ventas", []);
     state.ciclos = ld(K + "ciclos", []);
     state.queue = createQueue({ K, getSession: () => state.ses, onExpel: expulsar, onChange: () => { lastErr = false; dot(); if (views[cur] && views[cur].cola) views[cur].cola(); }, onReply, onServerError: () => { lastErr = true; dot(); } });

@@ -180,3 +180,21 @@ test("login: la nota vacía de #lnote no se ve fuera de modo prueba", async () =
     assert.equal(await page.isVisible("#lnote"), false);
   } finally { await close(); }
 });
+
+test("al entrar normaliza lo guardado como v8.3: comisión con mkCom y presentes de más de 10 días borrados", async () => {
+  const d = n => { const x = new Date(); x.setDate(x.getDate() + n); return x.getFullYear() + "-" + String(x.getMonth() + 1).padStart(2, "0") + "-" + String(x.getDate()).padStart(2, "0"); };
+  // comisión por atractivo tal como la guardaba el login de v8.3 (claves sin normalizar)
+  const com = {tipo: "tabla", valor: 0, tabla: {reglas: {"Cristo Luz": {a: {v: 10, t: "R$"}}}, precios: {"Cristo Luz": {a: 90, ni: 45, my: 45}}}};
+  const venta = {id: "v1", ts: Date.now(), nombre: "Ana", hotel: "Sagres", hab: "1", tel: "", A: 2, N: 0, S: 0, items: [{n: "Cristo Luz", p: 180}], total: 180, metodo: "Pix", cobrado: false, pagado: 0, anulada: false, cicloId: null};
+  const pres = {[d(-11) + "|mariscal|v0|Mariscal"]: 1, [d(-2) + "|mariscal|v1|Mariscal"]: 2};
+  const {page, close} = await openApp({storage: {sw7_sesion: JSON.stringify({codigo: "A1", nombre: "Lucas", rol: "coord", com}),
+    sw7_lucas_ventas: JSON.stringify([venta]), sw7_lucas_pres: JSON.stringify(pres)}, fixtures: {sync: {ok: true}}, reducedMotion: true});
+  try {
+    await page.waitForSelector(".nav button");
+    const p = await page.evaluate(() => JSON.parse(localStorage.getItem("sw7_lucas_pres")));
+    assert.deepEqual(Object.keys(p), [d(-2) + "|mariscal|v1|Mariscal"]);
+    await page.click('[data-go="micontrol"]');
+    await page.waitForSelector(".mc-sale");
+    assert.match(await page.textContent(".mc-sale .mc-tot"), /Comisión por atractivo: R\$ 20/);
+  } finally { await close(); }
+});

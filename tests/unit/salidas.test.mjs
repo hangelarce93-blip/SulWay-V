@@ -1,6 +1,6 @@
 import test from "node:test";
 import assert from "node:assert/strict";
-import { misEntradas, grupos, cuenta, pkey, buckets, faltantes, esGrupal } from "../../nueva/js/core/salidas.js";
+import { misEntradas, grupos, cuenta, pkey, buckets, faltantes, esGrupal, podarPres } from "../../nueva/js/core/salidas.js";
 
 const T0 = new Date("2026-12-17T10:00:00").getTime();
 const ent = (id, f, h, extra = {}) => ({ id, vend: "Lucas", nombre: id, hotel: "", hab: "1", tel: "1", A: 1, N: 0, S: 0, a: "X" + f + h, f, n: "X", ...extra });
@@ -48,4 +48,12 @@ test("cuenta suma presentes por pkey y faltantes ignora espacios", () => {
   const g = grupos(E, [], {}, T0)[0];
   assert.deepEqual(cuenta(g, { [pkey(E[0])]: true }), { t: 3, ok: 2 });
   assert.deepEqual(faltantes(g), { tel: 1, hab: 1 });
+});
+
+test("podarPres borra los presentes de más de 10 días, como arrancar de v8.3", () => {
+  const pres = { "2026-12-06|mariscal|v1|Mariscal": 1, "2026-12-07|mariscal|v2|Mariscal": 2, "2026-12-17|interpraias|v3|Interpraias": 3 };
+  const out = podarPres(pres, T0);
+  assert.equal(out, pres, "modifica y devuelve el mismo objeto");
+  assert.deepEqual(Object.keys(out), ["2026-12-07|mariscal|v2|Mariscal", "2026-12-17|interpraias|v3|Interpraias"]);
+  assert.deepEqual(podarPres(null, T0), {});
 });
