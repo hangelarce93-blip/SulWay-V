@@ -191,6 +191,20 @@ test("rechazo por autorización: el código se borra de la cola y Reintentar lo 
   } finally { await close(); }
 });
 
+test("tocar el estado del encabezado ('N sin subir · revisá') abre Mi control", async () => {
+  const v = vta("v1", "María Pérez");
+  const {page, close} = await abrir({ventas: [v], q: [{tipo: "venta", id: "v1", codigo: "A1", venta: v, err: "datos", errTs: 1}], fixtures: {guardar: {ok: false, error: "datos"}}});
+  try {
+    await page.click('nav [data-go="venta"]');
+    await page.waitForSelector("#vd-nombre");
+    const estado = page.getByRole("button", {name: "1 sin subir · revisá. Abrir Mi control"});
+    assert.equal(await estado.count(), 1);
+    await estado.click();
+    await page.waitForSelector(".mc-page");
+    assert.match(await page.textContent("#mc-q"), /No se pudo subir: María Pérez/);
+  } finally { await close(); }
+});
+
 test("cancelar exige motivo", async () => {
   const {page, calls, close} = await abrir();
   try {

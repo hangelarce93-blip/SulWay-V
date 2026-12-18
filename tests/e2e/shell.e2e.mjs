@@ -48,6 +48,7 @@ test("gerencia no guarda nada en el celular: la barra dice Conectado o Sin inter
   try {
     await page.waitForSelector(".nav button");
     assert.equal(await page.textContent("#dt"), "Conectado");
+    assert.equal(await page.locator("button.conn").count(), 0, "gerencia no tiene Mi control: el estado no es un botón");
     await context.setOffline(true);
     await page.waitForFunction(() => document.getElementById("dt").textContent === "Sin internet");
     assert.match(await page.getAttribute("#dot", "class"), /err/);

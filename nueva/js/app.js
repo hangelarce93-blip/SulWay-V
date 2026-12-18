@@ -50,6 +50,8 @@ export function dot() {
   else if (!navigator.onLine) { cls = "dot err"; txt = "Sin internet"; }
   else txt = state.ses.rol === "gerencia" ? "Conectado" : "Guardado en la nube"; // gerencia no guarda nada en el celular (como v8.3)
   d.className = cls; t.textContent = txt;
+  const b = t.closest("button");
+  if (b) b.setAttribute("aria-label", txt + ". Abrir Mi control");
 }
 
 /* Salir: lo que todavía se está subiendo frena; lo que no se pudo subir queda guardado en el celular (bajo la clave
@@ -251,12 +253,14 @@ export function refresh() {
 function build() {
   const ses = state.ses;
   const root = $("app");
+  /* el coordinador toca el estado ("1 sin subir · revisá") y va a Mi control, donde está el detalle y Reintentar */
+  const conn = !ses ? '<span class="conn" hidden>' : ses.rol === "gerencia" ? '<span class="conn">' : '<button type="button" class="conn" data-go="micontrol">';
   const hdrBtn = !ses ? "" : ses.rol === "gerencia"
     ? '<button class="btn ghost sm" id="salir" type="button">Salir</button>'
     : '<button class="btn ghost sm" id="mc" type="button" data-go="micontrol">Mi control</button>';
   root.innerHTML =
     '<header class="top"><img class="lgo" src="img/logo.png" alt="SulWay" width="75" height="36">' +
-    '<div class="who"><b id="quien">' + esc(ses ? ses.nombre : "SulWay") + '</b><span class="conn"' + (ses ? "" : " hidden") + '><i class="dot" id="dot"></i><span id="dt"></span></span></div>' + hdrBtn + "</header>" +
+    '<div class="who"><b id="quien">' + esc(ses ? ses.nombre : "SulWay") + '</b>' + conn + '<i class="dot" id="dot"></i><span id="dt"></span>' + (ses && ses.rol !== "gerencia" ? "</button>" : "</span>") + "</div>" + hdrBtn + "</header>" +
     '<main id="view"></main>' +
     (ses ? '<nav class="nav" aria-label="Secciones">' + (NAV[ses.rol] || NAV.coord).map(n => '<button type="button" data-go="' + n[0] + '">' + ICON[n[1]] + n[2] + "</button>").join("") + "</nav>" : "");
   root.onclick = e => {

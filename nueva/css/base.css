@@ -23,6 +23,7 @@ body::after{content:"";position:fixed;inset:0;z-index:-1;pointer-events:none;opa
 .who{flex:1;min-width:0;line-height:1.25}
 .who b{display:block;font-family:var(--f-head);font-weight:600;font-size:15px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .conn{font-size:12px;color:var(--tx2);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;display:block}
+button.conn{background:none;border:0;font:inherit;font-size:12px;color:var(--tx2);text-align:left;cursor:pointer;max-width:100%;padding:6px 0;margin:-6px 0;-webkit-tap-highlight-color:transparent}
 .dot{display:inline-block;width:8px;height:8px;border-radius:50%;background:var(--g3);box-shadow:0 0 8px var(--g3);margin-right:6px;vertical-align:middle}
 .dot.pen{background:var(--am);box-shadow:none}.dot.err{background:var(--red);box-shadow:none}
 #view{flex:1;width:100%;max-width:1100px;margin:0 auto;padding:var(--s4) var(--s4) calc(var(--nav) + var(--s5) + var(--safe-b))}
