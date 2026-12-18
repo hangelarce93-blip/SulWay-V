@@ -20,6 +20,8 @@ async function abrir({ventas, ciclos, q, fixtures = {}, viewport, storage = {}, 
   return app;
 }
 const until = async (f, ms = 4000) => { const t = Date.now(); while (!f()) { if (Date.now() - t > ms) throw new Error('timeout'); await new Promise(r => setTimeout(r, 25)); } };
+/* la cola terminó el envío en curso (si no, flush() devuelve ese mismo envío y no intenta de nuevo) */
+const quieta = page => page.waitForFunction(() => import("./js/app.js").then(m => !m.state.queue.enviando()));
 const kpi = (page, t) => page.locator('.mc-k:has(small:text-is("' + t + '")) b, .mc-k:has-text("' + t + '") b').first().textContent();
 
 test("cerrar ciclo manda el ciclo y deja el saldo en cero", async () => {
@@ -71,12 +73,13 @@ test("error del servidor: punto rojo con el motivo; a la 3.ª falla queda en Mi 
     await page.waitForFunction(() => document.getElementById("dt").textContent === "2 por subir · error del servidor");
     assert.equal(await page.getAttribute("#dot", "class"), "dot err");
     assert.ok(!/No se pudo subir/.test(await page.textContent("#mc-q")), "todavía no está marcada");
-    for (const n of [2, 3]) { await page.evaluate(() => dispatchEvent(new Event("online"))); await until(() => intentos() === n); }
+    for (const n of [2, 3]) { await quieta(page); await page.evaluate(() => dispatchEvent(new Event("online"))); await until(() => intentos() === n); }
     await page.waitForFunction(() => /No se pudo subir: María Pérez\s*error del servidor/.test(document.querySelector("#mc-q").textContent));
     await until(() => calls.some(c => c.accion === "guardar" && c.venta.id === "v2"));
     await page.waitForFunction(() => document.getElementById("dt").textContent === "1 sin subir · revisá");
     const q = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), K + "q");
     assert.deepEqual(q.map(x => [x.id, x.err]), [["v1", "servidor"]], "nunca se descarta");
+    await quieta(page);
     await page.evaluate(() => dispatchEvent(new Event("online")));
     await page.waitForTimeout(300);
     assert.equal(intentos(), 3, "marcada: no se manda sola");
@@ -99,6 +102,52 @@ test("sin red con señal (fetch falla): punto rojo 'sin internet' y nunca se mar
     const q = await page.evaluate(k => JSON.parse(localStorage.getItem(k)), K + "q");
     assert.equal(q.length, 1); assert.equal("err" in q[0], false);
   } finally { await close(); }
+});
+
+test("Salir con solo ventas que no se pudieron subir: pide confirmar, sale y la cola queda en el celular", async () => {
+  const v = vta("v1", "María Pérez");
+  const {page, close} = await abrir({ventas: [v], q: [{tipo: "venta", id: "v1", codigo: "A1", venta: v, err: "datos", errTs: 1}], fixtures: {guardar: {ok: false, error: "datos"}}});
+  try {
+    await page.waitForFunction(() => /No se pudo subir: María Pérez/.test(document.body.textContent));
+    await page.click("#mc-salir");
+    await page.waitForSelector(".sheet");
+    assert.match(await page.textContent(".sheet"), /Hay 1 venta que no se pudo subir\. Queda guardada en este celular y se sube cuando vuelvas a entrar/);
+    await page.click(".sheet [data-x]");
+    assert.ok(await page.isVisible(".mc-page"), "Volver no sale");
+    assert.notEqual(await page.evaluate(() => localStorage.getItem("sw7_sesion")), null);
+    await page.click("#mc-salir");
+    // la prueba vuelve a cargar la sesión en cada recarga: lo guardado se mira justo al salir de la página
+    await page.evaluate(k => addEventListener("pagehide", () => sessionStorage.setItem("alSalir", JSON.stringify({
+      ses: localStorage.getItem("sw7_sesion"), q: JSON.parse(localStorage.getItem(k + "q")), v: JSON.parse(localStorage.getItem(k + "ventas"))}))), K);
+    await Promise.all([page.waitForEvent("framenavigated"), page.click(".sheet [data-ok]")]);
+    await page.waitForSelector("nav");
+    const st = await page.evaluate(() => JSON.parse(sessionStorage.getItem("alSalir")));
+    assert.equal(st.ses, "null", "salir borra la sesión");
+    assert.deepEqual(st.q.map(x => x.id), ["v1"]);
+    assert.deepEqual(st.v.map(x => x.id), ["v1"]);
+  } finally { await close(); }
+});
+
+test("Salir con cambios pendientes de subir sigue bloqueado, con el motivo correcto", async () => {
+  const v = vta("v1", "María Pérez");
+  const sinRed = await abrir({ventas: [v], q: [{tipo: "venta", id: "v1", codigo: "A1", venta: v}], netFail: true});
+  try {
+    const {page} = sinRed;
+    await page.waitForFunction(() => /sin internet/.test(document.getElementById("dt").textContent));
+    await page.click("#mc-salir");
+    await page.waitForFunction(() => /Hay 1 cambio sin subir\. Esperá a tener internet para salir/.test(document.getElementById("ts").textContent));
+    assert.equal(await page.locator(".sheet").count(), 0);
+    assert.ok(await page.isVisible(".mc-page"));
+  } finally { await sinRed.close(); }
+  const conRed = await abrir({ventas: [v], q: [{tipo: "venta", id: "v1", codigo: "A1", venta: v}], fixtures: {guardar: {ok: false, error: "boom"}}});
+  try {
+    const {page} = conRed;
+    await page.waitForFunction(() => /error del servidor/.test(document.getElementById("dt").textContent));
+    await page.click("#mc-salir");
+    await page.waitForFunction(() => /Todavía hay 1 cambio por subir\. Esperá un momento y probá de nuevo/.test(document.getElementById("ts").textContent));
+    assert.ok(await page.isVisible(".mc-page"));
+    assert.notEqual(await page.evaluate(() => localStorage.getItem("sw7_sesion")), null);
+  } finally { await conRed.close(); }
 });
 
 test("cancelar exige motivo", async () => {

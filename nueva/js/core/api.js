@@ -2,7 +2,7 @@
    la rechaza queda marcada con err/errTs hasta retry(id) o hasta que se edite y se vuelva a subir.
    Un error del servidor (respuesta que no es JSON, vacía o con un error desconocido) avisa y, a la 3.ª falla seguida
    de la misma venta, la marca err "servidor": queda en la cola con Reintentar y la cola sigue con lo demás. Sin red
-   (fetch tira) es solo reintentar más tarde.
+   (fetch tira) es solo reintentar más tarde. Al abrir la app (o volver a entrar) lo marcado "servidor" se intenta de nuevo.
    Lo guardado en el celular manda: otra copia abierta (la v8.3 en otra pestaña, otra pestaña de v9, la app
    instalada al lado del navegador) escribe la misma cola K+"q". Por eso cada cambio relee la cola guardada y se
    aplica por tipo+id, y un envío solo se saca si lo guardado sigue siendo lo mismo que se mandó (misma huella).
@@ -159,6 +159,11 @@ export function createQueue({ K, getSession, fetchImpl, onExpel, onChange, onRep
     if (hit) save(q);
     return hit;
   }
+
+  /* al abrir la app o volver a entrar: lo que falló por error del servidor vuelve a intentarse (un rechazo, no: el
+     servidor contestaría lo mismo; espera a que el coordinador toque Reintentar o lo edite) */
+  const q0 = leer(), viejas = q0.filter(x => x.err === "servidor");
+  if (viejas.length) { viejas.forEach(x => { delete x.err; delete x.errTs; propio(x); }); sv(key, q0, st); }
 
   return { push, flush, retry, revisar: () => { leer(); }, items: () => leer(), failed: () => leer().filter(x => x.err), enviando: () => !!sending };
 }

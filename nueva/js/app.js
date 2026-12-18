@@ -1,4 +1,4 @@
-import { $, esc, toast, stagger, svg, reducedMotion } from "./ui/dom.js";
+import { $, esc, toast, sheet, stagger, svg, reducedMotion } from "./ui/dom.js";
 import { ld, sv, userKey, fusionar } from "./core/store.js";
 import { createQueue, post, DEMO } from "./core/api.js";
 import { normP, normCro, mkCom, comTxt, HOT_DEF } from "./core/negocio.js";
@@ -52,8 +52,24 @@ export function dot() {
   d.className = cls; t.textContent = txt;
 }
 
+/* Salir: lo que todavía se está subiendo frena; lo que no se pudo subir queda guardado en el celular (bajo la clave
+   del coordinador) y se sube al volver a entrar, así que se puede salir confirmando. Salir borra solo sw7_sesion. */
 export function salir() {
-  if (state.queue && state.queue.items().length) { toast("Hay cambios sin subir. Esperá a tener internet"); return; }
+  const its = state.queue ? state.queue.items() : [], fall = its.filter(x => x.err).length, pend = its.length - fall;
+  const cambios = n => n === 1 ? "1 cambio" : n + " cambios";
+  if (pend) {
+    toast(!navigator.onLine || lastErr === "red" ? "Hay " + cambios(pend) + " sin subir. Esperá a tener internet para salir"
+      : "Todavía hay " + cambios(pend) + " por subir. Esperá un momento y probá de nuevo");
+    return;
+  }
+  if (!fall) { cerrarSesion(); return; }
+  const s = sheet("<h2>¿Salir igual?</h2><p class=\"muted\">" + (fall === 1
+    ? "Hay 1 venta que no se pudo subir. Queda guardada en este celular y se sube cuando vuelvas a entrar. Si sigue sin subir, la vas a ver en Mi control."
+    : "Hay " + fall + " ventas que no se pudieron subir. Quedan guardadas en este celular y se suben cuando vuelvas a entrar. Si alguna sigue sin subir, la vas a ver en Mi control.") +
+    '</p><div class="msg-bt"><button type="button" class="btn ghost" data-x>Volver</button><button type="button" class="btn pri" data-ok>Salir</button></div>');
+  s.q("[data-ok]").onclick = () => { s.close(); cerrarSesion(); };
+}
+function cerrarSesion() {
   sv("sw7_sesion", null);
   location.reload();
 }

@@ -316,3 +316,15 @@ test("después de un envío que sale bien, la cuenta de la venta se borra", asyn
   assert.equal(q.items().length, 0);
   assert.ok(!/venta\|a/.test(mem._m.sw9_lucas_cola || ""), mem._m.sw9_lucas_cola);
 });
+test("al abrir la app, lo marcado por error del servidor se vuelve a intentar; lo rechazado sigue marcado", async () => {
+  const mem = fakeStorage({ sw7_lucas_q: JSON.stringify([
+    { tipo: "venta", id: "a", codigo: "1", venta: { id: "a" }, err: "servidor", errTs: 1 },
+    { tipo: "venta", id: "b", codigo: "1", venta: { id: "b" }, err: "datos", errTs: 1 },
+  ]) });
+  const sent = [];
+  const q = mk(okFetch(sent), {}, mem);
+  assert.deepEqual(q.items().map(x => [x.id, x.err || null]), [["a", null], ["b", "datos"]]);
+  await q.flush();
+  assert.deepEqual(sent.map(x => x.venta.id), ["a"]);
+  assert.deepEqual(guardada(mem).map(x => x.id), ["b"]);
+});
