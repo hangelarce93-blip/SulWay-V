@@ -30,6 +30,7 @@ test('BUILD de sw.js coincide con el contenido de nueva/', () => {
   assert.equal(m[1], computeBuild(), 'nueva/ cambió: corré node scripts/sw-stamp.mjs');
 });
 
-test('el precache se pide sin caché HTTP', () => {
-  assert.match(src, /cache: "reload"/);
+test('el precache revalida con el servidor (no-cache): 304 si no cambió, nunca bytes viejos', () => {
+  assert.match(src, /new Request\(u, \{ cache: "no-cache" \}\)/);
+  assert.doesNotMatch(src, /cache: "reload"/);
 });

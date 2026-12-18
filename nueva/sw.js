@@ -53,7 +53,7 @@ const PRECACHE = [
 ];
 
 self.addEventListener("install", e => {
-  e.waitUntil(caches.open(CACHE).then(c => Promise.all(PRECACHE.map(u => c.add(new Request(u, { cache: "reload" }))))).then(() => self.skipWaiting()));
+  e.waitUntil(caches.open(CACHE).then(c => Promise.all(PRECACHE.map(u => c.add(new Request(u, { cache: "no-cache" }))))).then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", e => {
