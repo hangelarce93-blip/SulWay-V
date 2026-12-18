@@ -1,7 +1,7 @@
 /* Mi control del coordinador (port de drawVentas / card / cerrarCiclo / drawPagos de v8.3).
    Lo vendido, lo sin cobrar, la comisión, el cierre de ciclo, los ciclos cerrados y atajos. */
 import { state, salir, go } from "../app.js";
-import { esc, toast, sheet, info, stagger } from "./dom.js";
+import { esc, toast, sheet, info, stagger, svg, ICONS } from "./dom.js";
 import { sv, userKey } from "../core/store.js";
 import { stats, estadoPago, pagadoDe, comis, comVenta, comCiclo, comTxt, comCorto, faltanDatos, paxDe, aDe, nDe, sDe } from "../core/negocio.js";
 import { fmt, r2, dia, dm, hora, hoyISO, fcorta, paxTxt } from "../core/fmt.js";
@@ -12,27 +12,16 @@ import { pedirAut } from "./auth.js";
 import * as mensajes from "./mensajes.js";
 import * as tutorial from "./tutorial.js";
 
-const svg = d => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + "</svg>";
 const IC = {
-  back: svg('<path d="M15 5l-7 7 7 7"/>'),
-  check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
-  lock: svg('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>'),
-  wa: svg('<path d="M4 20l1.3-4.2A8 8 0 1112 20a8 8 0 01-3.8-1z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8c-.8-.4-1.6-1.2-2-2l.8-1-1-2z"/>'),
-  edit: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),
-  x: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
+  ...ICONS,
   undo: svg('<path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 010 12h-3"/>'),
-  plus: svg('<path d="M12 5v14M5 12h14"/>'),
-  gift: svg('<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9v11M3 9h18M12 9c-3 0-5-1-5-3s3-2 5 3zm0 0c3 0 5-1 5-3s-3-2-5 3z"/>'),
   file: svg('<path d="M7 3h7l4 4v14H7z"/><path d="M14 3v4h4M10 12h5M10 16h5"/>'),
   clock: svg('<circle cx="12" cy="12" r="8"/><path d="M12 8v4l3 2"/>'),
-  alert: svg('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.2v.01"/>'),
-  cal: svg('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'),
   up: svg('<path d="M12 19V6M6 11l6-6 6 6"/>'),
   down: svg('<path d="M12 5v13M6 13l6 6 6-6"/>'),
   eq: svg('<path d="M5 9h14M5 15h14"/>'),
   play: svg('<circle cx="12" cy="12" r="9"/><path d="M10 8.5l5 3.5-5 3.5z"/>'),
   out: svg('<path d="M10 4H6a1 1 0 00-1 1v14a1 1 0 001 1h4M15 8l4 4-4 4M19 12H9"/>'),
-  refresh: svg('<path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/>'),
 };
 
 const K = () => userKey(state.ses.nombre);

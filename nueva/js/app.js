@@ -1,4 +1,4 @@
-import { $, esc, toast, stagger } from "./ui/dom.js";
+import { $, esc, toast, stagger, svg } from "./ui/dom.js";
 import { ld, sv, userKey } from "./core/store.js";
 import { createQueue, post, DEMO } from "./core/api.js";
 import { normP, normCro, mkCom, comTxt, HOT_DEF } from "./core/negocio.js";
@@ -21,13 +21,12 @@ const NAV = {
   demo: [["venta", "receipt", "Vender"], ["salidas", "bus", "Salidas"]],
   gerencia: [["tablero", "chart", "Tablero"], ["historial", "list", "Historial"], ["gestion", "gear", "Gestión"]],
 };
-const sv_ = d => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + "</svg>";
 const ICON = {
-  receipt: sv_('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),
-  bus: sv_('<rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 11h16M7 21v-4M17 21v-4"/><circle cx="8" cy="14" r=".6"/><circle cx="16" cy="14" r=".6"/>'),
-  chart: sv_('<path d="M4 20V4M4 20h16M8 16v-5M13 16V8M18 16v-3"/>'),
-  list: sv_('<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>'),
-  gear: sv_('<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'),
+  receipt: svg('<path d="M6 3h12v18l-3-2-3 2-3-2-3 2z"/><path d="M9 8h6M9 12h6"/>'),
+  bus: svg('<rect x="4" y="3" width="16" height="14" rx="3"/><path d="M4 11h16M7 21v-4M17 21v-4"/><circle cx="8" cy="14" r=".6"/><circle cx="16" cy="14" r=".6"/>'),
+  chart: svg('<path d="M4 20V4M4 20h16M8 16v-5M13 16V8M18 16v-3"/>'),
+  list: svg('<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>'),
+  gear: svg('<circle cx="12" cy="12" r="3"/><path d="M12 3v3M12 18v3M3 12h3M18 12h3M5.6 5.6l2.1 2.1M16.3 16.3l2.1 2.1M5.6 18.4l2.1-2.1M16.3 7.7l2.1-2.1"/>'),
 };
 let cur = null, curParams;
 let lastErr = false;

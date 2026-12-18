@@ -1,24 +1,17 @@
 /* Gestión: estado compartido, pedidos autorizados e íconos (port de gPost, gAut y cargarGestion de v8.3) */
-import { toast, sheet } from "../dom.js";
+import { toast, sheet, svg, ICONS } from "../dom.js";
 import { pedirAut } from "../auth.js";
 import { pedir } from "../gerencia.js";
 import { normP } from "../../core/negocio.js";
 import { hoyISO, fISO, nrm, DIAS, hora } from "../../core/fmt.js";
 
-const svg = d => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + "</svg>";
 export const I = {
-  plus: svg('<path d="M12 5v14M5 12h14"/>'),
-  x: svg('<path d="M6 6l12 12M18 6L6 18"/>'),
+  ...ICONS,
   user: svg('<circle cx="12" cy="8" r="3.4"/><path d="M5 20c0-3.6 3.1-5.8 7-5.8s7 2.2 7 5.8"/>'),
-  users: svg('<circle cx="9" cy="8" r="3.2"/><path d="M3 20c0-3.4 2.7-5.5 6-5.5s6 2.1 6 5.5M16 5.2a3.2 3.2 0 010 5.6M18 14.8c1.7.7 3 2.3 3 5.2"/>'),
-  cal: svg('<rect x="4" y="5" width="16" height="15" rx="2"/><path d="M4 10h16M9 3v4M15 3v4"/>'),
   tag: svg('<path d="M3 12V4h8l10 10-8 8z"/><circle cx="7.5" cy="8.5" r="1"/>'),
   more: svg('<circle cx="5" cy="12" r="1.2"/><circle cx="12" cy="12" r="1.2"/><circle cx="19" cy="12" r="1.2"/>'),
   next: svg('<path d="M5 12h14M13 6l6 6-6 6"/>'),
-  copy: svg('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>'),
   bell: svg('<path d="M6 17V11a6 6 0 0112 0v6l1.5 2h-15zM10 21h4"/>'),
-  alert: svg('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.2v.01"/>'),
-  check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
   star: svg('<path d="M12 3.5l2.6 5.4 5.9.8-4.3 4.1 1 5.9L12 17l-5.2 2.7 1-5.9L3.5 9.7l5.9-.8z"/>'),
   log: svg('<path d="M7 3h10v18H7z"/><path d="M10 8h4M10 12h4M10 16h2"/>'),
   trash: svg('<path d="M5 7h14M10 7V4h4v3M7 7l1 13h8l1-13"/>'),

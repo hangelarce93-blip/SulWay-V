@@ -1,7 +1,7 @@
 /* Salidas en una sola página: Hoy → Mañana → Próximos días (port de cargarSalidas / drawSalidas /
    drawDetalle de v8.3). Los pasajeros sin teléfono o habitación aparecen igual y se completan acá. */
 import { state } from "../app.js";
-import { esc, toast, sheet, info, stagger } from "./dom.js";
+import { esc, toast, sheet, info, stagger, svg, ICONS } from "./dom.js";
 import { ld, sv, userKey } from "../core/store.js";
 import { post, DEMO } from "../core/api.js";
 import { croDe, paxDe, normCro } from "../core/negocio.js";
@@ -10,17 +10,11 @@ import { leerFaltantes, guardarFaltantes } from "./envio.js";
 import { lunesISO, flarga, cap, nrm, hora, paxTxt } from "../core/fmt.js";
 import * as mensajes from "./mensajes.js";
 
-const svg = d => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + "</svg>";
 const IC = {
-  back: svg('<path d="M15 5l-7 7 7 7"/>'),
+  ...ICONS,
   chev: svg('<path d="M9 5l7 7-7 7"/>'),
   down: svg('<path d="M5 9l7 7 7-7"/>'),
-  refresh: svg('<path d="M20 11a8 8 0 10-2.3 5.7M20 4v7h-7"/>'),
-  wa: svg('<path d="M4 20l1.3-4.2A8 8 0 1112 20a8 8 0 01-3.8-1z"/><path d="M9 9.5c0 3 2.5 5.5 5.5 5.5l1-1.5-2-1-1 .8c-.8-.4-1.6-1.2-2-2l.8-1-1-2z"/>'),
-  alert: svg('<path d="M12 4l9 16H3z"/><path d="M12 10v4M12 17.2v.01"/>'),
-  check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
   share: svg('<path d="M12 15V4M8 8l4-4 4 4M5 13v6a1 1 0 001 1h12a1 1 0 001-1v-6"/>'),
-  gift: svg('<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9v11M3 9h18M12 9c-3 0-5-1-5-3s3-2 5 3zm0 0c3 0 5-1 5-3s-3-2-5 3z"/>'),
 };
 
 const K = () => userKey(state.ses.nombre);

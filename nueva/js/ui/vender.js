@@ -2,7 +2,7 @@
    pedirAut, editar, agregarA). El estado del formulario vive en F: sobrevive a refresh() y a los pasos. */
 import { state, go } from "../app.js";
 import { uid, enviarVenta } from "./envio.js";
-import { $, esc, toast, sheet, info, stagger } from "./dom.js";
+import { $, esc, toast, sheet, info, stagger, svg, ICONS } from "./dom.js";
 import { ld, sv, userKey } from "../core/store.js";
 import { DEF, acts, croDe, salio, dispAct, dispItem, precioItem, aDe, nDe, sDe, paxDe, estadoPago, pagadoDe } from "../core/negocio.js";
 import { normTel, fmtTel, pais } from "../core/tel.js";
@@ -10,18 +10,11 @@ import { fmt, r2, hoyISO, masDias, fISO, fcorta, nrm, cap, D3, DIAS, paxTxt, pri
 import * as mensajes from "./mensajes.js";
 import { pedirAut } from "./auth.js";
 
-const svg = d => '<svg viewBox="0 0 24 24" aria-hidden="true">' + d + "</svg>";
 const IC = {
+  ...ICONS,
   cal: svg('<rect x="4" y="5" width="16" height="15" rx="3"/><path d="M4 10h16M8 3v4M16 3v4"/>'),
   clock: svg('<circle cx="12" cy="12" r="9"/><path d="M12 7v5l3 2"/>'),
-  check: svg('<path d="M5 12.5l4.5 4.5L19 7.5"/>'),
-  lock: svg('<rect x="5" y="11" width="14" height="9" rx="2"/><path d="M8 11V8a4 4 0 018 0v3"/>'),
   star: svg('<path d="M12 3l2.6 5.6 6 .7-4.5 4.1 1.2 6L12 16.5 6.7 19.4l1.2-6L3.4 9.3l6-.7z"/>'),
-  gift: svg('<rect x="4" y="9" width="16" height="11" rx="2"/><path d="M12 9v11M3 9h18M12 9c-3 0-5-1-5-3s3-2 5 3zm0 0c3 0 5-1 5-3s-3-2-5 3z"/>'),
-  back: svg('<path d="M15 5l-7 7 7 7"/>'),
-  copy: svg('<rect x="8" y="8" width="12" height="12" rx="2"/><path d="M16 8V6a2 2 0 00-2-2H6a2 2 0 00-2 2v8a2 2 0 002 2h2"/>'),
-  edit: svg('<path d="M4 20h4L19 9l-4-4L4 16z"/>'),
-  plus: svg('<path d="M12 5v14M5 12h14"/>'),
   minus: svg('<path d="M5 12h14"/>'),
   user: svg('<circle cx="12" cy="8" r="4"/><path d="M4 20c1-4 4-6 8-6s7 2 8 6"/>'),
   sun: svg('<circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/>'),
