@@ -68,7 +68,10 @@ textarea{min-height:80px;resize:vertical}
     <label for="tipo">Tipo</label>
     <select id="tipo">
       <option value="buffet">Buffet</option>
+      <option value="experiencia">Experiencia brasileña (comida típica, música)</option>
       <option value="comida">Comida con descuento</option>
+      <option value="bar">Bar</option>
+      <option value="servicio">Servicio (peluquería, clases…)</option>
       <option value="gratis">Gratis con pulsera</option>
       <option value="atractivo">Atractivo / excursión</option>
       <option value="compras">Compras</option>
@@ -76,6 +79,7 @@ textarea{min-height:80px;resize:vertical}
       <option value="util">Útil (farmacia, banco…)</option>
     </select>
     <label for="beneficio">Beneficio con la pulsera o el voucher</label><input id="beneficio" placeholder="Ej: 1 comida gratis por día con tu voucher">
+    <label for="recomienda">Por qué lo recomendamos (frase corta)</label><input id="recomienda" placeholder="Ej: La feijoada más casera del centro">
     <label for="horario">Horario</label><input id="horario" placeholder="Ej: 11:30 a 15:00">
     <label for="info">Información para el pasajero</label><textarea id="info" placeholder="Qué hay, qué conviene pedir, por qué ir…"></textarea>
     <label for="foto">Foto del lugar o producto</label><input id="foto" type="file" accept="image/*">
@@ -102,8 +106,8 @@ textarea{min-height:80px;resize:vertical}
 <script src="https://cdnjs.cloudflare.com/ajax/libs/leaflet/1.9.4/leaflet.min.js"></script>
 <script>
 {
-const COLOR = {buffet:"#8e44ad",comida:"#e4572e",gratis:"#1a9e5c",atractivo:"#e0a100",compras:"#8e3fa8",sulway:"#0b4f8a",util:"#5b6875"};
-const TXT = {buffet:"Buffet",comida:"Comida con descuento",gratis:"Gratis con pulsera",atractivo:"Atractivo",compras:"Compras",sulway:"Sulway",util:"Útil"};
+const COLOR = {experiencia:"#009c3b",bar:"#d63384",servicio:"#2b8fd6",buffet:"#8e44ad",comida:"#e4572e",gratis:"#1a9e5c",atractivo:"#e0a100",compras:"#8e3fa8",sulway:"#0b4f8a",util:"#5b6875"};
+const TXT = {experiencia:"Experiencia brasileña",bar:"Bar",servicio:"Servicio",buffet:"Buffet",comida:"Comida con descuento",gratis:"Gratis con pulsera",atractivo:"Atractivo",compras:"Compras",sulway:"Sulway",util:"Útil"};
 const CLAVE = "sulway-lugares-v1";
 const $ = id => document.getElementById(id);
 const esc = s => String(s ?? "").replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
@@ -188,8 +192,8 @@ function limpiar(){
 $("form").addEventListener("submit", e => {
   e.preventDefault();
   if (!pos) return aviso("Primero marcá dónde está el lugar.");
-  const l = {nombre:$("nombre").value.trim(), tipo:$("tipo").value, lat:pos.lat, lng:pos.lng,
-    beneficio:$("beneficio").value.trim(), horario:$("horario").value.trim(), info:$("info").value.trim(), foto};
+  const l = {...(editando >= 0 ? lugares[editando] : {}), nombre:$("nombre").value.trim(), tipo:$("tipo").value, lat:pos.lat, lng:pos.lng,
+    beneficio:$("beneficio").value.trim(), recomienda:$("recomienda").value.trim(), horario:$("horario").value.trim(), info:$("info").value.trim(), foto};
   if (editando >= 0) lugares[editando] = l; else lugares.push(l);
   if (guardar()){ aviso(`Guardado: ${l.nombre}`); limpiar(); pintar(); }
 });
@@ -197,7 +201,7 @@ $("cancelar").addEventListener("click", limpiar);
 
 function editar(i){
   const l = lugares[i]; editando = i;
-  ["nombre","tipo","beneficio","horario","info"].forEach(k => $(k).value = l[k] || "");
+  ["nombre","tipo","beneficio","recomienda","horario","info"].forEach(k => $(k).value = l[k] || "");
   foto = l.foto || ""; $("vista").src = foto; $("vista").style.display = foto ? "block" : "none";
   marcar(l.lat, l.lng, "guardado"); mapa.setView([l.lat, l.lng], 18);
   $("titulo").textContent = "Editando: " + l.nombre; $("cancelar").hidden = false;
