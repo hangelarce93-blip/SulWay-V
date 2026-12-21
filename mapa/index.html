@@ -93,14 +93,15 @@ button{font:inherit;color:inherit;cursor:pointer}
 #pie img{height:26px}
 /* marcadores */
 .mk{display:flex;flex-direction:column;align-items:center;cursor:pointer;filter:drop-shadow(0 6px 10px rgba(0,0,0,.55))}
-.mk .pin{width:38px;height:38px;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);background:var(--c);display:grid;place-items:center;border:2.5px solid #fff;animation:cae .7s cubic-bezier(.3,1.6,.5,1) both}
+.mk .pin{width:38px;height:38px;border-radius:50% 50% 50% 6px;transform:rotate(-45deg);background:var(--c);display:grid;place-items:center;border:2.5px solid #fff}
+.mk .pin .pfoto{transform:rotate(45deg);width:100%;height:100%;border-radius:50%;object-fit:cover;display:block}
 .mk .pin svg{transform:rotate(45deg);width:19px;height:19px;color:#fff}
 .mk .nom{margin-top:6px;font:700 11.5px var(--fh);background:rgba(7,13,10,.78);padding:3px 8px;border-radius:8px;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .3s}
 .cerca .mk .nom{opacity:1}
 .mk.socio .pin{box-shadow:0 0 0 5px rgba(251,184,22,.35),0 0 22px rgba(251,184,22,.7)}
 .mk .bn{position:absolute;top:-12px;left:26px;font:800 10px var(--fh);background:var(--am);color:#1b1200;padding:2px 6px;border-radius:7px;white-space:nowrap}
 @keyframes cae{from{opacity:0;transform:translateY(-30px) rotate(-45deg)}to{opacity:1;transform:rotate(-45deg)}}
-.yo{width:20px;height:20px;border-radius:50%;background:#2a8cf5;border:3px solid #fff;box-shadow:0 0 0 0 rgba(42,140,245,.6);animation:late 1.8s infinite}
+.yo{width:20px;height:20px;border-radius:50%;background:#2a8cf5;border:3px solid #fff;box-shadow:0 0 0 7px rgba(42,140,245,.28)}
 @keyframes late{to{box-shadow:0 0 0 22px rgba(42,140,245,0)}}
 .mk .msello{position:absolute;top:-10px;right:-14px;width:24px;height:24px;filter:drop-shadow(0 2px 4px rgba(0,0,0,.5))}
 .mk .msello svg,.lsello svg{width:100%;height:100%;display:block}
@@ -362,7 +363,7 @@ function cargar(lista){
   PUNTOS.forEach((p, i) => {
     const el = document.createElement("div"); const socio = esSocio(p);
     el.className = "mk" + (socio ? " socio" : ""); el.style.setProperty("--c", TIPOS[p.tipo].c);
-    el.innerHTML = `<div class="pin" style="animation-delay:${(i*70)}ms">${icoSvg(p.tipo)}</div>${socio ? `<span class="msello">${SELLO}</span>` : ""}<span class="nom">${esc(p.nombre)}</span>`;
+    el.innerHTML = `<div class="pin">${fotoOk(p.foto) && socio ? `<img class="pfoto" src="${p.foto}" alt="">` : icoSvg(p.tipo)}</div>${socio ? `<span class="msello">${SELLO}</span>` : ""}<span class="nom">${esc(p.nombre)}</span>`;
     el.onclick = e => { e.stopPropagation(); abrirFicha(i); };
     p.marca = new maplibregl.Marker({element:el, anchor:"bottom"}).setLngLat([+p.lng, +p.lat]);
   });
@@ -374,7 +375,7 @@ function chips(){
 }
 function pintar(){
   const vis = PUNTOS.filter(p => activos.has(p.tipo));
-  PUNTOS.forEach(p => activos.has(p.tipo) ? p.marca.addTo(mapa) : p.marca.remove());
+  PUNTOS.forEach(p => { const ver = activos.has(p.tipo); if (ver !== p.visible){ ver ? p.marca.addTo(mapa) : p.marca.remove(); p.visible = ver; } });
   if (yo){ vis.forEach(p => p.d = dist(yo, p)); vis.sort((a, b) => a.d - b.d); }
   else vis.sort((a, b) => esSocio(b) - esSocio(a));
   $("pCant").textContent = `(${vis.length})`;
