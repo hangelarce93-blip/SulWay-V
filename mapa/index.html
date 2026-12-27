@@ -98,6 +98,9 @@ button{font:inherit;color:inherit;cursor:pointer}
 .mk .pin svg{transform:rotate(45deg);width:19px;height:19px;color:#fff}
 .mk .nom{margin-top:6px;font:700 11.5px var(--fh);background:rgba(7,13,10,.78);padding:3px 8px;border-radius:8px;white-space:nowrap;max-width:150px;overflow:hidden;text-overflow:ellipsis;opacity:0;transition:opacity .3s}
 .cerca .mk .nom{opacity:1}
+.lejos .mk .pin{width:15px;height:15px;border-width:1.5px}
+.lejos .mk .pin>*,.lejos .mk .msello,.lejos .mk .bn,.lejos .mk .nom{display:none}
+.lejos .mk.socio .pin{box-shadow:0 0 0 2px rgba(251,184,22,.5)}
 .mk.socio .pin{box-shadow:0 0 0 5px rgba(251,184,22,.35),0 0 22px rgba(251,184,22,.7)}
 .mk .bn{position:absolute;top:-12px;left:26px;font:800 10px var(--fh);background:var(--am);color:#1b1200;padding:2px 6px;border-radius:7px;white-space:nowrap}
 @keyframes cae{from{opacity:0;transform:translateY(-30px) rotate(-45deg)}to{opacity:1;transform:rotate(-45deg)}}
@@ -294,7 +297,8 @@ const mapa = new maplibregl.Map({
     sources:{
       sat:{type:"raster", tileSize:256, maxzoom:19, tiles:["https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}"],
         attribution:"Imágenes © Esri, Maxar, Earthstar Geographics"},
-      omt:{type:"vector", url:"https://tiles.openfreemap.org/planet", attribution:"© OpenMapTiles © OpenStreetMap"}
+      omt:{type:"vector", url:"https://tiles.openfreemap.org/planet", attribution:"© OpenMapTiles © OpenStreetMap"},
+      avs:{type:"geojson", data:new URL("avenidas.json", location.href).href, tolerance:0.1, attribution:"© OpenStreetMap, Overture Maps"}
     },
     layers:[
       {id:"fondo", type:"background", paint:{"background-color":"#0b1a22"}},
@@ -304,10 +308,10 @@ const mapa = new maplibregl.Map({
         paint:{"fill-extrusion-base":["coalesce", ["get", "render_min_height"], 0], "fill-extrusion-height":["coalesce", ["get", "render_height"], 0],
           "fill-extrusion-color":["interpolate", ["linear"], ["coalesce", ["get", "render_height"], 0], 0, "#d9d2c3", 40, "#e8dcc4", 120, "#f3e2bd", 200, "#ffe6a8"],
           "fill-extrusion-opacity":["interpolate", ["linear"], ["zoom"], 13.5, 0, 14.5, 0.78]}},
-      {id:"av-brillo", type:"line", source:"omt", "source-layer":"transportation_name", filter:["==", ["get", "name"], "__nada__"],
-        layout:{"line-cap":"round", "line-join":"round"}, paint:{"line-color":"#fff", "line-width":24, "line-blur":12, "line-opacity":0.9}},
-      {id:"av-linea", type:"line", source:"omt", "source-layer":"transportation_name", filter:["==", ["get", "name"], "__nada__"],
-        layout:{"line-cap":"round", "line-join":"round"}, paint:{"line-color":"#fff", "line-width":8}},
+      {id:"av-brillo", type:"line", source:"avs", filter:["==", ["get", "name"], "__nada__"],
+        layout:{"line-cap":"round", "line-join":"round"}, paint:{"line-color":"#fff", "line-width":["interpolate", ["linear"], ["zoom"], 10, 9, 14, 16, 17, 26], "line-blur":12, "line-opacity":0.9}},
+      {id:"av-linea", type:"line", source:"avs", filter:["==", ["get", "name"], "__nada__"],
+        layout:{"line-cap":"round", "line-join":"round"}, paint:{"line-color":"#fff", "line-width":["interpolate", ["linear"], ["zoom"], 10, 3, 14, 5.5, 17, 10]}},
       {id:"calles", type:"symbol", source:"omt", "source-layer":"transportation_name", minzoom:14.5,
         filter:["match", ["get", "class"], ["primary", "secondary", "tertiary", "trunk", "minor"], true, false],
         layout:{"symbol-placement":"line", "text-field":["get", "name"], "text-font":["Noto Sans Bold"], "text-size":["interpolate", ["linear"], ["zoom"], 14.5, 10.5, 17, 13], "text-max-angle":30},
@@ -320,8 +324,28 @@ mapa.addControl(new maplibregl.AttributionControl({compact:true}), "bottom-right
 mapa.once("idle", () => document.querySelectorAll(".maplibregl-ctrl-attrib").forEach(e => e.classList.remove("maplibregl-compact-show")));
 mapa.touchZoomRotate.enableRotation(); mapa.dragRotate.enable();
 
+/* Encuadra una zona respetando 2D/3D. En pantallas chicas o acostadas achica los márgenes para que siempre entre. */
+function encuadrar(pts, maxZoom){
+  if (!pts.length) return;
+  const en3d = mapa.getPitch() > 10;
+  const m = pts.map(p => { const c = maplibregl.MercatorCoordinate.fromLngLat(p); return [c.x, c.y]; });
+  const w = innerWidth, h = innerHeight, pad = {top:Math.min(150, h*.3), bottom:Math.min(160, h*.28), left:Math.min(70, w*.15), right:Math.min(145, w*.34)};
+  const aw = w - pad.left - pad.right, ah = h - pad.top - pad.bottom;
+  let mejor = null;                               // en 3D prueba giros y elige el que muestra todo más grande
+  for (let g = en3d ? -90 : 0; g <= (en3d ? 90 : 0); g += 5){
+    const a = -g * Math.PI / 180, cs = Math.cos(a), sn = Math.sin(a), X = m.map(([x, y]) => x*cs - y*sn), Y = m.map(([x, y]) => x*sn + y*cs);
+    const x0 = Math.min(...X), x1 = Math.max(...X), y0 = Math.min(...Y), y1 = Math.max(...Y);
+    const z = Math.log2(Math.min(aw / Math.max(x1 - x0, 1e-9), ah / Math.max(y1 - y0, 1e-9)) / 512);
+    if (!mejor || z > mejor.z + .02){ const cx = (x0 + x1)/2, cy = (y0 + y1)/2; mejor = {z, g, x:cx*cs + cy*sn, y:cy*cs - cx*sn}; }
+  }
+  const c = new maplibregl.MercatorCoordinate(mejor.x, mejor.y).toLngLat();
+  mapa.flyTo({center:c, zoom:Math.min(mejor.z - (en3d ? .25 : 0), maxZoom), bearing:mejor.g, pitch:en3d ? 45 : 0,
+    offset:[(pad.left - pad.right)/2, (pad.top - pad.bottom)/2], duration:1800, essential:true});
+}
 /* Avenida resaltada: brillo de color + línea + nombre grande */
 let avActiva = null;
+const TRAZOS = {};   // trazado completo de cada avenida: se ve entera a cualquier zoom
+fetch("avenidas.json").then(r => r.json()).then(j => j.features.forEach(f => TRAZOS[f.properties.name] = f.geometry.coordinates.flat())).catch(() => {});
 function marcarAvenida(av){
   avActiva = av;
   document.querySelectorAll(".av").forEach(b => b.setAttribute("aria-pressed", b.dataset.osm === (av && av.osm)));
@@ -329,9 +353,7 @@ function marcarAvenida(av){
   mapa.setFilter("av-linea", f); mapa.setFilter("av-brillo", f);
   if (!av) return;
   mapa.setPaintProperty("av-linea", "line-color", av.c); mapa.setPaintProperty("av-brillo", "line-color", av.c);
-  // encuadra la avenida (límites fijos en AVENIDAS) con vista inclinada
-  const cam = mapa.cameraForBounds(av.b, {padding:{top:150, bottom:130, left:70, right:150}, bearing:mapa.getBearing(), pitch:50});
-  mapa.flyTo({...cam, zoom:Math.min(cam.zoom, 16.3), pitch:50, bearing:mapa.getBearing(), duration:1800, essential:true});
+  encuadrar(TRAZOS[av.osm] || av.b, 16.3);   // muestra la avenida entera
   aviso(av.txt + ": " + av.nota, false, 4200);
 }
 AVENIDAS.forEach(av => {
@@ -401,6 +423,9 @@ $("lista").onclick = e => { const li = e.target.closest("li[data-i]"); if (li) {
 /* nombres de los lugares visibles al acercarse */
 const nombres = () => $("map").classList.toggle("cerca", mapa.getZoom() >= 15.8);
 mapa.on("zoomend", nombres);
+/* de lejos, los pines se achican para no tapar las avenidas */
+const lejos = () => $("map").classList.toggle("lejos", mapa.getZoom() < 14);
+mapa.on("zoom", lejos); lejos();
 
 /* ---------------- Ficha del lugar ---------------- */
 const comoLlegar = p => `https://www.google.com/maps/dir/?api=1&destination=${p.lat},${p.lng}&travelmode=walking`;
