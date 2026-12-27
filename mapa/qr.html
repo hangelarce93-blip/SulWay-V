@@ -17,7 +17,11 @@ h2{font-weight:600;font-size:clamp(15px,2.6vw,22px);margin:0 0 22px;color:#ffd27
 #qr svg{display:block;width:min(70vw,58vh,460px);height:auto}
 p{margin:18px 0 0;font-weight:600;color:#a9bbb0;font-size:clamp(13px,2.2vw,18px)}
 a{color:#4cc57c;word-break:break-all}
-@media print{body{background:#fff;color:#000}h2{color:#b45200}p{color:#333}#qr{box-shadow:none;border:4px solid #f87808}}
+.bs{display:flex;gap:10px;justify-content:center;margin-top:18px;flex-wrap:wrap}
+.bs button{font:800 15px Montserrat,sans-serif;border:0;border-radius:14px;padding:13px 18px;background:#f87808;color:#fff;cursor:pointer}
+.bs button+button{background:#fff;color:#0a5a2a}
+.fijo{font-size:13px}
+@media print{.bs,.fijo{display:none}body{background:#fff;color:#000}h2{color:#b45200}p{color:#333}#qr{box-shadow:none;border:4px solid #f87808}}
 </style>
 </head>
 <body>
@@ -27,6 +31,8 @@ a{color:#4cc57c;word-break:break-all}
   <h2>Beneficios con tu pulsera · Orientación · Paseos</h2>
   <div id="qr"></div>
   <p>Escaneá con la cámara del celular<br><a id="link"></a></p>
+  <div class="bs"><button id="bajar" type="button">Descargar QR</button><button id="compartir" type="button">Compartir link</button></div>
+  <p class="fijo">Este QR es siempre el mismo. Los lugares nuevos aparecen solos en el mapa.</p>
 </div>
 <script src="lib/qrcode.js"></script>
 <script>
@@ -36,6 +42,22 @@ const link = base + (new URLSearchParams(location.search).has("demo") ? "?demo" 
 const q = qrcode(0, "M"); q.addData(link); q.make();
 document.getElementById("qr").innerHTML = q.createSvgTag({cellSize:8, margin:2, scalable:true});
 const a = document.getElementById("link"); a.href = link; a.textContent = link.replace(/^https?:\/\//, "");
+
+/* Imagen lista para imprimir o mandar: 1200 x 1600 */
+async function poster(){
+  const c = document.createElement("canvas"); c.width = 1200; c.height = 1600; const x = c.getContext("2d");
+  const g = x.createLinearGradient(0, 0, 0, 1600); g.addColorStop(0, "#0a5a2a"); g.addColorStop(1, "#07140c"); x.fillStyle = g; x.fillRect(0, 0, 1200, 1600);
+  const im = new Image(); im.src = "../nueva/img/logo.png"; await im.decode(); await document.fonts.load("800 60px Montserrat"); await document.fonts.load("600 36px Montserrat");
+  x.fillStyle = "#fff"; x.beginPath(); x.roundRect(200, 50, 800, 350, 50); x.fill(); const k = Math.min(700 / im.width, 290 / im.height); x.drawImage(im, 600 - im.width*k/2, 225 - im.height*k/2, im.width*k, im.height*k); x.fillStyle = "#fff";
+  x.beginPath(); x.roundRect(200, 440, 800, 800, 50); x.fill();
+  const n = q.getModuleCount(), t = Math.floor(700 / n), m = Math.round(600 - n*t/2), y0 = Math.round(840 - n*t/2); x.fillStyle = "#000";
+  for (let i = 0; i < n; i++) for (let j = 0; j < n; j++) if (q.isDark(i, j)) x.fillRect(m + j*t, y0 + i*t, t, t);
+  x.fillStyle = "#fff"; x.textAlign = "center"; x.font = "800 64px Montserrat"; x.fillText("Escaneá tu mapa", 600, 1345);
+  x.font = "600 36px Montserrat"; x.fillText("Beneficios con tu pulsera · Orientación", 600, 1415); x.font = "600 28px Montserrat"; x.fillText(a.textContent, 600, 1500);
+  return new Promise(k => c.toBlob(k, "image/png"));
+}
+document.getElementById("bajar").onclick = async () => { const u = URL.createObjectURL(await poster()), l = document.createElement("a"); l.href = u; l.download = "QR-mapa-sulway.png"; l.click(); setTimeout(() => URL.revokeObjectURL(u), 5000); };
+document.getElementById("compartir").onclick = async e => { try { if (navigator.share) await navigator.share({title:"Mapa SulWay", url:link}); else { await navigator.clipboard.writeText(link); e.target.textContent = "Link copiado"; } } catch(err) {} };
 </script>
 </body>
 </html>
