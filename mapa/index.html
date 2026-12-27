@@ -229,7 +229,7 @@ body.eligiendo #hoja,body.eligiendo #encuentro,body.eligiendo #ruta{display:none
     <div id="chips"></div>
     <h4 id="tLista">Lugares</h4>
     <ul id="lista"></ul>
-    <button class="bb sec" type="button" id="bCoord" hidden>🚩 Soy coordinador: marcar punto de encuentro</button>
+    <button class="bb sec" type="button" id="bCoord" hidden>🚩 Soy administrador: marcar punto de encuentro</button>
     <div id="pie"><img src="../nueva/img/logo.png" alt=""><span>Buscá el sello <b>SulWay Asociado</b> en la entrada y mostrá tu pulsera<br><a id="ig" target="_blank" rel="noopener" style="color:var(--am)"></a></span></div>
   </div>
 </section>
@@ -797,7 +797,7 @@ function panelCoord(){
     <label for="cNom">Tu nombre</label><input id="cNom" maxlength="30" autocomplete="name" value="${esc(borrador.nombre)}">
     <label for="cNota">Mensaje para el grupo</label><input id="cNota" maxlength="80" placeholder="Ej: salimos 22:30, busquen la bandera" value="${esc(borrador.nota)}">
     <label for="cHoras">Visible durante</label><select id="cHoras">${["1","2","4","8"].map(h => `<option value="${h}" ${h === borrador.horas ? "selected" : ""}>${h} h</option>`).join("")}</select>
-    ${enVivo() ? `<label for="cClave">Clave de coordinador</label><input id="cClave" type="password" autocomplete="current-password" value="${esc(borrador.clave)}">` : ""}
+    ${enVivo() ? `<label for="cClave">Código del administrador</label><input id="cClave" type="password" autocomplete="current-password" value="${esc(borrador.clave)}">` : ""}
     <button class="bb pri ancho" type="button" id="cAca">📍 Estoy acá (usar mi ubicación)</button>
     <button class="bb sec ancho" type="button" id="cMapa">👆 Elegir tocando el mapa</button>
     <label for="cFijo">O elegir un lugar</label><select id="cFijo"><option value="">—</option>${fijos}</select>
@@ -808,7 +808,7 @@ function panelCoord(){
   const tomar = () => {
     borrador = {nombre:$("cNom").value.trim(), nota:$("cNota").value.trim(), horas:$("cHoras").value, clave:$("cClave") ? $("cClave").value : ""};
     if (!borrador.nombre){ aviso("Escribí tu nombre.", true); return false; }
-    if (enVivo() && !borrador.clave){ aviso("Escribí la clave.", true); return false; }
+    if (enVivo() && !borrador.clave){ aviso("Escribí el código del administrador.", true); return false; }
     pref("nombre", borrador.nombre); return true;
   };
   $("cAca").onclick = () => {
